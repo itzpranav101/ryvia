@@ -146,7 +146,7 @@ export function track(t, dt) {
 }
 
 // ---------------------------------------------------------------- the picture of this moment
-const awake = { on: false, t: 0 }, breath = { a: 0, p: 0 }, land = { on: false, flood: 1, light: 1, t: 9 }, call = { t: -1 }, cue = { from: 1, to: 1, k: 1 }, swap = { was: null, now: null, k: 1 };
+const awake = { on: true, t: 1.2 }, breath = { a: 0, p: 0 }, land = { on: false, flood: 1, light: 1, t: 9 }, call = { t: -1 }, cue = { from: 1, to: 1, k: 1 }, swap = { was: null, now: null, k: 1 };
 let rested = 1, wound = 0, good = null, endI = null, settled = 0, bump = 9, first = true;
 const whole = (row, i) => mix(i, rows.whole(row, i), ease(quiet));      // at rest one sharp picture stands there, never two half ones
 const LIFT = { drop: i => { const j = clamp((i / 28 - .2) / .75); return 276 * (1 - j) ** 2; }, sip: i => { const k = clamp(i / 30); return 276 * k * k * (3 - 2 * k); }, eve: i => { const k = clamp(i / 36 / .55); return 276 * k * k * (3 - 2 * k); } };      // mm the bottle stands above the coaster in each picture

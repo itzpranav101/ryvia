@@ -5,10 +5,12 @@ import {clamp, calm} from './motion.js';
 import * as light from './light.js';
 import {$, mod, steps, put} from './touch.js';
 import {spot, still} from './spot.js';
+import * as rows from './rows.js';
 
 const TAU = Math.PI * 2, PICTURE = TAU / 120, STEP = TAU / 24;
 const RUN = -Math.log(.95) * 60;          // x0.95 in every sixtieth of a second
 const FAST = 16;                          // radians a second, the hardest throw that counts
+let show = calm.matches ? 9 : -1;         // the welcome: one slow turn through every colour, as soon as its pictures are there; the first touch ends it
 let box, el, held = null, to = null, pace = RUN, turned = 0;
 
 function tell(at = hand.turn) {           // to screen readers: the angle and the colour
@@ -31,7 +33,7 @@ function glide(target, speed) {           // towards a whole picture, never fast
 function down(e) {
   if (held || e.button || !e.isPrimary) return;
   held = { id: e.pointerId, x: e.clientX, u: spot(box, 'turn')?.u || 5, seen: [[e.timeStamp, e.clientX]] };
-  to = null; hand.turning = true; el.setPointerCapture(e.pointerId); el.classList.add('held');
+  show = 9; to = null; hand.turning = true; el.setPointerCapture(e.pointerId); el.classList.add('held');
 }
 function drag(e) {
   if (held?.id !== e.pointerId) return;
@@ -49,7 +51,7 @@ function up(e) {
 }
 function key(e) {
   const n = steps(e); if (n === null) return;
-  e.preventDefault();
+  e.preventDefault(); show = 9;
   const from = to ?? hand.turn;
   if (n === 'min') glide(Math.round(from / TAU) * TAU, 14);
   else if (n === 'max') glide(Math.round(from / TAU) * TAU + STEP, 14);
@@ -72,6 +74,12 @@ export function init() {
 export function frame(t, dt) {
   if (!el) return;
   lay();
+  if (show < 1) {
+    if (show < 0) { if (rows.ready('turn') < .98) { if (t < 15) { rows.aim('turn', 0, 1); wake(); } else show = 9; return; } show = 0; }
+    const e = k => k * k * (3 - 2 * k), was = show; show = Math.min(1, show + Math.min(dt, .05) / 7); hand.turning = show < 1; move((e(show) - e(was)) * TAU);
+    if (show >= 1) { hand.turn = Math.round(hand.turn / TAU) * TAU; show = 9; tell(); delete box.dataset.turned; }
+    return;
+  }
   if (held || to === null) return;
   const left = to - hand.turn;
   if (Math.abs(left) < .0015) { to = null; hand.turning = false; move(left); tell(); }
