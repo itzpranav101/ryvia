@@ -20,10 +20,13 @@ export const at = name => START[name] ?? null;
 export const after = name => x > START[name];           // are we past its beginning
 export function asIf(name, k, f) { const a = scene, b = s; scene = name; s = k; try { f(); } finally { scene = a; s = b; } }
 export function go(name, to = 0, how) {
-  const y = name in LONG ? (START[name] + to) * H : (document.getElementById(name)?.offsetTop ?? 0);
+  const y = name in LONG ? (START[name] + to) * H + (name === 'open' ? 0 : gap) : (document.getElementById(name)?.offsetTop ?? 0);
   scrollTo({ top: Math.round(y), behavior: how || (calm.matches ? 'auto' : 'smooth') });
 }
 
+// #early lies between the first two scenes and is no part of the day: while it passes, the scroll of the day stands still.
+let gapAt = 1e9, gap = 0;
+const day = () => scrollY <= gapAt ? scrollY : Math.max(gapAt, scrollY - gap);
 let W = 0, H = 0, LH = 0, WH = 0, lay = 'desk', P = {}, tops = {}, main, end, words = [], secs = {};
 let x = 0, raw = 0, speed = 0, dir = 1, quiet = 1, fresh = true;
 
@@ -67,13 +70,14 @@ export function resize() {
   const l = h < 520 && w > h ? 'low' : w < 900 || h > 1.15 * w ? 'phone' : 'desk';
   if (l !== lay || root.dataset.lay !== l) { lay = l; root.dataset.lay = l; }
   const cv = $('#stage'), lh = Math.max(wh, cv.clientHeight || wh), moved = w !== W || h !== H;
-  WH = wh; tops = {}; for (const n of ['film', 'answers', 'join', 'stage-end', 'email-end']) { const e = document.getElementById(n); if (e) tops[n] = Math.round(e.getBoundingClientRect().top + scrollY); }
+  const early = document.getElementById('early'); if (early) { gapAt = Math.round(early.getBoundingClientRect().top + scrollY); gap = early.offsetHeight; }
+  WH = wh; tops = {}; for (const n of ['film', 'answers', 'join', 'stage-end', 'email-end']) { const e = document.getElementById(n); if (e) tops[n] = Math.round(e.getBoundingClientRect().top + scrollY) - gap; }
   tops.h = end?.clientHeight || 0; tops.screen = h;
   if (moved || lh !== LH) {
     const keep = H && moved ? x : null;                 // turned round or a new width: we stay in the same moment of the day
     W = w; H = h; LH = lh; places(); stage.size(W, LH);
     for (const n of ORDER) for (const [k, v] of Object.entries({ x: P[n].x, y: P[n].y, u: P[n].u })) secs[n]?.style.setProperty('--' + k, v.toFixed(3) + 'px');
-    if (keep !== null && keep < START.film && Math.abs(scrollY - keep * H) > 2) scrollTo({ top: keep * H, behavior: 'instant' });
+    if (keep !== null && keep < START.film && Math.abs(day() - keep * H) > 2 && (scrollY < gapAt || scrollY > gapAt + gap)) scrollTo({ top: keep * H + (keep * H > gapAt ? gap : 0), behavior: 'instant' });
     say('resize', { W, H, lay });
   }
   fresh = true; wake();
@@ -126,7 +130,7 @@ function load(t) {
 // ---------------------------------------------------------------- the scroll
 let last = '';
 export function track(t, dt) {
-  raw = Math.max(0, scrollY) / H; const far = raw - x;
+  raw = Math.max(0, day()) / H; const far = raw - x;
   if (Math.abs(far) > .002) dir = far < 0 ? -1 : 1;
   x = fresh || Math.abs(far) > 2.5 ? raw : follow(x, raw, dt); fresh = false; if (Math.abs(raw - x) < 2e-4) x = raw;
   const moving = Math.abs(raw - x) > 6e-4; quiet = moving ? Math.max(0, quiet - dt / .10) : Math.min(1, quiet + dt / .30);
@@ -307,7 +311,7 @@ export const started = () => awake.on;
 export function init() {
   main = $('main'); end = $('#stage-end'); for (const n of ORDER) secs[n] = document.getElementById(n);
   words = [...document.querySelectorAll('.scene [data-in]')].map(el => ({ el, name: el.closest('.scene').id, in: +el.dataset.in, inPhone: el.dataset.inPhone ? +el.dataset.inPhone : null, out: el.dataset.out ? +el.dataset.out : 1e9, is: -1 }));
-  resize(); hours(); on('resize', hours); x = raw = scrollY / H;
+  resize(); hours(); on('resize', hours); x = raw = day() / H;
   on('timer', ({ state }) => { call.t = state === 'call' ? 0 : -1; if (state === 'call') stage.ring(HUE.open); });
   on('joined', () => {
     bump = 0; const hue = own();
@@ -316,6 +320,6 @@ export function init() {
   // somebody comes with the keyboard: the page goes where the control is
   document.addEventListener('focusin', e => {
     const c = e.target.closest?.('.scene'); if (!c || !e.target.matches(':focus-visible')) return;
-    const n = c.id, k = scrollY / H - START[n], out = LONG[n] * .8; if (k < (n === 'open' ? -1 : REST[n] * .85) || k > (n === 'open' ? .12 : out)) { go(n, REST[n], 'instant'); fresh = true; }
+    const n = c.id, k = day() / H - START[n], out = LONG[n] * .8; if (k < (n === 'open' ? -1 : REST[n] * .85) || k > (n === 'open' ? .12 : out)) { go(n, REST[n], 'instant'); fresh = true; }
   });
 }

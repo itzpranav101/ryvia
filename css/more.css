@@ -1,5 +1,5 @@
 /* the explanation: ordinary scrolling, white paper, the pictures do the moving */
-#more{--ink:#0b0b0c;--ink-2:#4a4c50;--paper:#fff;position:relative;z-index:2;background:#fff;color:var(--ink);overflow:clip}
+.paper{--ink:#0b0b0c;--ink-2:#4a4c50;--paper:#fff;position:relative;z-index:2;background:#fff;color:var(--ink);overflow:clip}
 .mo{padding:clamp(90px,16vh,190px) var(--m) 0;scroll-margin-top:0}
 .mo:last-child{padding-bottom:clamp(110px,18vh,210px)}
 .mo-t{font-size:clamp(2.5rem,6.2vw,6.6rem);line-height:1;margin-left:-.04em}
@@ -101,3 +101,7 @@ html[data-paper=day] #day{opacity:0!important}
 .stats li:nth-child(3) b{letter-spacing:.01em}.stats li:nth-child(3) b span{margin-right:-.02em}
 .moves video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 3%,#000 97%,transparent)}
 .moves .wide video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 14%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 14%,#000 97%,transparent)}
+#early{padding-bottom:clamp(110px,20vh,220px)}
+.live #early{margin-top:-100svh}.live #early+.scene{margin-top:-100svh}
+html[data-paper=day] #top::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;opacity:1;background:linear-gradient(#fff 66%,transparent);pointer-events:none}
+html[data-sheet] #day{opacity:0!important}
