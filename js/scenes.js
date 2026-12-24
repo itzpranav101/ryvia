@@ -44,8 +44,8 @@ function places() {
       timer: one(.5, .41, Math.min(.46 * W, .265 * H) / 111), app: one(.22, .42, .36 * H / 225),
       light: one(.5, .47, Math.min(.80 * W, .50 * H) / 111), night: one(.56, .36, Math.min(1.05 * W, .66 * H) / 111) };
   } else {
-    const low = lay === 'low';
-    P = { open: low ? one(.73, .47, Math.min(.46 * W, .95 * H) / 111) : one(.5, .375, Math.min(.54 * W, .9 * H) / 111),
+    const low = lay === 'low', side = secs.open?.querySelector('.side'), free = H - 84 - (side?.offsetHeight || 200) - 64, big = Math.min(.54 * W, .9 * H), fit = Math.max(Math.min(big, 1.62 * free), .34 * W);      // in a low window it stands above the words, never under them
+    P = { open: low ? one(.73, .47, Math.min(.46 * W, .95 * H) / 111) : fit < big ? px(.5 - .10 * Math.min(1, (big - fit) / (.3 * big)), 62 + .30 * fit, fit / 111) : one(.5, .375, Math.min(.54 * W, .9 * H) / 111),
       glow: one(.735, .86, stand), sip: one(.5, .86, stand),
       timer: low ? one(.5, .53, .38 * H / 111) : one(.5, .53, Math.min(.25 * W, .40 * H, (.47 * H - 104) / .8575) / 111), app: one(.845, .88, stand),
       light: low ? one(.5, .57, .56 * H / 111) : one(.5, .56, Math.min(.42 * W, .68 * H) / 111),
