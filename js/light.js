@@ -28,7 +28,7 @@ function near(c) {                    // the hue whose measured colour is closes
 }
 
 const root = document.documentElement, theme = document.querySelector('meta[name=theme-color]');
-let bar = '';
+let bar = ""; const touch = matchMedia("(pointer: coarse)").matches;
 // hue 0...1, or css / rgb for a measured colour; level: how strongly it shines; night: is the page black; page: the colour behind the header
 export function set({ hue, css, rgb: c, level = 1, night = false, page }) {
   if (!c) c = css ? rgb(css) : mixed(hue);
@@ -43,5 +43,5 @@ export function set({ hue, css, rgb: c, level = 1, night = false, page }) {
   now.level = level;
   if (night !== now.night) { now.night = night; root.classList.toggle('night', night); }
   const b = night ? '#000000' : page || '#ffffff';
-  if (b !== bar && theme) { bar = b; theme.content = b; }
+  if (b !== bar) { bar = b; if (theme) theme.content = b; if (touch) root.style.backgroundColor = document.body.style.backgroundColor = b; }      // Safari paints the strips behind its clock and its address bar with the page's ground
 }

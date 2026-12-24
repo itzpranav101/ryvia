@@ -5,7 +5,7 @@ const WORDS = '3 minutes, with sound', GONE = 'The film is not here yet.';
 let box, pill, film, line, wish = false;
 
 // The finished film may lie there under either name; the first that is there is taken.
-const files = () => small() ? ['ombre-film-s', 'film-s', 'ombre-film', 'film', 'ryvia-film'] : ['ombre-film', 'film', 'ryvia-film', 'film-s'];
+const files = () => small() ? ['ryvia-film-s', 'film-s', 'ryvia-film', 'film', 'ryvia-film'] : ['ryvia-film', 'film', 'ryvia-film', 'film-s'];
 
 function state(name, words) { box.dataset.film = name; if (line && words) line.textContent = words; }
 async function find() {                    // asks for the first two bytes only; -> address or null
@@ -25,7 +25,7 @@ async function press() {
   let src = film.currentSrc || film.getAttribute('src');
   if (!src) {
     // the press itself must wake the player, or a phone lets it start only without sound
-    if (location.protocol === 'file:') src = 'clips/ombre-film.mp4';
+    if (location.protocol === 'file:') src = 'clips/ryvia-film.mp4';
     else { film.load(); src = await find(); }
   }
   if (!src) return gone();

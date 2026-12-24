@@ -45,4 +45,4 @@ else {
   scenes.resize(); wake(); wait();
   calm.addEventListener('change', () => location.reload());
 }
-window.ombre = { scenes, rows, light };                                    // for looking at it from the console
+window.ryvia = { scenes, rows, light };                                    // for looking at it from the console

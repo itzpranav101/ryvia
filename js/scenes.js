@@ -40,7 +40,7 @@ function places() {
     const t = secs.glow?.querySelector('.title'), p = secs.glow?.querySelector('.say'), over = t ? t.offsetTop + t.offsetHeight + 28 : 200, under = (p?.offsetHeight || 48) + 62;
     const gu = clamp((H - over - under) / 248, .6, W / 128), glow = px(.5, H - under - 26 * gu, gu), drop = one(.5, .72, Math.max(gu, .72 * H / 262));
     const sy = .60 * H;
-    P = { open: px(.5, room / 2 + 34, Math.min(.88 * W, 1.5 * room) / 111), drop, glow, sip: { x: Math.max(.36 * W, 61 * Math.max(glow.u * 1.04, sy / 262)), y: sy, u: Math.max(glow.u * 1.04, sy / 262) },
+    P = { open: px(.5, room / 2 + 34, Math.min(.86 * W, 1.42 * room) / 111), drop, glow, sip: { x: Math.max(.36 * W, 61 * Math.max(glow.u * 1.04, sy / 262)), y: sy, u: Math.max(glow.u * 1.04, sy / 262) },
       timer: one(.5, .41, Math.min(.46 * W, .265 * H) / 111), app: one(.22, .42, .36 * H / 225),
       light: one(.5, .47, Math.min(.80 * W, .50 * H) / 111), night: one(.56, .36, Math.min(1.05 * W, .66 * H) / 111) };
   } else {

@@ -1,0 +1,33 @@
+# Ryvia
+
+> Ryvia is a smart coaster for your water bottle. It glows when it’s time to drink, counts each sip in its app, shows timers and alarms with light, and works as a lamp. Say RIV-ee-uh.
+
+Status: prototype on its way to production. Not on sale yet, no price announced. There is a waitlist at https://ryvia.xyz/#join.
+
+## What it does
+
+- Reminds you with light. Every 15 minutes, 30 minutes, 1 hour or 2 hours. You choose.
+- Counts sips. A sensor in the middle notices when the bottle is lifted and put back. Every sip starts the countdown again.
+- Timers and alarms. Set them in the app. The ring of light shows the time that is left.
+- Is a lamp. One colour, or moving light such as Northern lights, Fireplace or Ocean. Each part of the day can have its own.
+- Can be silent. No chirp, only light and a soft vibration.
+- Works in pairs. One at home, one at the office, each with its own settings in the same app.
+
+## Questions
+
+**Does Ryvia work with any water bottle?** It is designed for bottles with a base about 7.5 cm wide. The bottle itself needs nothing special.
+
+**Does it measure how much I drink?** No. It counts sips: lifted, put back, one sip. It does not weigh the water.
+
+**What do I need?** A water bottle, USB-C power, and an iPhone with the app. There is a Mac app too.
+
+**Does it need Wi-Fi?** No. Near the coaster the app uses Bluetooth. Wi-Fi is for reaching it from somewhere else.
+
+**Does the coaster have a screen?** No. The coaster has light. Numbers are in the app.
+
+**When can I buy it, and what does it cost?** It is not on sale yet. Ryvia is a prototype on its way to production, and prices will be unveiled soon. People on the waitlist get one email when they are out.
+
+## Pages
+
+- https://ryvia.xyz/
+- https://ryvia.xyz/about/
