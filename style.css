@@ -1,0 +1,285 @@
+/* Ryvia. One day with one coaster; the only colour on the page is its light. The things people touch are styled in css/parts.css. */
+
+/* until Mona Sans is there: Arial, stretched until no line breaks differently (measured: 1.03 to 1.08 for the thin titles, 1.12 for text) */
+@font-face{font-family:"Ryvia fallback";font-weight:200 300;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");size-adjust:104%;ascent-override:105%;descent-override:31%;line-gap-override:0%}
+@font-face{font-family:"Ryvia fallback";font-weight:400 600;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");size-adjust:112%;ascent-override:97%;descent-override:29%;line-gap-override:0%}
+
+:root{
+  --m:max(clamp(20px,3.4vw,64px),(100vw - 1792px)/2,env(safe-area-inset-left),env(safe-area-inset-right));
+  --t-name:min(max(4.6rem,14vw),23vh,16rem);--t-1:clamp(2.75rem,8.6vw,10rem);--t-half:clamp(2.75rem,6.9vw,8.5rem);
+  --t-2:clamp(2.5rem,6.4vw,7.25rem);--t-3:clamp(2.1rem,4.4vw,5rem);--t-digit:clamp(5rem,17vw,20rem);
+  --t-say:clamp(1.0625rem,1.55vw,1.5rem);--t-small:clamp(.875rem,1vw,1rem);
+  --ink:#0b0b0c;--ink-2:#4a4c50;--ink-3:#6b6d72;--paper:#fff;--line:rgb(11 11 12/.3);
+  --light:#1ac6fe;--light-soft:#c4effe;--caret:#1ac6fe;    /* written by light.js, nobody else */
+  --go:cubic-bezier(.16,1,.3,1);--head:72px;
+  --open:396px;                                            /* phone: how much of the first screen the words take */
+}
+.is-night{--ink:#fff;--ink-2:#a3a5aa;--ink-3:#8b8d92;--paper:#000;--line:rgb(255 255 255/.3)}
+html[data-lay=phone]{--head:56px;--t-name:clamp(4.6rem,22.4vw,11.5rem);--t-1:clamp(2.75rem,11.2vw,7rem);--t-half:var(--t-1);--t-2:clamp(2.5rem,10.2vw,6rem);--t-3:clamp(2.1rem,7.4vw,4rem);--t-say:clamp(1.0625rem,2.6vw,1.375rem);--t-small:clamp(.875rem,2vw,1rem)}
+html[data-lay=low]{--head:48px;--t-name:23vh;--t-1:17vh;--t-half:min(17vh,6.9vw);--t-2:15vh;--t-3:13vh;--t-digit:34vh;--t-say:.9375rem}
+@media(min-width:600px){html[data-lay=phone]{--open:470px}}
+@media(max-width:380px){html[data-lay=phone]{--t-1:2.5rem;--t-name:5rem;--open:400px}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{font-family:"Mona Sans","Ryvia fallback",Arial,sans-serif;font-stretch:125%;font-weight:400;letter-spacing:-.01em;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:none;overflow-x:clip}
+html.live{scroll-behavior:smooth}
+body{margin:0;overflow-x:clip}
+h1,h2,p,dl,dd,ul{margin:0;padding:0}
+button,input{font:inherit;font-stretch:inherit;letter-spacing:inherit}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+input{caret-color:var(--caret)}
+::selection{background:var(--light-soft);color:#0b0b0c}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 8px var(--light)}
+section:focus{outline:0;box-shadow:none}
+
+.title{font-weight:200;letter-spacing:-.045em;line-height:.94;color:var(--ink)}
+.t-1{font-size:var(--t-1)}.t-half{font-size:var(--t-half)}.t-2{font-size:var(--t-2)}.t-3{font-size:var(--t-3)}
+.say{font-size:var(--t-say);line-height:1.42;color:var(--ink)}
+.small{font-size:var(--t-small);line-height:1.45;color:var(--ink-2)}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;left:var(--m);top:14px;z-index:9;background:var(--ink);color:var(--paper);padding:11px 22px;border-radius:22px;text-decoration:none}
+.trap{position:absolute;left:-9999px}
+
+.btn{appearance:none;border:0;border-radius:99px;height:56px;padding:0 28px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:500;white-space:nowrap;text-decoration:none;display:inline-grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow .2s,scale .2s}
+.btn:hover,.btn:focus-visible{box-shadow:0 0 0 6px color-mix(in srgb,var(--light) 35%,transparent)}
+.btn:focus-visible{box-shadow:0 0 0 8px var(--light)}
+.btn:active{scale:.98}
+
+/* ---------- the stage, the header, the day line ---------- */
+#stage{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;display:none}
+.live #stage{display:block}
+main{position:relative;z-index:1;display:block}
+
+#top{position:fixed;inset:0 0 auto;height:var(--head);padding:0 var(--m);z-index:5;display:flex;align-items:center;color:var(--ink);pointer-events:none}
+#top a{pointer-events:auto;text-decoration:none}
+#top .name{font-size:24px;font-weight:300;letter-spacing:-.045em;margin-right:auto;padding:8px 0}
+#top .btn{height:40px;padding:0 20px;font-size:15px;position:relative}
+#top .btn::after{content:"";position:absolute;inset:-4px}
+#top .how{position:absolute;right:var(--m);font-size:16px;padding:12px 0}
+#top .how:hover{text-decoration:underline}
+#top .name,#top .how,#top .btn{transition:opacity .2s,visibility 0s,box-shadow .2s,scale .2s}
+html:not([data-head]) #top :is(.name,.btn),html[data-head=open] #top :is(.name,.btn),html:is([data-head=on],[data-head=flow],[data-head=end]) #top .how,html:is([data-head=flow],[data-head=end]) #top .name,html[data-head=end] #top .btn{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
+html[data-joined] #top .btn{background:none;color:var(--ink);padding:0;box-shadow:none}
+html[data-crowded] #top .name{opacity:0;visibility:hidden}
+
+#top::before{content:"";position:absolute;inset:0 0 -20px;z-index:-1;background:linear-gradient(#000 62%,transparent);opacity:0;transition:opacity .2s}
+html[data-head=flow] #top::before{opacity:1}              /* the film and the answers scroll through under the button */
+#day{position:fixed;left:var(--m);right:var(--m);bottom:18px;height:32px;z-index:5;pointer-events:none;color:var(--ink);opacity:0}
+.live #day{opacity:1;transition:opacity .2s}
+.live #day.gone{opacity:0}
+#day::before{content:"";position:absolute;inset:-14px calc(var(--m)*-1) -40px;background:#000;opacity:0;transition:opacity .2s}
+#day.flow::before{opacity:1}
+#day i{position:absolute;bottom:0;width:1px;height:7px;margin-left:-.5px;background:currentColor;opacity:.35;transform-origin:0 100%;transition:scale .4s var(--go);transition-delay:calc(.3s + var(--i,0)*.05s)}
+#day u{position:absolute;bottom:0;left:calc(var(--k,0)*100%);width:2px;height:12px;margin-left:-1px;background:var(--light)}
+#day .sips i{width:1px;height:12px;background:var(--light);opacity:1;transition:none;animation:grow .6s var(--go)}
+#day b{position:absolute;bottom:14px;left:calc(var(--k,0)*100%);transform:translateX(calc(var(--k,0)*-100%));font-weight:300;font-size:15px;line-height:1;white-space:nowrap;letter-spacing:0}
+html:not(.awake) #day i{scale:1 0}
+@keyframes grow{from{scale:1 0}}
+html[data-lay=phone] #day{bottom:calc(12px + env(safe-area-inset-bottom))}
+html[data-lay=low] #day{bottom:10px}
+html[data-lay=phone][data-scene=app] #day,html[data-lay=low][data-scene=app] #day b{opacity:0}          /* the phone stands there and shows the time itself */
+
+/* ---------- the scenes: every pin lies still while the page scrolls, the words change in place ---------- */
+.live .scene{position:relative;height:calc((var(--d) + 1 + var(--hold,0) + var(--pre,0))*100svh);margin-top:calc((-1 - var(--pre,0))*100svh);pointer-events:none}
+.live #open{margin-top:0}
+.live #light{margin-top:-150svh}                           /* the phone stays while the evening begins */
+.live #night{margin-top:-200svh}                           /* the words of the evening lie still until the edge has passed */
+.live .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.live .scene .still{display:none}
+.live:not(.drawn) #open .still{display:block}
+.live #light .pin{clip-path:inset(0 0 calc(100svh - var(--dusk,100svh)) 0)}
+.live #night .pin{clip-path:inset(var(--dusk,100svh) 0 0 0)}
+.live .scene[data-now] :is(button,input,label,a,#turn,#dial .hit,#minutes,#strip,.done){pointer-events:auto}
+.live .scene[data-now] #dial .hit[style*=none],.live .scene [inert]{pointer-events:none}
+
+.line{display:block;overflow:hidden;overflow:clip;padding:.12em .08em .24em;margin:-.12em -.08em -.24em}
+.line>span{display:block}
+.live [data-in] .line>span{transform:translateY(1.32em);transition:transform .6s var(--go)}
+.live [data-in][data-is="1"] .line>span{transform:none}
+.live [data-in][data-is="2"] .line>span{transform:translateY(-1.32em);transition:transform .26s ease-in}
+.live [data-in][data-is="0"] .line>span{transition-duration:.26s;transition-timing-function:ease-in}
+.live [data-in].f,.live [data-in] .f{opacity:0;transition:opacity .2s}
+.live [data-in].f[data-is="1"],.live [data-in][data-is="1"] .f{opacity:1}
+.live [data-in]:not([data-is="1"]) *,.live [data-in].f:not([data-is="1"]){pointer-events:none!important}
+
+/* 1 open */
+#first{position:absolute;--u:calc(min(54vw,90svh)/111);left:calc(50vw - 138*var(--u));top:calc(37.5svh - 52*var(--u));width:calc(276*var(--u));height:auto;max-width:none;display:block}
+html[data-lay=phone] #first{--u:calc(min(88vw,(100svh - var(--open))*1.5)/111);top:calc((100svh - var(--open))/2 + 34px - 52*var(--u))}
+html[data-lay=low] #first{--u:calc(min(46vw,95svh)/111);left:calc(73vw - 138*var(--u));top:calc(47svh - 52*var(--u))}
+#open .hello{position:relative;z-index:2;height:100%;pointer-events:none}
+#open .title{font-size:var(--t-name);letter-spacing:-.055em;line-height:.8;position:absolute;left:calc(var(--m) - .055em);bottom:100px}
+#open .side{position:absolute;right:var(--m);bottom:84px;width:min(36vw,580px)}
+#open .side .say{margin-bottom:14px}
+#open .prices{margin-top:12px;min-height:1.45em}
+#open .prices a{margin-left:.6em;padding:8px 0}
+#open .hint{position:absolute;left:0;right:0;top:68.5%;text-align:center}
+.join:not([data-state]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:end}
+.join:not([data-state])>label{grid-column:1/3;font-size:14px;color:var(--ink-2)}
+.join:not([data-state]) .msg{display:none}
+.join input[type=email]{height:56px;width:100%;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none;font-size:18px;color:var(--ink);padding:0}
+.join.big input[type=email]{height:88px;font-weight:300;font-size:clamp(1.5rem,2.6vw,2.6rem);border-bottom-width:2px}
+.join.big .btn{height:64px;padding:0 36px;font-size:20px}
+.join[data-state] input[type=email]{border-bottom:0}
+html[data-lay=phone] #open .hello{position:absolute;inset:auto var(--m) calc(52px + env(safe-area-inset-bottom));height:auto;display:grid;grid-template-columns:auto 1fr;align-items:end}
+html[data-lay=phone] #open .title{grid-area:1/1;position:static;margin-left:-.055em}
+html[data-lay=phone] #open .hint{grid-area:1/2;position:static;text-align:right;margin-bottom:-3px;padding-left:8px}
+html[data-lay=phone] #open .hint span{display:block}
+html[data-lay=phone] #open .side{position:static;width:auto;grid-area:2/1/3/3;margin-top:.36em;font-size:var(--t-name)}
+html[data-lay=phone] #open .side>*{font-size:var(--t-say)}
+html[data-lay=phone] #open .prices{margin-top:10px;font-size:var(--t-small)}
+html[data-lay=low] #open .title{bottom:auto;top:50px;left:calc(var(--m) - .055em)}
+html[data-lay=low] #open .side{right:auto;left:var(--m);width:43vw;bottom:40px}
+html[data-lay=low] #open .side .say{margin-bottom:4px}
+html[data-lay=low] #open .prices{margin-top:5px}
+html[data-lay=low] #open .hint{display:none}
+
+/* 2 it glows */
+.live #glow .title{position:absolute;left:calc(var(--m) - .04em);top:17%}
+.live #glow .say{position:absolute;left:var(--m);bottom:100px;width:25em}
+.live[data-lay=phone] #glow .title{top:78px}
+.live[data-lay=phone] #glow .line:nth-child(n+2){display:inline-block}
+.live[data-lay=phone] #glow .say{right:var(--m);width:auto;bottom:auto;top:auto;bottom:calc(52px + env(safe-area-inset-bottom))}
+.live[data-lay=low] #glow .say{bottom:44px}
+
+/* 3 the sip */
+.live #sip .words{position:absolute;inset:0}
+.live #sip .title .line{position:absolute;top:52%;white-space:nowrap}
+.live #sip .l{left:calc(var(--m) - .03em)}
+.live #sip .r{left:66vw}
+.live #sip .say{position:absolute;left:66.2vw;top:calc(52% + var(--t-half)*1.28);width:17em;max-width:calc(33.8vw - var(--m))}
+.live[data-lay=phone] #sip .title{position:absolute;left:calc(var(--m) - .03em);bottom:128px}
+.live[data-lay=phone] #sip .title .line{position:static}
+.live[data-lay=phone] #sip .say{left:var(--m);right:var(--m);width:auto;max-width:none;top:auto;bottom:56px;min-height:2.84em}
+
+@media(min-width:600px){.live[data-lay=phone] #sip .title{bottom:148px}}
+
+/* 4 the timer */
+.live[data-lay=desk] #timer .digits{font-size:min(var(--t-digit),calc((50vw - 106*var(--u) - var(--m))/1.47))}
+.live #timer .title{position:absolute;left:20px;right:20px;top:9%;text-align:center}
+.live #timer .title .line{display:inline-block}
+#timer-say{text-align:center}
+.live #timer-say{position:absolute;left:20px;right:20px;bottom:64px}
+.live[data-lay=phone] #timer .title{top:76px}
+.live[data-lay=phone] #timer-say{bottom:52px}
+.live[data-lay=low] #timer .title{clip-path:inset(50%)}
+.live[data-lay=low] #timer-say{bottom:34px;left:auto;right:var(--m);width:auto}
+
+/* 5 the app */
+#app .both{position:absolute;left:var(--m);bottom:84px}
+.live[data-lay=phone] #app .both{left:42vw;bottom:auto;top:calc(53.5svh - 58px)}
+.live[data-lay=low] #app .both{display:none}               /* it stands in the answers too */
+@media(max-height:760px){.live[data-lay=desk] #app .both{bottom:50px}}
+.live[data-lay=low] #app .pages{top:15%;font-size:12.5vh}
+.live[data-lay=low] #app .pin>.say{top:auto;bottom:38px;max-width:40vw}
+
+/* 6 pick your light */
+.live #light .title{position:absolute;left:calc(var(--m) - .06em);top:10%;font-size:min(15.2vw,29vh,17rem);line-height:.86;white-space:nowrap}
+.live #light .title .line{display:inline-block}
+.live[data-lay=phone] #light .title{top:78px;font-size:min(16vw,11vh)}
+.live[data-lay=phone] #light .title .line{display:block}
+.live #light .picks{position:absolute;inset:0}
+
+/* 7 the night */
+.live #night .title{position:absolute;left:calc(var(--m) - .02em);bottom:88px}
+.live #night .say{position:absolute;right:var(--m);bottom:88px;width:20em}
+.live[data-lay=phone] #night .title{bottom:140px}
+.live[data-lay=phone] #night .say{left:var(--m);right:var(--m);width:auto;bottom:56px}
+.live[data-lay=low] #night .title{bottom:94px}
+.live[data-lay=low] #night .say{right:auto;left:var(--m);bottom:36px;width:24em;font-size:.875rem}
+#night :is(.title,.say){pointer-events:none}
+
+/* ---------- 8 the film and the answers: they scroll, black, the stage rests ---------- */
+#film,#answers{position:relative;color:var(--ink);padding:0 var(--m)}
+#film{padding-top:16svh;padding-bottom:12svh}
+#film .frame{width:min(100%,1240px,(100svh - 240px)*16/9);min-width:min(100%,520px);margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:end;gap:22px 24px}
+#film .title{margin-left:-.03em}
+#film .screen{grid-column:1/3;position:relative;aspect-ratio:16/9;background:#0e0e10}
+#film video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+#film .screen .btn{position:absolute;left:50%;top:50%;translate:-50% -50%;background:#fff;color:#0b0b0c;height:64px;padding:0 36px;font-size:19px}
+html[data-lay=phone] #film .frame{grid-template-columns:1fr;gap:10px}
+html[data-lay=phone] #film .screen{grid-column:1;margin:8px calc(var(--m)*-1) 0}
+html[data-lay=low] #film .title{font-size:11vh;white-space:nowrap}
+html:is([data-lay=phone],[data-lay=low]) #film .screen .btn{height:52px;padding:0 26px;font-size:17px}
+html[data-lay=low] #film .frame{width:min(100%,(100svh - 130px)*16/9)}
+#answers{padding-top:6svh;padding-bottom:18svh}
+#answers .title{margin:0 0 56px -.03em}
+#answers dl>div{display:grid;grid-template-columns:5fr 7fr;gap:0 24px;border-top:1px solid rgb(255 255 255/.16);padding:21px 0 43px}
+#answers dt{font-size:clamp(1.375rem,1.95vw,1.75rem);font-weight:300;letter-spacing:-.03em;line-height:1.22}
+#answers dd{font-size:18px;line-height:1.5;max-width:36em;padding-top:.22em}
+html[data-lay=phone] #answers dl>div{grid-template-columns:1fr;gap:10px;padding:18px 0 34px}
+html[data-lay=phone] #answers .title{margin-bottom:36px}
+html[data-lay=phone] #answers dd{font-size:17px}
+
+/* ---------- 9 the next morning ---------- */
+#join{position:relative;z-index:2;background:#fff;color:var(--ink);padding:13svh var(--m) 0;overflow:clip}
+#join>*{position:relative}
+#join .title{font-size:min(11.6vw,21vh,13rem);margin-left:-.02em;white-space:nowrap}
+#join form{margin-top:4.5svh}
+#join .under{display:flex;justify-content:space-between;gap:20px 40px;margin-top:18px}
+#join .prices{font-size:20px;line-height:1.42}
+#join .prices span{display:block}
+#join #privacy{max-width:31em}
+.leave{appearance:none;border:0;background:none;padding:12px 0;margin:-12px 0;color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;cursor:pointer;white-space:nowrap}
+.leave:hover{color:var(--ink)}
+html:not(.live):not(.calm) .leave,.disk .leave{display:none}
+.disk .join .msg:not(:empty){display:block;grid-column:1/3}
+#stage-end{display:none;width:100vw;margin:3svh calc(var(--m)*-1) 0;--u:calc(min(56vw,100svh)/111);height:calc(122*var(--u))}
+.live #stage-end{display:block}
+html[data-lay=phone] #stage-end{--u:calc(110vw/111)}
+@media(min-width:900px){html[data-lay=phone] #stage-end{--u:calc(min(56vw,100svh)/111)}}
+html[data-lay=low] #stage-end{--u:calc(80svh/111)}
+html[data-lay=phone] #join{padding-top:84px}
+html[data-lay=phone] #join .title{font-size:clamp(2.75rem,13.6vw,7rem);white-space:normal}
+html[data-lay=phone] #join .title span{display:block}
+html[data-lay=phone] #join form{margin-top:26px}
+html[data-lay=phone] #join .under{display:block}
+html[data-lay=phone] #join .prices{font-size:17px}
+html[data-lay=phone] #join .prices span{display:inline}
+html[data-lay=phone] #privacy{margin-top:10px}
+#join .ring{position:absolute;left:50%;bottom:calc(60*min(56vw,100svh)/111);width:max(200vw,200vh);aspect-ratio:1;translate:-50% 50%;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,transparent 72%,var(--ring,var(--light)) 95%,transparent)}
+#join .ring.go{animation:ring 1.9s linear}
+@keyframes ring{0%{scale:.1;opacity:.75}10%{scale:.30}20%{scale:.51;opacity:.42}35%{scale:.72}50%{scale:.84;opacity:.18}70%{scale:.93}100%{scale:1;opacity:0}}
+
+footer{position:relative;z-index:2;background:#fff;color:var(--ink-2);min-height:96px;padding:20px var(--m) calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:8px 40px;font-size:var(--t-small);line-height:1.45}
+html[data-lay=phone] footer{display:block}
+html[data-lay=phone] footer p+p{margin-top:8px}
+
+/* ---------- reduced motion, and no JavaScript: the same day as a still page ---------- */
+html:not(.live) .scene{padding:0 var(--m);position:relative}
+html:not(.live) .scene .pin{position:relative;max-width:1240px;margin:0 auto;padding:9svh 0}
+html:not(.live) .still img{display:block;width:100%;height:auto;margin:0 auto}
+html:not(.live) #first{position:static}
+html:not(.live) #open .pin{padding-top:max(56px,6svh)}
+html:not(.live) #open .still img{max-width:min(100%,100svh)}
+html:not(.live) #open .hello{position:static;display:grid;grid-template-columns:1fr 1fr;gap:20px 5vw;align-items:end}
+html:not(.live) #open :is(.title,.side){position:static;width:auto}
+html:not(.live) #open .hint{display:none}
+html:not(.live) :is(#glow,#sip,#app) .still img{width:auto;max-width:100%;height:min(74svh,720px)}
+html:not(.live) #glow .pin{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:28px 4vw}
+html:not(.live) #glow .still{grid-area:1/2/3/3}
+html:not(.live) #sip .pin{display:grid;grid-template-columns:1fr 1fr;gap:40px 4vw;align-items:center}
+html:not(.live) #sip .still{grid-area:1/1/4/2}
+html:not(.live) #sip .title .line{display:inline-block}
+html:not(.live) #sip .title{font-size:var(--t-3)}
+html:not(.live) #sip .say{margin-top:12px}
+html:not(.live) #timer .title{text-align:center}
+html:not(.live) #timer .still img{width:min(100%,820px,74svh)}
+html:not(.live) #timer .digits{display:none}
+html:not(.live) #light .title{font-size:min(12vw,9rem)}
+html:not(.live) #light .title .line{display:inline-block}
+html:not(.live) #light .picks{position:relative;height:200px}
+html:not(.live) #night{background:#000}
+html:not(.live) #night :is(.title,.say){position:relative;margin-top:16px}
+html:not(.live) #lamp{display:none}
+html:not(.live) :is(#film,#answers){background:#000}
+html:not(.live) footer{padding-top:60px}
+html:not(.live):not(.calm) :is(#app .phone,#dial,#strip,.living,#app .pages,#turn,.words+.words .still){display:none}
+html:not(.live) .line{padding-inline:0;margin-inline:0}
+html.calm *{scroll-behavior:auto!important}
+@media(max-width:899px){
+  html:not(.live) #open .hello,html:not(.live) #glow .pin,html:not(.live) #sip .pin{display:block}
+  html:not(.live) #open .side{margin-top:18px}
+  html:not(.live) :is(#glow,#sip) .title{margin-bottom:10px}
+  html:not(.live) #sip .words{margin-top:32px}
+  html:not(.live) footer{display:block}
+}

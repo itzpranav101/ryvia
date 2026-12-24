@@ -1,0 +1,197 @@
+/* parts.css : the things people touch. Comes after style.css and uses its words (--m, --ink, --light, --go ...). */
+
+/* ---------- what all sliders share ---------- */
+#turn,#dial .hit,#minutes,#strip,#hue,#lamp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+
+/* ---------- 1 the coaster, turned by hand ---------- */
+#turn{position:absolute;left:calc(var(--x) - 60*var(--u));top:calc(var(--y) - 38*var(--u));width:calc(120*var(--u));height:calc(76*var(--u));
+  touch-action:pan-y;cursor:grab;border-radius:44% 44% 46% 46%/52% 52% 48% 48%}
+#turn.held{cursor:grabbing}
+#open .hint{transition:opacity .2s}
+#open[data-turned] .hint{opacity:0}
+
+/* ---------- 4 the timer ---------- */
+#dial{position:absolute;left:calc(var(--x) - 100*var(--u));top:calc(var(--y) - 100*var(--u));width:calc(200*var(--u));height:calc(200*var(--u))}
+#dial .ticks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#dial line{vector-effect:non-scaling-stroke;stroke-width:1.2px}
+#dial .five line{stroke-width:2px}
+#dial .off{stroke:var(--ink);stroke-opacity:.3}
+#dial .on{stroke:var(--light)}
+#dial .hit{position:absolute;inset:-3%;touch-action:pan-y;cursor:pointer}
+#minutes{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;touch-action:none;cursor:grab;
+  transform:rotate(var(--a,150deg)) translateY(calc(93*var(--u)))}
+#dial.held #minutes{cursor:grabbing}
+#minutes::before,#minutes::after{content:"";position:absolute;border-radius:50%;left:50%;top:50%;translate:-50% -50%;transition:scale .3s var(--go),opacity .2s}
+#minutes::before{width:36px;height:36px;background:#fff;border:1.5px solid var(--ink)}
+#minutes::after{width:12px;height:12px;background:var(--light)}
+#dial.held #minutes::before{scale:1.14}
+#dial.held #minutes::after{scale:1.5}
+.live #timer:not([data-knob]) #minutes::before,.live #timer:not([data-knob]) #minutes::after{scale:0;opacity:0}
+#minutes:focus-visible{outline:0;box-shadow:none}
+#minutes:focus-visible::before{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 8px var(--light)}
+html[data-lay=phone] #minutes::before{width:30px;height:30px}
+html[data-lay=phone] #minutes::after{width:10px;height:10px}
+
+.digits{position:absolute;inset:0;pointer-events:none;font-size:var(--t-digit);font-weight:200;line-height:.86;letter-spacing:0;white-space:nowrap}
+.digits .min,.digits .sec{position:absolute;top:var(--y);transform:translateY(-50%)}
+.digits .min{right:calc(100% - var(--x) + 106*var(--u))}
+.digits .sec{left:calc(var(--x) + 106*var(--u))}
+.digits .colon{display:none;width:.3em;text-align:center}
+.dg{display:inline-block;width:.74em;text-align:center}
+.dg,.digits .colon{overflow:clip;overflow-clip-margin:.02em;vertical-align:top}
+.dg i,.colon i{display:block;font-style:normal}
+.live .dg i,.live .colon i{transform:translateY(112%);transition:transform .6s var(--go)}
+.live [data-on] .dg i,.live [data-on] .colon i{transform:none}
+.live [data-past] .dg i,.live [data-past] .colon i{transform:translateY(-112%);transition-duration:.26s;transition-timing-function:ease-in}
+html[data-lay=phone] .digits{inset:auto 0 122px;text-align:center;font-size:22vw}
+html[data-lay=phone] .digits :is(.min,.sec){position:static;transform:none}
+html[data-lay=phone] .digits :is(.min,.sec,.colon){display:inline-block}
+
+/* ---------- 5 the app ---------- */
+#app .pages{list-style:none;margin:0;padding:0;position:absolute;left:var(--m);top:19%;font-size:var(--t-2);font-weight:200;letter-spacing:-.045em;line-height:1.12;z-index:2}
+#app .pages li{overflow:clip;overflow-clip-margin:.06em}
+#app .pages button{all:unset;box-sizing:border-box;display:block;cursor:pointer;color:#6b6d72;margin-left:-.05em;padding:0 .05em;transition:color .2s,transform .6s var(--go)}
+#app .pages button[aria-current],#app .pages button:hover{color:var(--ink)}
+#app .pages button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px;box-shadow:inset 0 0 0 8px var(--light);border-radius:12px}
+.live #app:not([data-on]) .pages button{transform:translateY(112%);transition-duration:.2s,.26s}
+#app .pin>.say,#app .say.page{position:absolute;left:var(--m);top:calc(19% + var(--t-2)*4.48 + 26px);width:20em;max-width:34vw;margin:0;text-wrap:balance;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+#app .pin>.say[data-on],#app .say.page[data-on]{opacity:1;visibility:visible;transition-delay:0s}
+.live #app:not([data-on]) .say{opacity:0;visibility:hidden}
+#app .now{display:none}
+#app .phone{--pw:calc(80svh*402/874);--pt:10.5svh;position:absolute;left:calc(54.5vw - var(--pw)/2);top:var(--pt);width:var(--pw);height:calc(var(--pw)*874/402);z-index:1;
+  border-radius:calc(var(--pw)*.145);background:#f3f3f4;transform:translateY(calc(var(--rise,0)*120svh - var(--off,0)*(var(--pt) + var(--pw)*2.174 + 80px)));
+  box-shadow:0 0 0 calc(var(--pw)*.021) #0b0b0c,0 0 0 calc(var(--pw)*.0275) #8d9096,0 0 0 calc(var(--pw)*.031) #d9dbdf,0 calc(var(--pw)*.09) calc(var(--pw)*.2) rgb(11 11 12/.16),0 calc(var(--pw)*.02) calc(var(--pw)*.05) rgb(11 11 12/.12)}
+.live #app:not([data-phone]) .phone{visibility:hidden}
+#app .phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:0;opacity:0;transition:opacity 0s .2s}
+#app .phone video[data-on]{opacity:1;z-index:1;transition:opacity .2s}
+@media(max-width:699px){
+  html[data-lay=phone] #app .phone{--pw:78vw;--pt:57.5svh;left:11vw}
+  html[data-lay=phone] #app .pages{display:flex;justify-content:space-between;left:var(--m);right:var(--m);top:calc(53.5svh - 22px);font-size:15px;font-weight:400;letter-spacing:-.01em;line-height:1.2;z-index:2}
+  html[data-lay=phone] #app .pages li{overflow:visible}
+  html[data-lay=phone] #app .pages button{height:44px;padding:0 6px;margin:0 -6px;display:grid;place-items:center;position:relative;transition:color .2s,opacity .2s;transform:none}
+  html[data-lay=phone] #app .pages button::after{content:"";position:absolute;left:50%;bottom:7px;width:18px;height:3px;border-radius:2px;background:var(--light);translate:-50% 0;scale:0 1;transition:scale .3s var(--go)}
+  html[data-lay=phone] #app .pages button[aria-current]{font-weight:600}
+  html[data-lay=phone] #app .pages button[aria-current]::after{scale:1 1}
+  html[data-lay=phone].live #app:not([data-on]) .pages button{opacity:0}
+  html[data-lay=phone] #app .now{display:block;position:absolute;left:42vw;right:var(--m);top:88px;margin:0;font-size:44px;font-weight:200;letter-spacing:-.045em;line-height:1.1;height:1.16em;overflow:clip}
+}
+/* an iPad held upright: the names stand large under the bottle, the phone stands whole beside both */
+@media(min-width:700px){
+  html[data-lay=phone] #app{--t-2:7.4vw}
+  html[data-lay=phone] #app .phone{--pw:min(47vw,calc((100svh - 210px)*402/874));--pt:calc((100svh - var(--pw)*874/402)/2 + 6px);left:calc(100vw - var(--m) - var(--pw) - 6px)}
+  html[data-lay=phone] #app .pages{top:55svh}
+  html[data-lay=phone] #app .pin>.say{top:calc(55svh + var(--t-2)*4.48 + 22px);left:var(--m);width:auto;max-width:36vw}
+  .live[data-lay=phone] #app .both{left:var(--m);top:auto;bottom:84px}
+}
+html[data-lay=desk] #app{--t-2:min(clamp(2.5rem,6.4vw,7.25rem),12.2svh)}      /* low laptop windows */
+/* a phone lying down */
+html[data-lay=low] #app .pages{--t-2:min(11vh,46px);top:max(56px,15%)}
+html[data-lay=low] #app .pin>.say{top:calc(max(56px,15%) + min(11vh,46px)*4.48 + 12px)}
+#app .now span{position:absolute;left:0;top:0}
+#app .now [data-in]{animation:up .6s var(--go) both}
+#app .now [data-out]{animation:out .26s ease-in both}
+.live #app:not([data-on]) .now span{transform:translateY(112%);transition:transform .26s}
+.live #app .now span{transition:transform .6s var(--go)}
+@keyframes up{from{transform:translateY(112%)}}
+@keyframes out{from{transform:none;visibility:visible}to{transform:translateY(-130%);visibility:visible}}
+@media(max-width:699px){html[data-lay=phone] #app .pin>.say,html[data-lay=phone] #app .say.page{left:42vw;right:var(--m);width:auto;max-width:none;top:calc(88px + 1.16*44px + 10px)}}
+
+/* ---------- 6 the strip and the living lights ---------- */
+#light .living{position:absolute;left:var(--m);right:var(--m);bottom:128px;display:flex;flex-wrap:wrap;gap:0 40px;font-size:20px}
+#light .living button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;height:44px;display:grid;align-items:center;color:var(--ink);letter-spacing:-.01em}
+#light .living button::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--ink);transform-origin:0 50%;scale:0 1;transition:scale .4s var(--go)}
+#light .living button:hover::after{scale:.18 1}
+#light .living button[aria-pressed=true]::after{scale:1 1}
+#light .living button:focus-visible{outline:2px solid var(--ink);outline-offset:4px;box-shadow:0 0 0 9px var(--light);border-radius:6px}
+#strip{position:absolute;left:var(--m);right:var(--m);bottom:72px;height:44px;border-radius:22px;background:var(--strip);touch-action:pan-y;cursor:pointer}
+#hue{position:absolute;left:calc(22px + (100% - 44px)*var(--k,.065));top:0;width:44px;height:44px;margin-left:-22px;border-radius:50%;cursor:grab;
+  background:var(--pick,#ff6116);box-shadow:0 0 0 3px #fff,0 0 0 4.5px #0b0b0c;transition:scale .3s var(--go)}
+#strip.held,#strip.held #hue{cursor:grabbing}
+#strip.held #hue{scale:1.12}
+#hue:focus-visible{outline:2px solid #0b0b0c;outline-offset:8px;box-shadow:0 0 0 3px #fff,0 0 0 4.5px #0b0b0c,0 0 0 8px var(--light)}
+html[data-lay=phone] #light .living{bottom:110px;gap:0 20px;font-size:17px}
+html[data-lay=phone] #strip{bottom:60px}
+html[data-lay=low] #light .living{bottom:84px;gap:0 24px;font-size:15px}
+html[data-lay=low] #light .living button{height:32px}
+html[data-lay=low] #light .living button::before{content:"";position:absolute;inset:-13px -12px -2px}      /* 44 px for the finger */
+html[data-lay=low] #light .living button::after{bottom:3px}
+html[data-lay=low] #strip{bottom:46px;height:34px}
+html[data-lay=low] #strip::before{content:"";position:absolute;inset:-4px 0 -6px}
+html[data-lay=low] #hue{top:-5px}
+
+/* ---------- 7 the lamp ---------- */
+#lamp{all:unset;position:absolute;left:calc(var(--x) - 58*var(--u));top:calc(var(--y) - 30*var(--u));width:calc(116*var(--u));height:calc(62*var(--u));cursor:pointer;border-radius:46%/50%}
+#lamp:focus-visible{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 8px var(--light)}
+
+/* ---------- 8 the film ---------- */
+#film video{background:#000}
+#film[data-film=still] video,#film[data-film=loading] video,#film[data-film=gone] video{pointer-events:none}
+#play{transition:opacity .2s,scale .2s,box-shadow .2s}
+#film[data-film=loading] #play{opacity:.55}
+#film[data-film=on] #play{opacity:0;visibility:hidden;pointer-events:none}
+
+/* ---------- the waitlist, both forms ---------- */
+.join[data-form]{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:end;margin:0;--h:56px;--b:56px}
+.join[data-form].big{--h:88px;--b:64px;column-gap:28px}
+.join[data-form]>.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.join[data-form]>label{grid-area:1/1;align-self:start;height:var(--h);display:flex;align-items:center;font-size:18px;color:var(--ink-2);pointer-events:none;transform-origin:0 0;transition:transform .2s var(--go);z-index:1;margin:0}
+.join[data-form]>input[type=email]{grid-area:1/1;box-sizing:border-box;width:100%;min-width:0;height:var(--h);margin:0;padding:16px 0 0;border:0;border-radius:0;appearance:none;outline:0;font:inherit;font-stretch:inherit;font-size:18px;letter-spacing:-.01em;color:var(--ink);
+  background:linear-gradient(var(--light),var(--light)) 0 calc(100% - 1.5px)/0 3px no-repeat;box-shadow:inset 0 -1.5px 0 var(--ink);transition:background-size .5s var(--go),box-shadow .2s}
+.join[data-form]>input[type=email]:focus{background-size:100% 3px;box-shadow:inset 0 -1.5px 0 var(--ink)}
+.join[data-form]>input[type=email]:-webkit-autofill{-webkit-text-fill-color:var(--ink);transition:background-color 99999s}
+.join[data-form]>label:has(~input:focus),.join[data-form]>label:has(~input:not(:placeholder-shown)),.join[data-form]>label:has(~input:-webkit-autofill){transform:translateY(-16px) scale(.7778)}
+.join[data-form][data-state=error]>input[aria-invalid=true]{box-shadow:inset 0 -3px 0 var(--ink);background-size:0 3px}
+.join.big[data-form]>input[type=email],.join.big[data-form]>label{font-size:clamp(1.5rem,2.6vw,2.6rem);font-weight:300;letter-spacing:-.025em}
+.join.big[data-form]>input[type=email]{padding-top:22px;box-shadow:inset 0 -2px 0 var(--ink);background-position:0 calc(100% - 2px);background-size:0 4px}
+.join.big[data-form]>input[type=email]:focus{background-size:100% 4px}
+.join.big[data-form][data-state=error]>input[aria-invalid=true]{background-size:0 4px}
+.join.big[data-form]>label:has(~input:focus),.join.big[data-form]>label:has(~input:not(:placeholder-shown)),.join.big[data-form]>label:has(~input:-webkit-autofill){transform:translateY(-6px) scale(.5)}
+.join[data-form]>.btn{grid-area:1/2;height:var(--b);align-self:end;display:grid;place-items:center;overflow:clip}
+.join.big[data-form]>.btn{align-self:center}
+.join[data-form]>.btn .w{grid-area:1/1;visibility:hidden;transform:translateY(130%)}
+.join[data-form]>.btn .w[data-out]{animation:out .26s ease-in;visibility:hidden}
+.join[data-form]>.btn .w[data-on]{visibility:visible;transform:none;transition:transform .5s var(--go)}
+.join[data-state=sending]>.btn{cursor:progress}
+.join[data-form]>.msg{position:absolute;left:0;top:calc(100% + 11px);margin:0;font-size:var(--t-small);line-height:1.4;color:var(--ink)}
+.join.big[data-form]>.msg{top:calc(100% + 18px);font-size:20px;line-height:1.42}
+/* the sentence takes the place of the line under the form, so that nothing moves */
+.join[data-form]:has(>.msg:not(:empty))+:not(.under),.join[data-form]:has(>.msg:not(:empty))+.under>.prices{visibility:hidden}
+.join[data-form]:is([data-state=joined],[data-state=left])>.msg{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.join[data-form]:is([data-state=joined],[data-state=left])+*,.join[data-form]:is([data-state=joined],[data-state=left])+.under>.prices{visibility:visible}
+.join[data-form]:is([data-state=joined],[data-state=left])>:is(input,label,.btn,.btn .w){visibility:hidden}
+.join[data-form]:is([data-state=joined],[data-state=left])>.btn .w{visibility:hidden}
+.join[data-form]>.done{grid-area:1/1/2/3;align-self:center;outline:0;letter-spacing:-.01em}
+.join[data-form]>.done[hidden]{display:none}
+.join[data-form][data-state=joined]+.under>.prices span{visibility:hidden}      /* the answer above says it already */
+.join[data-form]>.done:focus-visible{outline:0;box-shadow:none}
+.join[data-form]>.done strong{display:block;font-size:26px;font-weight:300;letter-spacing:-.035em;line-height:1.15}
+.join[data-form]>.done p{margin:3px 0 0;font-size:16px;line-height:1.4}
+.join.big[data-form]>.done strong{font-size:clamp(1.75rem,3.4vw,3.4rem);font-weight:200;letter-spacing:-.045em;line-height:1.05}
+.join.big[data-form]>.done p{margin-top:8px;font-size:18px}
+.join[data-form] .off{all:unset;cursor:pointer;color:var(--ink-2);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;position:relative;white-space:nowrap}
+.join[data-form] .off::before{content:"";position:absolute;inset:-12px -8px}
+.join[data-form] .off:hover{color:var(--ink)}
+.join[data-form] .off:focus-visible{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 8px var(--light);border-radius:4px}
+.live .join[data-state=joined]>.done strong{animation:up .6s var(--go) both}
+.live .join[data-form]>.done{overflow:clip;overflow-clip-margin:12px}
+@media(max-width:899px){
+  html:not([data-lay=low]) .join[data-form]{grid-template-columns:minmax(0,1fr);row-gap:10px}
+  html:not([data-lay=low]) .join[data-form]>.btn{grid-area:2/1;width:100%;box-sizing:border-box}
+  html:not([data-lay=low]) .join[data-form]>.done{grid-area:1/1/3/2}
+  html:not([data-lay=low]) .join.big[data-form]{--h:64px;--b:60px}
+  html:not([data-lay=low]) .join.big[data-form]>input[type=email]{padding-top:18px}
+  html:not([data-lay=low]) .join.big[data-form]>label:has(~input:focus),html:not([data-lay=low]) .join.big[data-form]>label:has(~input:not(:placeholder-shown)){transform:translateY(-6px) scale(.6)}
+  .join[data-form]>.msg{top:calc(100% + 3px);line-height:1.28}
+  .join.big[data-form]>.msg{font-size:17px;line-height:1.42}
+}
+html[data-lay=low] .join[data-form]:not(.big){--h:44px;--b:44px}
+html[data-lay=low] .join[data-form]:not(.big)>.btn{padding:0 20px;font-size:15px}
+html[data-lay=low] .join[data-form]:not(.big)>input[type=email]{padding-top:14px}
+html[data-lay=low] .join[data-form]:not(.big)>.msg{white-space:nowrap}
+html:not([data-lay=phone]) .join.big[data-form]>.msg{max-width:calc(100vw - 2*var(--m) - 31*var(--t-small) - 32px)}
+html[data-lay=low] .join[data-form]:not(.big)>.done strong{font-size:21px}
+html[data-lay=low] .join[data-form]:not(.big)>.done p{font-size:14px;margin:0}
+
+@media(prefers-reduced-motion:reduce){
+  #minutes::before,#minutes::after,#hue,#light .living button::after,.join .w,.join>label,.join>input,#app .pages button{transition:none!important;animation:none!important}
+}
