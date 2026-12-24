@@ -62,3 +62,4 @@ html[data-paper=day] #day{opacity:0!important}
 @media(max-width:899px){.day-pin{grid-template-columns:1fr;align-items:start;padding-top:76px}.day-pin>img{height:58%;right:auto;left:50%;translate:-50% 0;bottom:-6%}.hour{font-size:clamp(4.6rem,22vw,10rem)}.left-in{margin-top:14px}}
 @media(min-width:600px) and (max-width:899px){.stack{width:92%;margin-left:4%}}
 @media(prefers-reduced-motion:reduce){.day-run{height:auto}}
+@media(min-width:900px){.day-pin .mo-t{font-size:clamp(2.4rem,5vw,5.6rem);white-space:nowrap}}
