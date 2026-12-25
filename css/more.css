@@ -106,9 +106,12 @@ html:not(.live) .edge .wipe{display:none}
  @media(min-width:600px){#inside dl{grid-template-columns:repeat(4,auto);justify-content:space-between}#inside dt{font-size:clamp(1.2rem,min(3.1vw,3svh),1.75rem)}}
  html:not(.live):not(.calm) #inside dl{display:block;padding:0}html:not(.live):not(.calm) #inside dd{position:static;opacity:1;height:auto}}
 
+/* ---------- any drink: drinks/drinks.css. Here its title is as large as the vessel leaves room for ---------- */
+@media(orientation:landscape){#drinks{--po-t:min(4.05vw,7.6svh,4.8rem)}}
+
 /* ---------- the app, one page after the other ---------- */
 #theapp{min-height:480px;padding:calc(var(--air) + var(--tp)) var(--m) calc(var(--air) + var(--under,0px) + clamp(28px,5svh,60px));display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(20px,5vw,90px);align-items:center;--pw:min(34vw,(100svh - clamp(118px,17svh,190px))*402/874)}
-#theapp .phone{justify-self:center}
+#theapp{--ink-2:#26282b;--ink-3:#26282b}#theapp .phone{justify-self:center}
 #theapp .screen video{visibility:hidden}
 #theapp .screen video.on,html:not([data-on]) #theapp .screen video:first-child{visibility:visible}
 .pages{position:relative;margin-top:clamp(14px,4.4svh,56px)!important;padding-bottom:clamp(3.4rem,10svh,5.6rem)!important}

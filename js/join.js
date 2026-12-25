@@ -11,7 +11,7 @@ import {$, $$} from './touch.js';
 const SAY = {
   on: 'You’re on the list.', then: 'We write to you when it is ready.', off: 'Take me off again',
   empty: 'Please type your email first.',
-  look: 'It should look like name@example.com.',
+  look: 'It needs a name, an @ and an end like .com.',
   offline: 'No connection. Your address is still here, so just try again.',
   slow: 'No answer yet. Your address is still here, so just try again.',
   down: 'That did not work. Please try again in a minute.',
@@ -65,7 +65,7 @@ export function wrong(text) {                                     // -> what is 
   if (/\s/.test(a)) return 'There is a space in it. ' + SAY.look;
   if (!a.includes('@')) return 'The @ is missing. ' + SAY.look;
   if (more.length) return 'There is one @ too many. ' + SAY.look;
-  if (name && home && !home.includes('.')) return 'The end is missing, like .com. ' + SAY.look;
+  if (name && home && !home.includes('.')) return 'The end is missing, like .com.';
   if (a.length > 254 || !name || /^\.|\.$|\.\./.test(name) || !/^[^\s@.,;:()<>[\]\\"]+(\.[^\s@.,;:()<>[\]\\"]+)+$/.test(home) || /\.(.|\d+)$/.test(home)) return 'Please check the address. ' + SAY.look;
   return '';
 }

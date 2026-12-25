@@ -1,9 +1,11 @@
 // app.js : seven pages of the app change by themselves until somebody chooses, and the coaster has the light of the recording. The last one, the lamp, stays: there the colours are for the hand. Then light or dark, and two coasters.
 import { begin, scene, seen, words, sized, up, live, film } from './page.js';
-import { clamp, mix, ease, part, run, clock, landed } from './play.js';
-import { $, $$, put, steps } from './touch.js';
+import * as play from './play.js';
+import * as fx from './effects.js';
+import { $, $$, put, steps, mod, near } from './touch.js';
 import { ring } from './ring.js';
-import { effect, arc, all, light, blend, sweep } from './effects.js';
+
+const { clamp, mix, ease, part, run, clock } = play, { effect, arc, all, light, blend, sweep } = fx;
 
 begin();
 const CLIPS = new URL('../clips/', import.meta.url).href;
@@ -78,60 +80,10 @@ const keys = (list, t) => { let i = 0; while (i < list.length - 1 && t >= list[i
   if (live()) seen(box, is => { here = is; stop?.(); stop = null; if (is) { const p = get(now); if (!picked && !p.v.ended) p.v.play().catch(() => { }); if (now < LAMP) get(now + 1); stop = run(loop); } else pages.forEach(p => p.v?.pause()); });
 }
 
-/* ---------- 2  any drink: a tap takes it, the ruler says how many ml, and it stands up as lines. An extra sip is one tap ---------- */
+/* ---------- 2  any drink: the show of ../../drinks/, the same as on the home page. This chapter is the second one, so it always is near: it comes when the first one stands ---------- */
 {
-  const GOAL = 16, SEEN = 10, MOST = 60, SIP = 50, GAP = 9, box = $('#drinks'), day = $('.dr-day', box), pick = $('.dr-pick', box), num = $('.dr-num', day), note = $('.dr-note', box), undo = $('.dr-undo', day), lines = $('.dr-lines', box), drinks = $$('.dr-row button', box), added = [], bars = [];
-  const big = $('.dr-num', pick), what = $('.dr-what', pick), put_ = $('.dr-add', pick), rule = $('.dr-rule', pick), [less, more] = $$('.dr-step', pick), tapes = $$('.dr-tape i', pick);
-  let shown = SEEN, wide = 0, thick = 4, tick = 0, ours = false, plan = [], one = null, ml = 250, top = 1000, half = 0, glide = 0, from = null;
-  const count = () => added.reduce((n, a) => n + a.n, SEEN);
-  const bar = () => { const i = document.createElement('i'); lines.append(i); bars.push(i); return i; };
-  // every sip has its place; when there are more than sixteen, all of them move a little closer
-  const place = () => { const n = Math.max(GOAL, shown), step = (wide - thick) / (n - 1); while (bars.length < n) { const b = bar(), i = bars.length - 1; b.style.transform = `translateX(${(i * (wide - thick) / Math.max(n - 2, 1)).toFixed(1)}px) scaleY(.05)`; void b.offsetWidth; } while (bars.length > n) bars.pop().remove();
-    bars.forEach((b, i) => { const on = i < shown; b.className = !on ? '' : i < SEEN ? 'on' : 'on hand'; b.style.transform = `translateX(${(i * step).toFixed(1)}px) scaleY(${on ? 1 : .36})`; }); };
-  const show = n => { shown = n; put(num, 'text', String(n)); place(); };
-  // up or down to the new number, one sip after the other
-  const go = () => { clearInterval(tick); const to = count(); if (!live() || shown === to) return show(to); const by = Math.sign(to - shown), each = clamp(620 / Math.abs(to - shown), 34, 130); show(shown + by); if (shown !== to) tick = setInterval(() => { show(shown + by); if (shown === to) clearInterval(tick); }, each); };
-  function add(b, much, wet0) {
-    const n = much ? Math.max(1, Math.round(much / SIP)) : 1, name = $('b', b).textContent; if (count() + n > MOST) { note.textContent = 'That is a lot for one day'; return; }
-    added.push({ n, name }); undo.disabled = false; note.textContent = count() >= GOAL && count() - n < GOAL ? 'Goal reached' : much ? `${name}, ${much} ml` : 'One sip more'; go();
-    if (!live()) return; const wet = $('.wet', b), down = getComputedStyle(wet).getPropertyValue('--down'); for (const a of wet.getAnimations()) a.cancel();
-    wet.animate([{ transform: wet0 || 'none' }, { transform: `translate(14px,${down})`, offset: .38, easing: 'linear' }, { transform: `translate(14px,${down})`, offset: .56, easing: 'cubic-bezier(.3,0,.2,1)' }, { transform: 'translate(32px,0)' }], { duration: 1900, easing: 'cubic-bezier(.4,0,.5,1)' });
-  }
-  /* the ruler: x is in ml and may lie between two marks while it moves */
-  const lay = x => { for (const [k, t] of tapes.entries()) t.style.transform = `translate3d(${((k ? half : 0) - x / 10 * GAP).toFixed(1)}px,0,0)`; };
-  const level = () => { const wet = $('.wet', one), down = parseFloat(getComputedStyle(wet).getPropertyValue('--down')), b = +one.dataset.level, share = Math.min(1, ml / one.dataset.full); wet.style.transform = `translateY(${(down - (down + b) * share).toFixed(2)}px)`; };
-  const say = n => { n = clamp(Math.round(n / 10) * 10, 10, top); if (n === ml) return; ml = n; tell(); };
-  const tell = () => { put(big, 'text', String(ml)); $('small', one).textContent = `${ml} ml`; rule.setAttribute('aria-valuenow', ml); rule.setAttribute('aria-valuetext', `${ml} ml`); put_.setAttribute('aria-label', `Add ${ml} ml`); less.style.opacity = ml > 10 ? 1 : .25; more.style.opacity = ml < top ? 1 : .25; level(); };
-  let at = 250, aim = 250;                                  // where the ruler stands, and where it goes
-  const slide = (to, long = 320, soft = q => 1 - (1 - q) ** 3) => { aim = to = clamp(Math.round(to / 10) * 10, 10, top); cancelAnimationFrame(glide); const a = at, t0 = performance.now(); if (!live() || a === to) { at = to; lay(at); return say(to); }
-    const f = t => { const q = clamp((t - t0) / long, 0, 1); at = a + (to - a) * soft(q); lay(at); say(at); if (q < 1) glide = requestAnimationFrame(f); }; glide = requestAnimationFrame(f); };
-  function open(b, focus) {
-    if (one && one !== b) shut(false); if (one === b) return shut(true); one = b; top = +b.dataset.most; b.parentNode.classList.add('on'); b.setAttribute('aria-expanded', 'true'); box.classList.add('pick'); pick.inert = false; day.inert = true;
-    what.textContent = $('b', b).textContent; rule.setAttribute('aria-valuemax', top); for (const t of tapes) { t.style.width = `${top / 10 * GAP + 1}px`; if (t.childElementCount !== top / 100) t.replaceChildren(...Array.from({ length: top / 100 }, (_, i) => { const s = document.createElement('span'); s.textContent = (i + 1) * 100; s.style.left = `${(i + 1) * 10 * GAP}px`; return s; })); }
-    cancelAnimationFrame(glide); ml = at = aim = +b.dataset.ml; half = rule.clientWidth / 2; lay(at); tell(); if (focus) rule.focus({ preventScroll: true, focusVisible: focus === 'key' });
-  }
-  function shut(back) {
-    if (!one) return; const b = one; one = null; cancelAnimationFrame(glide); from = null; b.parentNode.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); $('.wet', b).style.transform = ''; $('small', b).textContent = `${b.dataset.ml} ml`; box.classList.remove('pick'); day.inert = false; pick.inert = true; if (back && pick.contains(document.activeElement)) b.focus({ preventScroll: true });
-  }
-  const done = () => { const b = one, much = ml; if (!b) return; b.dataset.ml = much; b.setAttribute('aria-label', `${$('b', b).textContent}, ${much} ml`); const wet0 = $('.wet', b).style.transform; shut(true); add(b, much, wet0); };
-  const hush = () => { ours = true; plan.forEach(clearTimeout); plan = []; for (const b of [...drinks, put_]) b.classList.remove('tap'); };
-  const stop = () => { if (plan.length && one) shut(false); hush(); };
-  for (const b of drinks) { const wet = $('.wet', b), m = /m-24 ([\d.]+)q/i.exec(wet.getAttribute('d')); b.dataset.level = (+m[1] - { Glass: 9.5, Bottle: 17.5, Coffee: 17, Tea: 17.5, Juice: 13.5, Milk: 18.5, 'Soft drink': 10.5 }[$('b', b).textContent] || 0).toFixed(1);
-    b.addEventListener('click', e => { stop(); if (b.dataset.ml) open(b, e.detail ? 'tap' : 'key'); else { shut(false); add(b); } }); }
-  put_.addEventListener('click', () => { hush(); done(); });
-  // + and - go on while they are held
-  for (const [b, by] of [[less, -10], [more, 10]]) { let t = 0; const off = () => { clearTimeout(t); t = 0; }, on = wait => { slide(aim + by, 90); t = setTimeout(on, wait || 90); }; b.addEventListener('pointerdown', e => { if (e.button) return; hush(); on(420); }); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(n, off); b.addEventListener('click', e => { if (!e.detail) { hush(); slide(aim + by, 90); } }); b.addEventListener('contextmenu', e => e.preventDefault()); }
-  rule.addEventListener('pointerdown', e => { if (e.button) return; hush(); cancelAnimationFrame(glide); rule.setPointerCapture(e.pointerId); from = { x: e.clientX, at, x0: e.clientX, t0: e.timeStamp, v: 0 }; });
-  rule.addEventListener('pointermove', e => { if (!from) return; const dt = e.timeStamp - from.t0; if (dt > 0) { from.v = from.v * .5 + (e.clientX - from.x0) / dt * .5; from.x0 = e.clientX; from.t0 = e.timeStamp; } at = clamp(from.at - (e.clientX - from.x) / GAP * 10, 10, top); lay(at); say(at); });
-  const loose = e => { if (!from) return; const v = e.timeStamp - from.t0 > 90 ? 0 : from.v; from = null; slide(at - clamp(v * 190 / GAP * 10, -400, 400), Math.abs(v) > .15 ? 620 : 200); }; rule.addEventListener('pointerup', loose); rule.addEventListener('pointercancel', loose);
-  rule.addEventListener('keydown', e => { const by = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, PageUp: 100, PageDown: -100, Home: -1e4, End: 1e4 }[e.key]; if (by) { e.preventDefault(); hush(); slide(aim + by, 90); } else if (e.key === 'Enter') { e.preventDefault(); hush(); done(); } });
-  pick.addEventListener('keydown', e => { if (e.key === 'Escape') { hush(); shut(true); } });
-  undo.addEventListener('click', () => { stop(); const a = added.pop(); if (!a) return; note.textContent = `${a.name} taken out`; undo.disabled = !added.length; if (undo.disabled) drinks[0].focus({ preventScroll: true, focusVisible: false }); go(); });
-  for (let i = 0; i < GOAL; i++) bar(); sized(() => { wide = lines.clientWidth; half = rule.clientWidth / 2; thick = parseFloat(getComputedStyle(lines).getPropertyValue('--w')) || 4; box.classList.add('still'); show(shown); if (one) lay(at); void lines.offsetWidth; box.classList.remove('still'); });
-  // once by itself: a coffee, pulled to 300 ml, and one sip more. Then it is yours
-  const touch = (b, at, f) => { plan.push(setTimeout(() => b.classList.add('tap'), at - 420), setTimeout(f, at), setTimeout(() => b.classList.remove('tap'), at + 380)); };
-  const ease = q => q < .5 ? 4 * q * q * q : 1 - (2 - 2 * q) ** 3 / 2;
-  if (live()) scene(box, { share: .5, enter() { if (!ours) landed(1200).then(() => { if (ours) return; ours = true; touch(drinks[3], 900, () => open(drinks[3])); plan.push(setTimeout(() => slide(300, 900, ease), 1700)); touch(put_, 3300, done); touch(drinks[0], 5700, () => add(drinks[0])); plan.push(setTimeout(() => { note.textContent = 'Your turn'; plan = []; }, 7900)); }); }, leave() { if (plan.length) shut(false); plan.forEach(clearTimeout); plan = []; for (const b of [...drinks, put_]) b.classList.remove('tap'); } });
+  const box = $('#drinks'), get = () => import('../../drinks/drinks.js').then(m => { box.scene = m.drinks(box, { ...play, ...fx, ring, $, $$, put, mod }); }).catch(e => { box.classList.add('plain'); console.error(e); });
+  const soon = () => near(box, () => window.requestIdleCallback ? requestIdleCallback(get, { timeout: 1500 }) : setTimeout(get, 400)); if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
 }
 
 /* ---------- 3  light or dark: the edge goes through the window by itself, then it is yours ---------- */

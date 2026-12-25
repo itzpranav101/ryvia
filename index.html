@@ -42,6 +42,7 @@
 <link rel="stylesheet" href="css/parts.css">
 <link rel="stylesheet" href="css/more.css">
 <link rel="stylesheet" href="css/track.css">
+<link rel="stylesheet" href="drinks/drinks.css">
 <link rel="stylesheet" href="css/moods.css">
 <link rel="stylesheet" href="css/timer.css">
 <link rel="stylesheet" href="css/places.css">
@@ -146,11 +147,29 @@
  </div>
 </section>
 
-<section class="mo" id="theapp" data-chapter="App" data-ground="silver" data-arrive="sheet" data-rise>
+<section data-scene="drinks" data-chapter="Any drink" data-ground="silver" data-arrive="sheet" id="drinks" data-rise>
+ <div class="po">
+  <i class="po-floor" aria-hidden="true"></i>
+  <div class="po-stage" role="img" aria-label="A glass of water on the glowing coaster."><img class="po-still" src="drinks/pics/still.webp" width="920" height="840" alt="" loading="lazy" decoding="async"><canvas class="po-ring po-js" aria-hidden="true"></canvas><canvas class="po-live po-js" aria-hidden="true"></canvas><i class="po-mm" aria-hidden="true"></i></div>
+  <div class="po-tell"><h2 class="title"><span class="line"><span>Any drink counts.</span></span></h2><p class="say">Pick a drink, slide to your ml, tap&nbsp;Add.</p></div>
+  <p class="po-ml" aria-hidden="true"><b class="po-n">200</b><span class="po-of"><span>ml</span><span class="po-what">Glass</span></span></p>
+  <div class="po-day"><b class="po-n">10</b><p class="po-of"><span>of 16 sips</span><span class="po-note" aria-live="polite"></span></p><div class="po-marks" aria-hidden="true"></div></div>
+  <div class="po-hand">
+   <i class="po-plate po-js" aria-hidden="true"></i>
+   <button type="button" class="po-step po-less po-js" aria-label="10 ml less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+   <div class="po-rule po-js" role="slider" tabindex="0" aria-label="Millilitres" aria-valuemin="10" aria-valuemax="1000" aria-valuenow="200" aria-valuetext="200 ml"><div class="po-tape pale" aria-hidden="true"><i></i></div><div class="po-tape dark" aria-hidden="true"><i></i></div></div>
+   <button type="button" class="po-step po-more po-js" aria-label="10 ml more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+   <div class="po-buttons"><button type="button" class="po-pill po-sip po-js" aria-label="Extra sip, plus 1 sip"><b>Extra sip</b><span>+1</span></button><button type="button" class="po-pill po-add po-js">Add</button><button type="button" class="po-pill po-undo po-js" disabled>Undo</button></div>
+   <ul class="po-names" aria-label="Drinks"><li><button type="button" aria-pressed="true" data-n="Glass">Glass<small>200 ml</small></button></li><li><button type="button" aria-pressed="false" data-n="Bottle">Bottle<small>750 ml</small></button></li><li><button type="button" aria-pressed="false" data-n="Coffee">Coffee<small>250 ml</small></button></li><li><button type="button" aria-pressed="false" data-n="Tea">Tea<small>250 ml</small></button></li><li><button type="button" aria-pressed="false" data-n="Juice">Juice<small>150 ml</small></button></li><li><button type="button" aria-pressed="false" data-n="Milk">Milk<small>200 ml</small></button></li><li><button type="button" aria-pressed="false" data-n="Soft drink">Soft drink<small>330 ml</small></button></li></ul>
+   <p class="po-key small">About 50 ml count as one sip<span class="po-long"> of your goal</span>. <a href="app/">See the app</a></p>
+  </div>
+ </div>
+</section>
+
+<section class="mo" id="theapp" data-chapter="App" data-ground="grey" data-arrive="line" data-rise>
   <div class="words"><h2 class="title mo-t"><span class="line"><span>The app,</span></span> <span class="line"><span>page by page</span></span></h2>
   <ul class="pages">
     <li><button type="button" aria-current="true">Coaster</button><p>The time until your next sip, and how many you had today.</p></li>
-    <li><button type="button">Drinks</button><p>Took two sips? Had a coffee? Add any drink, to the ml.</p></li>
     <li><button type="button">Timer</button><p>Turn the silver ring with your finger to set the minutes.</p></li>
     <li><button type="button">History</button><p>Look back at any day. See which hours you forget.</p></li>
     <li><button type="button">Light</button><p>Give each part of the day its own colour or moving light.</p></li>
@@ -158,7 +177,6 @@
   <a class="more" href="app/">More about the app</a></div>
   <div class="phone"><div class="screen">
     <video muted playsinline preload="none" poster="clips/app-coaster.webp" data-clip="app-coaster" aria-label="The page Coaster of the app"></video>
-    <video muted playsinline preload="none" data-clip="app-drinks" aria-label="The page Add a drink of the app"></video>
     <video muted playsinline preload="none" data-clip="app-timer" aria-label="The page Timer of the app"></video>
     <video muted playsinline preload="none" data-clip="app-history" aria-label="The page History of the app"></video>
     <video muted playsinline preload="none" data-clip="app-light" aria-label="The page Light of the app"></video>
@@ -330,7 +348,7 @@
     <details><summary>Does it work without Wi‑Fi?</summary><p>Yes. Near the coaster the app uses Bluetooth. To reach it from far away it needs Wi‑Fi and a free online mailbox (HiveMQ). You set it up once, in about five minutes.</p></details>
     <details><summary>Can it just be a lamp?</summary><p>Yes. Press its button, or tap Lamp in the app: no drink reminders, only light, as bright or as dim as you like. Timers and alarms still ring.</p></details>
     <details><summary>Does it make noise?</summary><p>Only if you want. It can chirp and vibrate. In silent mode, for offices and libraries, there is no chirp: it glows and vibrates softly.</p></details>
-    <details><summary>Can I add a drink by hand?</summary><p>Yes. Took two sips, or drank away from your desk? Tap Drink in the app. An extra sip is one tap. For a glass, a bottle, coffee, tea, juice, milk or anything else, slide to the millilitres you had and tap Add. You can undo it. <a href="app/#drinks">Try it</a></p></details>
+    <details><summary>Can I add a drink by hand?</summary><p>Yes. Took two sips, or drank away from your desk? Tap Drink in the app. An extra sip is one tap. For a glass, a bottle, coffee, tea, juice, milk or anything else, slide to the millilitres you had and tap Add. You can undo it. <a href="#drinks">Try it</a></p></details>
     <details><summary>Does it measure how much I drink?</summary><p>No. It counts sips: lifted, put back, one sip. It does not weigh the water. You choose how many sips a day are your goal.</p></details>
     <details><summary>Does the coaster have a screen?</summary><p>No. The coaster has light. Numbers are in the app.</p></details>
     <details><summary>When can I buy it, and what does it cost?</summary><p>Not yet. The app works, and the first coasters are being built. Prices will be unveiled soon.</p></details>

@@ -1,0 +1,91 @@
+/* drinks.css : any drink counts, on the home page and on the page App (both load this one file; drinks.js moves it). One vessel on the coaster, its amount left, the day right, the ruler under it.
+   Everything is called .po-something. From the page it takes --m --air --head --ink --ink-2 --t-say --go --light and .title .say .small. --k: px for one millimetre, --oy: where the middle of the coaster stands */
+#drinks{overflow-x:clip}      /* only sideways: the round corners of the sheet lie above the section while it slides in */
+main>#drinks>.po{position:relative;isolation:isolate;height:max(100svh,480px);margin-top:var(--air,0px);padding:var(--hd) var(--m) 0;color:var(--ink)}      /* exactly one window */
+:where(.po) :is(h2,p,ul){margin:0;padding:0;list-style:none}:where(.po) :is(img,canvas,svg){display:block;max-width:none}
+.po-floor{position:absolute;z-index:-1;inset:calc(var(--air,0px)*-1) 0;background:#dfe2e6 radial-gradient(74svh 47svh at 50% calc(var(--air,0px) + 48svh),#f0f1f3,#e8eaed 45%,rgb(223 226 230/0))}      /* brighter in the middle; at its upper and lower edge it is the ground of the page again */
+.po{--hd:min(var(--head),64px);--k:min(.322svh,.255vw);--oy:calc(var(--hd) + 171*var(--k));--big:min(12.2vw,20.5svh);--far:.3;--dw:min(98*var(--k),50vw - var(--m) - 78*var(--k) - 76px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+.po-stage{position:absolute;inset:0;cursor:grab;-webkit-user-select:none;user-select:none;touch-action:pan-y pinch-zoom}.po-stage:active{cursor:grabbing}
+.po-mm{position:absolute;left:50%;top:var(--oy);width:calc(100*var(--k));height:0;visibility:hidden}
+/* the coaster: its canvas is laid so that the picture's middle lies on --oy, and grows and shrinks round it */
+.po-ring{position:absolute;--w:calc(119.3*var(--k)/.46);width:var(--w);height:calc(var(--w)*.66);left:calc(50% - var(--w)/2 + .55*var(--k));top:calc(var(--oy) - var(--w)*.33 - .15*var(--k));transform-origin:calc(50% - .55*var(--k)) calc(50% + .15*var(--k));mix-blend-mode:multiply;opacity:0;transition:opacity .5s;will-change:transform}
+.po-live{position:absolute;left:0;top:0;width:100%;height:calc(var(--oy) + 46*var(--k));opacity:0;transition:opacity .5s}
+.po-still{position:absolute;left:50%;top:var(--oy);width:calc(230*var(--k));height:calc(210*var(--k));margin:calc(-160*var(--k)) 0 0 calc(-115*var(--k));mix-blend-mode:multiply;transition:opacity .4s .25s}
+.po-on :is(.po-ring,.po-live){opacity:1}.po-on .po-still{opacity:0}
+.po>:not(.po-stage,.po-floor){position:relative;z-index:1}
+.po-tell{grid-row:1;pointer-events:none;margin-top:clamp(8px,1.6svh,18px);max-width:calc(50vw - var(--m) - 48*var(--k))}.po-tell .title{font-size:var(--po-t,min(3.35vw,6.4svh,3.9rem));line-height:1.04;white-space:nowrap}.po-tell .say{margin-top:.55em}
+/* two numbers on the line of the coaster, the vessel between them */
+.po-ml,.po-day{position:absolute!important;margin:0;bottom:calc(100% - var(--oy) - 17*var(--k));display:flex;align-items:flex-end;gap:clamp(8px,1vw,18px);pointer-events:none;color:var(--ink)}
+.po-ml{right:calc(50% + 76*var(--k))}.po-day{left:calc(50% + 78*var(--k))}
+.po b.po-n{font-size:var(--big);line-height:.76;font-weight:200;letter-spacing:-.07em}
+.po-ml b.po-n{min-width:1.7em;text-align:right}.po-day b.po-n{min-width:.96em}
+.po-of{font-size:var(--t-say);line-height:1.34;color:var(--ink-2);white-space:nowrap;margin-bottom:-.18em}.po-of>:first-child{display:block;font-weight:600;color:var(--ink)}.po-of>:last-child{display:block;min-height:1.34em}.po-note.big{font-weight:600;color:var(--ink)}
+.po-marks{position:absolute;left:.1em;top:calc(100% + clamp(10px,2svh,20px));width:var(--dw);display:flex;justify-content:space-between;height:clamp(12px,2.2svh,20px)}
+.po-marks i{width:max(2px,.95*var(--k));border-radius:4px;background:rgb(11 11 12/.17);transform:scaleY(.45);transition:transform .45s cubic-bezier(.2,1.6,.4,1),background-color .2s}.po-marks i.on{background:#0a8fdc;transform:none}.po-marks i.hand{background:#0b0b0c}
+.po-hand{grid-row:3;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,calc(210*var(--k))) 44px minmax(0,1fr);align-items:center;gap:clamp(8px,1.7svh,18px) clamp(4px,.8vw,14px);padding-bottom:clamp(14px,3.4svh,40px);pointer-events:none;position:static!important}.po-hand *{pointer-events:auto}.po-hand>*{z-index:1}
+/* the ruler is one thing to hold: a white bar with - and + at its ends */
+.po-plate{grid-area:1/2/2/5;align-self:center;height:66px;margin:0 -6px;border-radius:66px;background:linear-gradient(#fff,#f4f5f7);box-shadow:inset 0 0 0 1px rgb(11 11 12/.07),0 1px 2px rgb(11 11 12/.06),0 16px 30px -20px rgb(11 11 12/.45);z-index:0!important;pointer-events:none!important}
+.po-pill{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:0 26px;border-radius:48px;font-size:17px;font-weight:600;line-height:1.15;text-align:center;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:scale .25s cubic-bezier(.2,1.6,.4,1),opacity .25s,box-shadow .2s;display:inline-grid;place-items:center}
+.po-pill:active,.po-pill.tap{scale:.94}.po-pill:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.po-add{background:#0b0b0c;color:#fff;justify-self:start;min-width:112px;margin-left:clamp(6px,1.2vw,22px)}
+.po-sip{color:var(--ink);box-shadow:inset 0 0 0 1.5px rgb(11 11 12/.32);justify-self:end;margin-right:clamp(6px,1.2vw,22px);padding:0 22px}.po-sip span{font-weight:400;color:var(--ink-2)}.po-sip b{font-weight:600}.po-sip{grid-auto-flow:column;gap:.45em}
+.po-hand>.po-step{z-index:1}
+@media(orientation:landscape){.po-hand .po-sip{grid-area:1/1}.po-hand>.po-less{grid-area:1/2;margin-left:2px}.po-hand>.po-rule{grid-area:1/3}.po-hand>.po-more{grid-area:1/4;margin-left:-2px}.po-hand .po-add{grid-area:1/5}}
+.po-undo{position:absolute!important;color:var(--ink);padding:0 16px;font-weight:500;font-size:16px;min-height:44px;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px;left:calc(50% + 78*var(--k) + var(--dw) + 10px);top:calc(var(--oy) + 17*var(--k) + clamp(10px,2svh,20px) + clamp(12px,2.2svh,20px)/2 - 22px)}
+.po-buttons{display:contents}.po-undo:disabled{opacity:0;cursor:default}
+@media(hover:hover){.po-add:hover{box-shadow:0 0 0 6px color-mix(in srgb,var(--light) 35%,transparent)}.po-sip:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}}
+.po-step{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:scale .2s,opacity .2s}.po-step svg{width:24px;fill:none;stroke:#0b0b0c;stroke-width:2;stroke-linecap:round}.po-step:active{scale:.84}.po-step[data-end]{opacity:.25}.po-step:focus-visible{outline:2px solid var(--ink)}
+.po-rule{position:relative;height:58px;cursor:grab;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:10px;contain:strict;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}.po-rule:active{cursor:grabbing}.po-rule:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--ink);-webkit-mask:none;mask:none}
+.po-rule::after{content:"";position:absolute;left:50%;top:0;width:3px;height:36px;margin-left:-1.5px;border-radius:3px;background:#0b0b0c}
+.po-rule::before{content:"";position:absolute;z-index:1;left:50%;top:18px;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgb(11 11 12/.18);opacity:0;transform:scale(1.7);transition:opacity .25s,transform .35s}.po-rule.tap::before{opacity:1;transform:none}
+.po-tape{position:absolute;inset:0;overflow:hidden}.po-tape.dark{right:50%}.po-tape.pale{left:50%}
+.po-tape i{position:absolute;top:0;height:100%;will-change:transform;--c:rgb(11 11 12/.3);background:linear-gradient(90deg,var(--c) 2px,transparent 0) -1px 0/90px 27px repeat-x,linear-gradient(90deg,var(--c) 2px,transparent 0) -1px 0/45px 19px repeat-x,linear-gradient(90deg,var(--c) 2px,transparent 0) -1px 0/9px 11px repeat-x}.po-tape.dark i{--c:#0b0b0c}
+.po-tape span{position:absolute;top:37px;width:90px;margin-left:-45px;text-align:center;font-size:14px;line-height:1.4;color:var(--ink-2)}
+.po-names{grid-column:1/-1;display:flex;justify-content:center;gap:clamp(4px,1.1vw,20px)}
+.po-names button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;min-height:52px;padding:4px clamp(10px,1.2vw,20px) 0;text-align:center;white-space:nowrap;font-size:var(--t-say);line-height:1.25;color:var(--ink-2);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .2s,scale .25s}
+.po-names button{display:grid;align-content:start}.po-names button::before{content:attr(data-n);height:0;overflow:hidden;visibility:hidden;font-weight:600}      /* the chosen one is bolder: its room is kept, so nothing moves */
+.po-names small{display:block;font-size:14px;font-weight:400;color:var(--ink-2)}.po-names button::after{content:"";position:absolute;left:12px;right:12px;bottom:-2px;height:2px;border-radius:2px;background:var(--ink);transform:scaleX(0);transition:transform .4s var(--go)}
+.po-names button[aria-pressed=true]{color:var(--ink);font-weight:600}.po-names button[aria-pressed=true]::after{transform:none}.po-names button:is(:active,.tap){scale:.95;color:var(--ink)}.po-names button:focus-visible{outline:2px solid var(--ink);border-radius:10px}
+@media(hover:hover){.po-names button:hover{color:var(--ink)}}
+.po-key{grid-column:1/-1;text-align:center;margin:0}.po-key a{position:relative;margin-left:.5em;color:var(--ink);white-space:nowrap}.po-key a::after{content:"";position:absolute;inset:-8px -10px -18px}@media(orientation:portrait) and (max-width:599px){.po-long{display:none}}
+/* before the first vessel stands there, and for good without WebGL: the picture. Without scripts, or when they do not come: no hands either */
+.po-stage>div{display:none}
+html:not(.live):not(.calm) .po-js,.plain .po-js{display:none!important}
+#drinks:not(.po-up) .po-hand .po-js{visibility:hidden}.po-up .po-hand .po-js{animation:po-in .45s ease-out backwards}@keyframes po-in{from{opacity:0}}      /* the hands come when they work, never before */
+
+
+/* low and wide windows of a laptop: the small line gives way first */
+@media(orientation:landscape) and (max-height:819px){.po{--k:min(.303svh,.255vw)}.po-key{font-size:14px}}
+@media(orientation:landscape) and (max-height:680px){.po{--k:min(.29svh,.255vw)}}@media(orientation:landscape) and (max-height:590px){.po{--k:min(.262svh,.255vw)}}      /* the lines of the day stay clear of the ruler */
+@media(orientation:landscape){.po-ml.long b.po-n{font-size:min(var(--big),(50vw - var(--m) - 76*var(--k) - 1vw - 3.1*var(--t-say))/2.6)}}      /* four digits: as large as the window leaves room for */
+@media(orientation:landscape) and (max-width:1100px){.po-names button{padding-inline:9px}.po-pill{padding:0 18px;font-size:16px}.po-add{min-width:92px}}
+
+/* upright: the words, the vessel, both numbers in one line, the ruler, the names, the buttons */
+@media(orientation:portrait){
+  .po{--k:min(.24svh,.6vw);--big:min(15.2vw,8.4svh);--far:.44;--tell:calc(clamp(6px,1svh,16px) + min(9.4vw,5.2svh,4.4rem)*1.04 + .3em + 1.36*var(--t-say));--oy:calc(var(--hd) + var(--tell) + 164*var(--k));grid-template-rows:auto auto minmax(0,1fr)}
+  .po-tell{height:var(--tell);margin:0;padding-top:clamp(6px,1svh,16px);max-width:none}.po-tell .title{font-size:min(9.4vw,5.2svh,4.4rem)}.po-tell .say{margin-top:.3em;line-height:1.36;text-wrap:balance}
+  .po-ml,.po-day{bottom:auto;top:calc(var(--oy) + 43*var(--k))}.po-ml{right:auto;left:var(--m)}.po-day{left:auto;right:var(--m)}
+  .po-ml,.po-day{height:calc(var(--big)*.8);gap:8px}.po-ml b.po-n{min-width:0;text-align:left}.po-day b.po-n{min-width:0}.po-of{font-size:clamp(14px,3.9vw,19px);line-height:1.24;margin-bottom:-.12em}.po-day .po-of{width:7em}.po-day .po-note.long{white-space:normal;font-size:.93em}.po-ml.long b.po-n{font-size:calc(var(--big)*.8)}.po-ml.long .po-what{visibility:hidden;width:0;overflow:hidden}
+  .po-marks{display:none}
+  .po-hand{grid-area:auto;position:absolute!important;left:var(--m);right:var(--m);top:calc(var(--oy) + 43*var(--k) + var(--big)*.8);bottom:0;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr) 44px;grid-template-rows:auto auto auto auto;align-content:space-evenly;gap:0 6px;padding:clamp(4px,1.2svh,18px) 0 clamp(8px,1.6svh,26px)}
+  .po-plate{grid-area:1/1/2/6;margin:0 -4px}.po-hand>.po-less{grid-area:1/1;margin-left:2px}.po-hand>.po-rule{grid-area:1/2/2/5}.po-hand>.po-more{grid-area:1/5;margin-left:-2px}
+  .po-names{grid-area:2/1/3/-1;justify-content:flex-start;gap:2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1*var(--m));padding:0 38vw;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);touch-action:manipulation}.po-names::-webkit-scrollbar{display:none}
+  .po-names button{min-height:48px;padding:4px 12px 0;font-size:clamp(17px,2.5vw,22px)}.po-names small{font-size:13px;line-height:1.2}.po-names button::after{bottom:0}
+  .po-buttons{grid-area:3/1/4/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}.po-sip{justify-self:start;margin:0;padding:0 18px}.po-add{margin:0;justify-self:stretch;min-width:0}.po-undo{position:static!important;justify-self:end;padding:0 4px}.po-undo:disabled{opacity:.34;text-decoration-color:transparent}
+  .po-key{grid-area:4/1/5/-1;font-size:14px;line-height:1.3}
+}
+@media(orientation:portrait) and (min-width:600px){.po-buttons{grid-template-columns:1fr auto 1fr}.po-add{min-width:280px}.po-undo{padding:0 20px}}
+@media(orientation:portrait) and (max-width:599px){.po-what{white-space:normal;width:min-content}}      /* Soft drink takes two lines: in one it ran into the sips from 20 on */
+@media(orientation:portrait) and (max-width:379px){.po-pill{padding:0 14px;font-size:16px;min-height:44px}.po-sip{padding:0 13px}.po-hand{gap:0 4px}}
+@media(orientation:portrait) and (max-width:349px){.po-sip{padding:0 11px}.po-buttons{gap:8px}}
+/* low: a shorter ruler, everything closer */
+@media(orientation:portrait) and (max-height:740px),(orientation:landscape) and (max-height:520px){
+  .po-pill{min-height:44px}.po-plate{height:50px}.po-rule{height:44px}.po-rule::after{height:27px}.po-rule::before{top:13px}.po-tape i{background-size:90px 20px,45px 14px,9px 9px}.po-tape span{top:25px;font-size:13px}
+}
+@media(orientation:portrait) and (max-height:740px){.po{--k:min(.221svh,.6vw)}.po-names button{min-height:44px;padding-top:1px}.po-hand{padding:2px 0 6px}}
+@media(orientation:portrait) and (max-height:620px){.po{--tell:calc(4px + min(9.4vw,5.2svh)*1.04 + 25px);--oy:calc(var(--hd) + var(--tell) + 160*var(--k));--big:7.4svh}.po-tell{padding-top:4px}.po-tell .say{font-size:15px;margin-top:2px}.po-names button::after{bottom:3px}.po-key{font-size:13px;line-height:1.2}.po-ml,.po-day{top:calc(var(--oy) + 42*var(--k))}.po-hand{top:calc(var(--oy) + 42*var(--k) + var(--big)*.8)}}
+/* a phone lying on its side */
+@media(orientation:landscape) and (max-height:520px){main>#drinks>.po{height:100svh;--k:min(.268svh,.255vw);--big:17svh}.po-key,.po-names small{display:none}.po-names button{min-height:44px;line-height:44px;padding-top:0;font-size:16px}.po-hand{gap:2px 6px;padding-bottom:6px}.po-tell .say{display:none}}
+@media(prefers-reduced-motion:reduce){.po *,.po *::after{transition:none!important}}
+/* without scripts: the picture, the words and all drinks at once */
+html:not(.live):not(.calm) .po-names{flex-wrap:wrap;justify-content:center;margin:0;padding:0;-webkit-mask:none;mask:none}html:not(.live):not(.calm) .po-names button{cursor:default}
