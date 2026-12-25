@@ -15,7 +15,7 @@ h3{font-size:clamp(1.5rem,min(2.5vw,4.7svh),2.6rem);font-weight:300;letter-spaci
 #where{--ink-2:#4a4c50}#where.is-night{--ink-2:#a3a5aa}
 #where a,#where a.past{color:var(--ink-2)}#where a[aria-current]{color:var(--ink)}
 #where span,#where a:is(:hover,:focus-visible) span{all:unset;display:block;position:relative;font-size:15px;line-height:1.2;white-space:nowrap}
-#where span::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:2px;border-radius:2px;background:var(--light);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--go)}
+#where span::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:2px;border-radius:2px;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--go)}
 #where a[aria-current] span::after{transform:none}
 @media(hover:hover){#where a:hover{color:var(--ink)}}
 #where{transition:opacity .3s,visibility 0s}
@@ -52,7 +52,7 @@ html:not(.live):not(.calm) main{--head:64px;--side:0px}
 .us-marks{grid-area:m;display:flex;justify-content:space-between;gap:0 20px;width:var(--fw)}
 .us-marks button{all:unset;box-sizing:border-box;position:relative;display:grid;align-content:center;min-height:52px;cursor:pointer;font-size:17px;line-height:1.25;color:var(--ink);white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .us-marks small{order:-1;font-size:14px;color:var(--ink-2)}
-.us-marks button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--light);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--go)}
+.us-marks button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--go)}
 .us-marks [aria-current]::after{transform:none}@media(hover:hover){.us-marks button:hover::after{transform:none}}
 .us-marks button:focus-visible{outline:2px solid var(--ink);outline-offset:5px;box-shadow:0 0 0 9px var(--light);border-radius:6px}
 @media(orientation:portrait){
@@ -146,10 +146,9 @@ html.calm .names button[aria-pressed=true] i{transform:none}
 
 /* ---------- 3  lift, drink, put back ---------- */
 #sip{overflow:clip}
-.us-white{position:absolute;inset:0;background:#fff;opacity:.87}
 #sip>.lid{background:var(--paper);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}      /* two colours, one soft edge */
 /* the bottle leaves the window under the header, the words stand beside it (upright: below it). It stands at the right edge of the window, so the tilted bottle leaves the window, too */
-.us-sip.film{--l:linear-gradient(90deg,transparent,#000 17%);--u:linear-gradient(transparent,#000 7%);aspect-ratio:740/1080;background:none;-webkit-mask-image:var(--l),var(--u);mask-image:var(--l),var(--u);-webkit-mask-composite:source-in;mask-composite:intersect}
+.us-sip.film{--l:linear-gradient(90deg,transparent,#000 17%);--u:linear-gradient(transparent,#000 7%);aspect-ratio:740/1080;background:none;mix-blend-mode:multiply;-webkit-mask-image:var(--l),var(--u);mask-image:var(--l),var(--u);-webkit-mask-composite:source-in;mask-composite:intersect}
 .us-sip :is(img,video){object-position:50% 100%}
 .us-sip video{top:-.5px;height:calc(100% + 1px);transition:opacity .4s linear}.us-sip video.on{transition:none}
 #sip .title{font-size:var(--t-1);padding-top:var(--up)}
@@ -291,7 +290,7 @@ html:not(.live):not(.calm) #signs .words>.w+.w{margin-top:18px}
 html:not(.live):not(.calm) #settings .us-tell{width:auto;max-width:40em}
 .calm #signs .words{display:grid}.calm #signs .words>.w{margin:0}.calm #signs .words>.w:not([data-on]){visibility:hidden}
 
-@supports (-webkit-touch-callout:none){html .us-white{will-change:opacity}html #sip>.lid{background:var(--paper);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
+@supports (-webkit-touch-callout:none){html #sip>.lid{background:var(--paper);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
 @media(max-width:1199px){html[data-go] #where{opacity:0;transition-duration:.12s}}}
 /* a link to one answer: its question stands under the header, on upright windows under the row of names too */
 .us-help details{scroll-margin-top:calc(var(--head) + var(--top) + 20px)}@media(orientation:portrait),(max-width:899px){.us-help details{scroll-margin-top:calc(var(--head) + var(--top) + 60px)}}

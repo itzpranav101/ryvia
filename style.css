@@ -10,7 +10,7 @@
   --t-3:clamp(2.1rem,4.4vw,5rem);
   --t-say:clamp(1.0625rem,1.55vw,1.5rem);--t-small:clamp(.875rem,1vw,1rem);
   --ink:#0b0b0c;--ink-2:#4a4c50;--ink-3:#6b6d72;--paper:#fff;
-  --light:#1ac6fe;--light-soft:#c4effe;    /* the first and the last screen write their own, as the coaster turns */
+  --light:#a9afb8;--light-soft:#d3d7dc;    /* the first and the last screen write their own, as the coaster turns */
   --full:calc(100lvh + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));--air:calc((var(--full) - 100svh)/2);     /* a ground reaches under the bars of a phone, the content stays between them */
   --go:cubic-bezier(.16,1,.3,1);--head:72px;
   --tt:min(5.6vw,9.6svh,6rem);--tl:clamp(1rem,min(1.45vw,2.7svh),1.45rem);--tp:calc(var(--head) + clamp(8px,2.6svh,44px));      /* every chapter: its title, its sentence, where the title begins */
@@ -112,9 +112,7 @@ main>section[data-ground=white]{background:#fff!important}
 main>section[data-ground=grey]{background:#eff0f2!important}
 main>section:is([data-ground=black],.is-night){--ink:#fff;--ink-2:#a3a5aa;--ink-3:#8b8d92;--paper:#000}
 main>section[data-ground=black]{background:#000!important}
-main>section:is([data-ground=blue],[data-ground=ice],[data-ground=silver]){--ink-2:#26282b;--ink-3:#26282b}
-main>section[data-ground=blue]{background:#1ac6fe!important}
-main>section[data-ground=ice]{background:#c8efff!important}
+main>section[data-ground=silver]{--ink-2:#26282b;--ink-3:#26282b}
 main>section[data-ground=silver]{background:#dfe2e6!important}
 main>section:has(+section[data-arrive=sheet]){--under:44px}      /* what the next sheet will lie on: nothing of this chapter is covered */
 main>section[data-arrive=sheet]{--lap:44px;margin-top:-44px;border-top:44px solid transparent;border-radius:44px 44px 0 0}

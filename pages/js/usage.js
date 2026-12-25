@@ -93,12 +93,12 @@ if (!live()) $('#sip .us-card').toggleAttribute('data-done', true);
 /* ---------- 3  lift, drink, put back: the ground has the colour of the film, measured thirty times a second (tools/usage_cut.py makes the film; a new cut needs a new row of numbers).
    The film tells the light as it is: quiet, full and breathing from the call until the bottle is back, then quiet again. It starts when three quarters of the chapter are seen ---------- */
 if (live()) {
-  const box = $('#sip'), film = $('.us-sip', box), white = $$('.us-white', box), say = $$('.title span', box), card = $('.us-card', box), clips = new URL('../clips/', import.meta.url).href;
-  const PALE = '87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 86 87 84 81 77 73 69 64 60 56 53 51 50 49 53 53 53 53 53 57 58 58 58 59 59 64 64 66 66 69 70 70 71 72 76 76 77 79 79 80 80 82 84 84 85 85 86 86 86 86 86 86 86 86 86 86 85 85 84 81 80 80 77 76 75 71 69 65 64 61 59 57 54 50 46 45 39 38 32 32 27 24 23 19 17 14 13 13 8 8 8 4 4 5 5 4 5 6 5 6 7 8 10 11 12 14 20 21 23 24 28 29 33 34 39 41 42 46 47 50 52 52 59 59 62 62 65 67 67 70 69 73 74 77 77 79 79 79 81 81 80 80 80 80 83 83 82 82 82 81 80 80 79 77 76 76 71 71 67 66 63 62 57 57 53 53 50 48 46 44 40 40 40 36 34 35 33 32 29 29 28 35 50 71 89 99 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100'.split(' ').map(Number), CALL = .95, AT = [CALL, 3.3, 5.8], BACK = 7.6;      // seconds: the light calls; lift, drink, put back; the light has gone down, now the sip counts
+  const box = $('#sip'), film = $('.us-sip', box), say = $$('.title span', box), card = $('.us-card', box), clips = new URL('../clips/', import.meta.url).href;
+  const CALL = .95, AT = [CALL, 3.3, 5.8], BACK = 7.6;      // seconds: the light calls; lift, drink, put back; the light has gone down, now the sip counts
   let v = null, stop = null, end = 0, shown = 0;
   const load = () => { v = document.createElement('video'); v.muted = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true; v.preload = 'auto'; v.src = clips + 'u-sip.mp4'; v.addEventListener('playing', () => { v.classList.add('on'); film.classList.add('runs'); }); film.append(v); if (exact) v.requestVideoFrameCallback(frame); };
-  const exact = 'requestVideoFrameCallback' in HTMLVideoElement.prototype, tone = k => { for (const w of white) put(w, 'style', `opacity:${k.toFixed(3)}`); };
-  const paint = t => { shown = t; const i = Math.min(t * 30, PALE.length - 1), n = Math.floor(i); tone((PALE[n] + ((PALE[n + 1] ?? 100) - PALE[n]) * (i - n)) / 100); };
+  const exact = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  const paint = t => { shown = t; };
   function frame(now, m) {      // together with the picture itself, so no edge of it is ever seen: what is painted now is seen one picture later, or more when the machine is busy
     const late = v.paused ? 0 : clamp((performance.now() + 16 - m.expectedDisplayTime) / 1000, 0, .2);
     if (v.classList.contains('on')) paint(m.mediaTime + late); v.requestVideoFrameCallback(frame);
@@ -106,12 +106,12 @@ if (live()) {
   const loop = dt => {
     const t = exact ? shown : v.currentTime, on = v.classList.contains('on');
     // it stands for 2.4 s, then it melts into the first picture (which lies under it, on its own ground), and starts again
-    if (v.ended) { end += dt; if (end > 2.4) { v.classList.remove('on'); tone(1 + (PALE[0] / 100 - 1) * clamp((end - 2.4) / .4)); } if (end > 3.1) { end = shown = 0; v.currentTime = 0; v.play().catch(() => { }); } } else if (on && !exact) paint(t);
+    if (v.ended) { end += dt; if (end > 2.4) { v.classList.remove('on'); } if (end > 3.1) { end = shown = 0; v.currentTime = 0; v.play().catch(() => { }); } } else if (on && !exact) paint(t);
     say.forEach((s, k) => s.toggleAttribute('data-on', !on || v.ended || t < CALL || t >= AT[k]));
     card.toggleAttribute('data-done', v.ended ? end < 2.4 : on && t >= BACK); card.toggleAttribute('data-call', on && !v.ended && t >= CALL && t < BACK);
   };
   new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); if (!v) load(); } }, { rootMargin: '100% 0px' }).observe(box);
-  say.forEach(s => s.toggleAttribute('data-on', true)); tone(PALE[0] / 100);
+  say.forEach(s => s.toggleAttribute('data-on', true));
   most(box, is => { stop?.(); stop = null; if (!v) load(); if (is) { if (!v.ended) v.play().catch(() => { }); stop = run(loop); } else v.pause(); });
 }
 

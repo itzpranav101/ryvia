@@ -9,7 +9,7 @@
 :root{
   --m:max(clamp(20px,3.4vw,64px),(100vw - 1792px)/2,env(safe-area-inset-left),env(safe-area-inset-right));
   --t-1:min(5.6vw,9.6svh,6rem);--t-2:min(4.6vw,8.2svh,4.9rem);--t-say:clamp(1.0625rem,min(1.5vw,2.6svh),1.4rem);--t-small:clamp(.875rem,1vw,1rem);
-  --ink:#0b0b0c;--ink-2:#4a4c50;--paper:#fff;--light:#1ac6fe;--light-soft:#c4effe;--go:cubic-bezier(.16,1,.3,1);--head:64px;
+  --ink:#0b0b0c;--ink-2:#4a4c50;--paper:#fff;--light:#a9afb8;--light-soft:#d3d7dc;--go:cubic-bezier(.16,1,.3,1);--head:64px;
   --top:env(safe-area-inset-top,0px);
   --full:calc(100lvh + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));      /* a ground reaches under the bars of a phone */
   --see:max(100svh,480px);                                                                     /* what lies on it stays between them */
@@ -18,7 +18,7 @@
 @media(max-width:899px){:root{--head:56px}}
 @media(orientation:portrait){:root{--t-1:min(11.4vw,7svh,6rem);--t-2:min(9.4vw,5.6svh,5rem);--t-say:clamp(1.0625rem,2.4vw,1.4rem)}}
 .is-night,main>section[data-ground=black]{--ink:#fff;--ink-2:#a3a5aa;--paper:#000}
-main>section:is([data-ground=blue],[data-ground=ice],[data-ground=aqua]){--ink-2:#22262a}
+main>section[data-ground=silver]{--ink-2:#22262a}
 *,*::before,*::after{box-sizing:border-box}
 html{font-family:"Mona Sans","Ryvia fallback",Arial,sans-serif;font-stretch:125%;font-weight:400;letter-spacing:-.01em;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:none;overflow-x:clip}
 html.live{scroll-behavior:smooth}
@@ -101,13 +101,11 @@ html:not(.live):not(.calm) #where{display:none}
 }
 
 /* ---------- chapters: every one on its own ground. js/page.js opens them ----------
-   <section id data-chapter="Name" data-ground="white|grey|black|blue|ice" data-arrive="sheet|circle|line"><div class="in"> what stands in the window </div></section> */
+   <section id data-chapter="Name" data-ground="white|grey|silver|black" data-arrive="sheet|circle|line"><div class="in"> what stands in the window </div></section> */
 main>section{position:relative;isolation:isolate;color:var(--ink);min-height:calc(var(--full) + var(--lap,0px) + var(--under,0px));scroll-margin-top:calc(var(--lap,0px)*-1);background:#fff}
 main>section[data-ground=grey]{background:#eff0f2;--paper:#eff0f2}
 main>section[data-ground=black]{background:#000}
-main>section[data-ground=blue]{background:#1ac6fe;--paper:#1ac6fe}
-main>section[data-ground=ice]{background:#c8efff;--paper:#c8efff}
-main>section[data-ground=aqua]{background:#9afaff;--paper:#9afaff}
+main>section[data-ground=silver]{background:#dfe2e6;--paper:#dfe2e6}
 main>section>.in{position:relative;height:var(--see);margin-top:var(--air);padding:var(--head) var(--m) 0}      /* exactly one window, header taken off */
 main>section>.in.long{height:auto;min-height:var(--see);padding-bottom:clamp(48px,9svh,110px)}                   /* as long as it needs */
 .bleed{position:absolute;inset:0;overflow:clip;z-index:-1}                                                     /* a picture that reaches to every edge of the ground */
@@ -144,7 +142,7 @@ main>section:is(.wait,.opening)>:not(.ground){opacity:0!important}
 .names{display:flex;flex-wrap:wrap;gap:0 26px;font-size:clamp(17px,1.2vw,19px)}
 .names button{all:unset;box-sizing:border-box;position:relative;min-height:44px;display:grid;align-items:center;cursor:pointer;color:var(--ink-2);white-space:nowrap;transition:color .25s;-webkit-tap-highlight-color:transparent}
 .names button::before{content:"";position:absolute;inset:0 -8px}
-.names button i{position:absolute;left:0;right:0;bottom:6px;height:2px;border-radius:2px;background:var(--now,var(--light));transform:scaleX(0);transform-origin:0 50%}
+.names button i{position:absolute;left:0;right:0;bottom:6px;height:2px;border-radius:2px;background:var(--now,var(--ink));transform:scaleX(0);transform-origin:0 50%}
 .names button::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;border-radius:2px;background:currentColor;opacity:0;transition:opacity .25s}
 .names button[aria-pressed=true]{color:var(--ink)}
 .names button[aria-pressed=true]::after{opacity:.16}
@@ -194,7 +192,7 @@ footer a{position:relative;display:inline-block;margin-right:20px}footer p:has(a
 .join[data-form]>.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .join[data-form]>label{grid-area:1/1;align-self:start;height:var(--h);display:flex;align-items:center;font-size:18px;color:var(--ink-2);pointer-events:none;transform-origin:0 0;transition:transform .2s var(--go);z-index:1;margin:0}
 .join[data-form]>input[type=email]{grid-area:1/1;box-sizing:border-box;width:100%;min-width:0;height:var(--h);margin:0;padding:16px 0 0;border:0;border-radius:0;appearance:none;outline:0;font:inherit;font-stretch:inherit;font-size:18px;letter-spacing:-.01em;color:var(--ink);
-  background:linear-gradient(var(--light),var(--light)) 0 calc(100% - 1.5px)/0 3px no-repeat;box-shadow:inset 0 -1.5px 0 var(--ink);transition:background-size .5s var(--go),box-shadow .2s}
+  background:linear-gradient(var(--ink),var(--ink)) 0 calc(100% - 1.5px)/0 3px no-repeat;box-shadow:inset 0 -1.5px 0 var(--ink);transition:background-size .5s var(--go),box-shadow .2s}
 .join[data-form]>input[type=email]:focus{background-size:100% 3px;box-shadow:inset 0 -1.5px 0 var(--ink)}
 .join[data-form]>input[type=email]:-webkit-autofill{-webkit-text-fill-color:var(--ink);transition:background-color 99999s}
 .join[data-form]>label:has(~input:focus),.join[data-form]>label:has(~input:not(:placeholder-shown)),.join[data-form]>label:has(~input:-webkit-autofill){transform:translateY(-16px) scale(.7778)}

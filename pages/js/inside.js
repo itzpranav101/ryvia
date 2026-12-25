@@ -56,7 +56,7 @@ const PICS = new URL('../pics/', import.meta.url).href, D = Math.PI / 180;
     const play = clock(t => {
       if (t > .7 && !grows) grows = blue.animate([{ transform: 'scale(0)' }, { transform: `scale(${(Math.hypot(Math.max(X, W - X, W / 2), box.offsetHeight) / 50).toFixed(2)})` }], { duration: 1000, easing: 'cubic-bezier(.6,.05,.25,1)', fill: 'forwards' });
       if (t > .25) { stack.classList.add('on'); stack.style.opacity = part(t, .25, .7); }          // the parts, still together, lie exactly over the picture
-      if (t > 1.72 && stage === 'shut') { stage = 'opening'; box.dataset.ground = 'blue'; shut.style.transition = 'opacity .5s'; shut.style.opacity = 0; }
+      if (t > 1.72 && stage === 'shut') { stage = 'opening'; box.dataset.ground = 'silver'; shut.style.transition = 'opacity .5s'; shut.style.opacity = 0; }
       open = part(t, 2.0, 4.0); if (open > 0) draw();
     }, { long: 4.0, done: () => { grows?.cancel(); shut.style.visibility = 'hidden'; opened(); } });
     const all = Promise.all([$('img', shut), ...Object.values(pics)].map(i => i.decode().catch(() => { })));
@@ -75,7 +75,7 @@ const PICS = new URL('../pics/', import.meta.url).href, D = Math.PI / 180;
     grab.addEventListener('pointerdown', e => { far = 0; y0 = e.clientY; k0 = open; if (e.pointerType === 'mouse' && !e.button && hit(e) && /open|closed/.test(stage)) { held = true; grab.setPointerCapture(e.pointerId); } });
     grab.addEventListener('pointerup', e => { if (held && far > 5) { held = false; const o = open > .5; stage = o ? 'opening' : 'closing'; to(o ? 1 : 0, .7, o ? opened : closed); return; } held = false; const n = hit(e); if (!n) return; if (stage === 'closed') toggle(true); else if (stage === 'open') { own = true; choose(n); } });
     grab.addEventListener('pointercancel', () => { held = false; });
-  } else box.dataset.ground = 'blue';
+  } else box.dataset.ground = 'silver';
 }
 
 /* ---------- 2  the board: the camera of the film, so that a name can stay on its part ---------- */

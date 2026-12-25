@@ -1,10 +1,10 @@
-// head.js : chapters. Every section of <main> is one, with a ground of its own colour: data-ground="white|grey|silver|black|blue|ice" (without it: the background it has).
+// head.js : chapters. Every section of <main> is one, with a ground of its own colour: data-ground="white|grey|silver|black" (without it: the background it has).
 // data-arrive="sheet|circle|line": how it opens, once, in 0.9 s, when it comes into the window. data-chapter="Name": its name in the list of chapters.
 // The header, the list and the edges of the browser take the colours of the chapter under them.
 import { calm } from '../kit/play.js';
 import { $, $$ } from './touch.js';
 
-const GROUND = { white: '#ffffff', grey: '#eff0f2', black: '#000000', blue: '#1ac6fe', ice: '#c8efff', silver: '#dfe2e6' };
+const GROUND = { white: '#ffffff', grey: '#eff0f2', black: '#000000', silver: '#dfe2e6' };
 const root = document.documentElement, all = $$('main > section'), colour = new Map(), known = new Set();
 const groundOf = s => {
   if (s.dataset.ground) return GROUND[s.dataset.ground]; if (s.classList.contains('is-night')) return GROUND.black;
