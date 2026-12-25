@@ -158,36 +158,38 @@ html:not(.live) :is(.live-light,.turner){display:none}
 #hand.held{cursor:grabbing}
 #open .hello{position:relative;z-index:2;height:100svh;pointer-events:none}
 #open .hello :is(form,a){pointer-events:auto}
-#open .title{font-size:var(--t-name);letter-spacing:-.055em;line-height:.8;position:absolute;left:calc(var(--m) - .055em);bottom:60px}
+#open .name{position:absolute;left:var(--m);bottom:37px}
+#open .title{font-size:var(--t-name);letter-spacing:-.055em;line-height:.8;margin:0 0 0 -.055em}
 #open .title>span{display:block}
-#open .side{position:absolute;right:var(--m);bottom:44px;width:min(36vw,580px)}@media(max-height:640px){#open .side{bottom:26px}}      /* the words keep away from the silver */
+#open .side{position:absolute;right:var(--m);bottom:44px;width:min(36vw,580px)}@media(max-height:640px){#open .side{bottom:26px}#open .name{bottom:19px}}      /* the words keep away from the silver */
 #open .side .what{font-size:clamp(24px,min(2.05vw,3.9svh),30px);font-weight:300;letter-spacing:-.035em;line-height:1.14;margin-bottom:.44em;text-wrap:balance}
 #open .side .say{margin-bottom:14px;text-wrap:pretty}
 .spoken{margin:0 0 .5em;font-weight:400;opacity:.8}
-#open .side .spoken{font-size:var(--t-small)}
+#open .spoken{font-size:var(--t-small)}
 #open .prices{margin-top:12px;min-height:1.45em}
 #open .prices a{white-space:nowrap;padding:8px 0}
-#open:has(.store:not([hidden])) .first{display:none}
+html[data-lay=phone] #open:has(.store:not([hidden])) .first{display:none}
 /* the first line of the words: how to say it, and at the right edge, over the button of the form, the way to the video */
-#open .first{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5em}#open .first .spoken{margin:0}
-#open .see{position:relative;display:inline-flex;align-items:center;gap:8px;height:34px;margin:-9px 0;padding:0 14px 0 13px;border-radius:34px;box-shadow:inset 0 0 0 1px rgb(11 11 12/.32);background:rgb(255 255 255/.72);color:#0b0b0c;font-size:14px;font-weight:500;line-height:1;letter-spacing:0;white-space:nowrap;text-decoration:none;transition:background-color .25s,color .25s,box-shadow .25s;-webkit-tap-highlight-color:transparent}
+#open .first{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:calc(var(--t-name)*.27)}#open .first .spoken{margin:0}
+#open .see{position:relative;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 13px;border-radius:34px;box-shadow:inset 0 0 0 1px rgb(11 11 12/.32);background:rgb(255 255 255/.72);color:#0b0b0c;font-size:14px;font-weight:500;line-height:1;letter-spacing:0;white-space:nowrap;text-decoration:none;transition:background-color .25s,color .25s,box-shadow .25s;-webkit-tap-highlight-color:transparent}
 #open .see::after{content:"";position:absolute;inset:-6px 0}      /* a finger needs more than the eye */
 #open .see i{border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor}
 @media(hover:hover){#open .see:hover{background:#0b0b0c;color:#fff;box-shadow:none}}#open .see:active{background:#0b0b0c;color:#fff}
-html[data-lay=phone] #open .side .spoken{font-size:inherit}
-@media(max-width:350px){html[data-lay=phone] body #open .side{position:relative;inset:auto}html[data-lay=phone] #open .first{position:absolute;right:0;bottom:calc(100% + 24px);margin:0}#open .see{padding:0 12px 0 11px;font-size:13px}}
+@media(max-width:350px){html[data-lay=phone] body #open .first{grid-area:1/2;justify-self:end;margin:0 0 3px}#open .see{padding:0 12px 0 11px;font-size:13px}}
 #open .hint{position:absolute;left:var(--x);translate:-50% 0;top:calc(var(--y) + 43*var(--u));text-align:center;transition:opacity .4s;white-space:nowrap}
 #open[data-turned] .hint{opacity:0!important}
 html[data-lay=phone] #open{height:calc(100svh - var(--peek) + var(--under,0px));min-height:0}
 html[data-lay=phone] #open .hello{position:absolute;inset:calc(100svh - var(--open)) var(--m) auto;height:calc(var(--open) - var(--peek) - 16px);align-content:end;display:grid;grid-template-columns:auto 1fr;align-items:end}
-html[data-lay=phone] #open .title{grid-area:1/1;position:static;margin-left:-.055em}
+html[data-lay=phone] #open .name{display:contents}
+html[data-lay=phone] #open .title{grid-area:1/1}
+html[data-lay=phone] #open .first{grid-area:2/1/3/3;justify-content:flex-start;margin-top:calc(var(--t-name)*.26)}
 html[data-lay=phone] #open .hint{grid-area:1/2;position:static;translate:none;text-align:right;margin-bottom:-3px;padding-left:8px}
 html[data-lay=phone] #open .hint span{display:block}
-html[data-lay=phone] #open .side{position:static;width:auto;grid-area:2/1/3/3;margin-top:.26em;font-size:var(--t-name)}
+html[data-lay=phone] #open .side{position:static;width:auto;grid-area:3/1/4/3;margin-top:12px}
 html[data-lay=phone] #open .side>*{font-size:var(--t-say)}
 html[data-lay=phone] #open .side .what{font-size:clamp(20px,5.2vw,30px)}
 html[data-lay=phone] #open .prices{margin-top:10px;font-size:var(--t-small)}
-html[data-lay=low] #open .title{bottom:auto;top:50px;left:calc(var(--m) - .055em)}
+html[data-lay=low] #open .name{bottom:auto;top:50px}
 html[data-lay=low] #open .side{right:auto;left:var(--m);width:43vw;bottom:16px}
 html[data-lay=low] #open .side .what{font-size:19px}
 html[data-lay=low] #open .side .say{margin-bottom:4px}
