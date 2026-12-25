@@ -22,7 +22,7 @@ A body with raised, rounded corners, designed in anodised aluminium. A black dis
 
 **Does my bottle fit?** It is made for bottles with a base about 7.5 cm (3 in) wide. The bottle itself needs nothing special.
 
-**Can I add a drink by hand?** Yes. Took two sips, or drank away from your desk? Tap Drink in the app and add an extra sip, a glass, a whole bottle, coffee, tea, juice, milk or anything else. You can undo it.
+**Can I add a drink by hand?** Yes. Took two sips, or drank away from your desk? Tap Drink in the app. An extra sip is one tap. For a glass, a bottle, coffee, tea, juice, milk or anything else, slide to the millilitres you had and tap Add. You can undo it.
 
 **Does it measure how much I drink?** No. It counts sips: lifted, put back, one sip. It does not weigh the water. You choose how many sips a day are your goal.
 
