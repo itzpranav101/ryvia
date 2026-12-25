@@ -1,7 +1,7 @@
 // turn.js : the timeless piece. It turns once all the way round, the camera sinks and rises, a light runs over the ring, the glow comes on under it.
 // Then it is yours: drag and it follows your finger, let go and it runs on; after a while it goes on turning by itself. Angle, speed and camera are the
 // same numbers all the time, so nothing ever jumps from one kind of movement to the next.
-import { scene, run, calm, clamp, ease, mix, part } from '../kit/play.js';
+import { scene, run, calm, clamp, ease, mix, part, moving, atRest } from '../kit/play.js';
 
 const TAU = Math.PI * 2, RAD = Math.PI / 180, HOME = -28 * RAD;
 const LONG = 9.2, START = 1.5, LAND = 3.2;                        // the first turn: seconds, how long it gets going, how long it lands
@@ -64,7 +64,7 @@ export function mount(el) {
     show(); name(dt); pace(dt);
   }
   /** A machine that cannot follow gets fewer pixels, not fewer pictures. */
-  function pace(dt) { if (dt <= 0 || document.hidden) return; slow.push(dt); if (slow.length < 45) return; const m = slow.sort((x, y) => x - y)[30]; slow = []; if (m > .0215 && share > .5) { share *= .82; fit(); show(); } }
+  function pace(dt) { if (dt <= 0 || document.hidden || moving()) return; slow.push(dt); if (slow.length < 45) return; const m = slow.sort((x, y) => x - y)[30]; slow = []; if (m > .0215 && share > .9) { share *= .82; fit(); show(); } }
   const go = () => { if (!stop && seen && S) { slow = []; stop = run(frame, el); } }, halt = () => { stop?.(); stop = null; };
   const tell = () => { hand.setAttribute('aria-valuenow', (Math.round(a / RAD) % 360 + 360) % 360); hand.setAttribute('aria-valuetext', say(a)); };
 
@@ -79,7 +79,7 @@ export function mount(el) {
   }
   function enter() { seen = true; if (!S) return; hint.classList.toggle('on', !touched); if (!calm.matches && mode === 'wait') begin(); if (!calm.matches || mode !== 'free') go(); }
   // when it comes back into view it plays again, from its first picture
-  function leave() { seen = false; halt(); held = null; hand.classList.remove('held'); hint.classList.remove('on'); if (calm.matches) return; mode = 'wait'; a = HOME; tall = want = REST; glow = v = 0; for (const o of Object.values(notes)) { o.k = 0; o.p.style.opacity = 0; } if (S) show(); }
+  function leave() { seen = false; halt(); held = null; hand.classList.remove('held'); hint.classList.remove('on'); if (calm.matches) return; mode = 'wait'; a = HOME; tall = want = REST; glow = v = 0; for (const o of Object.values(notes)) { o.k = 0; o.p.style.opacity = 0; } atRest().then(() => { if (!seen && S) show(); }); }
   scene(el, { near: load, enter, leave, share: .5 }); scene(el, { share: .25, enter: () => words(2) }); if (calm.matches) words(4);
   new ResizeObserver(() => { if (box.clientWidth !== W) { fit(); if (S) print(); } }).observe(box);
 
@@ -89,7 +89,7 @@ export function mount(el) {
   const grip = () => { held.on = true; take(); mode = 'held'; v = 0; want = tall; go(); };
   hand.addEventListener('pointerdown', e => { if (held || e.button || !e.isPrimary || !S) return; held = { id: e.pointerId, x: e.clientX, y: e.clientY, log: [[e.timeStamp, a]] }; hand.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse') { hand.classList.add('held'); grip(); } });
   hand.addEventListener('pointermove', e => {
-    if (held?.id !== e.pointerId) return; const dx = e.clientX - held.x, dy = e.clientY - held.y; if (!held.on) { if (Math.abs(dx) < 4) return; held.x = e.clientX; held.log = [[e.timeStamp, a]]; grip(); return; } held.x = e.clientX; held.y = e.clientY;
+    if (held?.id !== e.pointerId) return; const dx = e.clientX - held.x, dy = e.clientY - held.y; if (!held.on) { if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return; held.x = e.clientX; held.log = [[e.timeStamp, a]]; grip(); return; } held.x = e.clientX; held.y = e.clientY;
     a -= dx / (55 * mm()); if (e.pointerType === 'mouse') want = clamp(want + dy * .0032, .17, .72);
     held.log.push([e.timeStamp, a]); while (held.log.length > 2 && e.timeStamp - held.log[0][0] > 90) held.log.shift();
   });

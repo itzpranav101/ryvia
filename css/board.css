@@ -2,7 +2,9 @@
 section#board{--o:var(--air,0px);--w:min(1240px,104vw,calc((100svh - 190px)*1.62));position:relative;height:calc(var(--full) + var(--lap,0px) + var(--under,0px));min-height:360px;padding:0 var(--m);overflow:hidden;overflow:clip;background:#fff}
 section#board::before{content:"";position:absolute;top:var(--o);width:0;height:0}      /* where the visible part begins, for board.js */
 section#board .bd-box{position:absolute;left:50%;top:calc(var(--o) + (100svh - 60px)*.47);width:var(--w);aspect-ratio:4/3;transform:translate(-50%,-50%)}
-section#board :is(.bd-still,.bd-land,.bd-turn,.bd-drag){position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;object-fit:cover;-webkit-mask:radial-gradient(farthest-side,#000 88%,transparent);mask:radial-gradient(farthest-side,#000 88%,transparent)}
+section#board :is(.bd-still,.bd-land,.bd-turn,.bd-drag){position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;object-fit:cover}
+section#board .bd-box::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(farthest-side,rgb(255 255 255/0) 88%,#fff)}      /* its soft edge: a white veil, cheaper than a mask on four pictures */
+section#board :is(.bd-hand,.bd-note){z-index:1}
 section#board :is(.bd-land,.bd-turn,.bd-drag){opacity:0}
 section#board .on{opacity:1}
 section#board.ready .bd-still{opacity:0}

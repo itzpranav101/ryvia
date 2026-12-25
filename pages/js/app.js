@@ -38,7 +38,7 @@ const keys = (list, t) => { let i = 0; while (i < list.length - 1 && t >= list[i
     if (up.matches && row.scrollWidth > row.clientWidth) { const b = names[i]; row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: live() ? 'smooth' : 'auto' }); }
     if (!live()) { pages.forEach(q => q.el.toggleAttribute('data-on', q === p)); paint(0, p.still, true); return; }
     if (same) return; const d = way || 1, o = { duration: 620, easing: 'cubic-bezier(.3,.7,.1,1)' }; for (const q of pages) { for (const a of q.el.getAnimations()) a.cancel(); q.el.toggleAttribute('data-on', q === p || q === old); q.el.style.zIndex = q === p ? 2 : 1; }
-    old.el.animate([{ transform: 'none' }, { transform: `translateX(${-28 * d}%)` }], o); p.el.animate([{ transform: `translateX(${100 * d}%)` }, { transform: 'none' }], o).finished.then(() => { if (pages[now] === p) { old.el.removeAttribute('data-on'); old.v?.pause(); } }, () => { old.v?.pause(); });
+    old.el.animate([{ transform: 'none' }, { transform: `translateX(${-28 * d}%)` }], o); p.el.animate([{ transform: `translateX(${100 * d}%)` }, { transform: 'none' }], o).finished.then(() => { if (pages[now] === p) { old.el.removeAttribute('data-on'); old.v?.pause(); pages.forEach((q, n) => { const v = q.v; if (!v || q === p || n === (i + 1) % 6) return; q.v = null; v.remove(); v.removeAttribute('src'); v.load(); }); } }, () => { old.v?.pause(); });
   }
 
   /** A colour of the lamp: the phone shows it, and the coaster beside it has it at once. */

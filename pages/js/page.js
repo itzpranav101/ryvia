@@ -42,23 +42,25 @@ function chapters() {
   all.forEach((s, i) => { if (!i || calm.matches || !s.dataset.arrive || s.getBoundingClientRect().top < innerHeight * .5) return; s.style.setProperty('--was', groundOf(all[i - 1])); s.classList.add('wait'); });
   const letters = (el, s) => { el.classList.toggle('is-night', s.dataset.ground === 'black'); el.toggleAttribute('data-mix', s.dataset.ground === 'split'); };
   const flat = () => where.offsetWidth > where.offsetHeight;      // small windows: the list is a line under the header, and has its colours
-  const head = () => { const s = all.findLast(e => under.has(e)); if (!s) return; letters(top, s); if (flat()) { letters(where, s); root.style.backgroundColor = theme.content = groundOf(s); } };
+  // the page behind the chapters is painted anew as a whole when its colour changes, so that waits until nobody scrolls
+  let ground = ''; const paint = s => { if ('go' in root.dataset) return; const c = groundOf(s); if (c !== ground) root.style.backgroundColor = theme.content = ground = c; };
+  const head = () => { const s = all.findLast(e => under.has(e)); if (!s) return; letters(top, s); if (flat()) { letters(where, s); paint(s); } };
   const mid = () => {
-    const s = all.findLast(e => middle.has(e)); if (!s) return; if (!flat()) { letters(where, s); root.style.backgroundColor = theme.content = groundOf(s); } if (s === now) return; now = s; root.toggleAttribute('data-last', s.id === 'join');
+    const s = all.findLast(e => middle.has(e)); if (!s) return; if (!flat()) { letters(where, s); paint(s); } if (s === now) return; now = s; root.toggleAttribute('data-last', s.id === 'join');
     const at = all.indexOf(s); for (const [e, a] of links) { a.classList.toggle('past', all.indexOf(e) <= at); e === s ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }
   };
   const watch = (set, look, rootMargin) => { const o = new IntersectionObserver(list => { for (const e of list) e.isIntersecting ? set.add(e.target) : set.delete(e.target); look(); }, { rootMargin }); all.forEach(s => o.observe(s)); };
   watch(under, head, '-36px 0px -90% 0px'); watch(middle, mid, '-50% 0px -49.5% 0px');
   const change = new MutationObserver(() => { head(); mid(); }); for (const s of all) change.observe(s, { attributeFilter: ['data-ground'] });
-  const come = new IntersectionObserver(list => { for (const e of list) if (e.isIntersecting && e.target.classList.contains('wait')) { come.unobserve(e.target); arrive(e.target); } }, { rootMargin: '-24% 0px -24% 0px' }); for (const s of all) if (s.classList.contains('wait')) come.observe(s);
+  const come = new IntersectionObserver(list => { for (const e of list) if (e.isIntersecting && e.target.classList.contains('wait')) { come.unobserve(e.target); arrive(e.target); } }, { rootMargin: up.matches ? '-8% 0px -8% 0px' : '-24% 0px -24% 0px' }); for (const s of all) if (s.classList.contains('wait')) come.observe(s);
 
   // iPhone Safari paints the strip behind the clock like whatever sticks to the top edge, once, and keeps that colour for good. So nothing sticks there: the lids lie on the page while it stands still, and while it moves they and the letters of the header step aside
   if (CSS.supports('-webkit-touch-callout', 'none')) {
     let y = scrollY, rest = 0; const lie = () => {
-      delete root.dataset.go; for (const s of all) { const l = $(':scope > .lid', s); if (!l) continue; const { top: t, bottom } = s.getBoundingClientRect(), on = t < 60 && bottom > 0, up = t > 4 ? 0 : 120; l.toggleAttribute('data-on', on);
+      delete root.dataset.go; head(); mid(); for (const s of all) { const l = $(':scope > .lid', s); if (!l) continue; const { top: t, bottom } = s.getBoundingClientRect(), on = t < 60 && bottom > 0, up = t > 4 ? 0 : 120; l.toggleAttribute('data-on', on);
         if (on) { l.style.top = Math.max(-t, 0) - up + 'px'; l.style.height = `calc(${up}px + var(--head) + var(--top))`; } }
     };
-    addEventListener('scroll', () => { if (Math.abs(scrollY - y) > 3) { root.dataset.go = ''; y = scrollY; } clearTimeout(rest); rest = setTimeout(lie, 280); }, { passive: true }); addEventListener('resize', lie); lie();
+    addEventListener('scroll', () => { if (Math.abs(scrollY - y) > 3) { root.dataset.go = ''; y = scrollY; } clearTimeout(rest); rest = setTimeout(lie, 280); }, { passive: true }); addEventListener('resize', () => { clearTimeout(rest); rest = setTimeout(lie, 280); }); lie();
   }
 
   // arrow keys and page keys land on chapters; inside one that is longer than the window they scroll as always
@@ -89,7 +91,7 @@ export function words(box) {
 /** Calls f(true) while the element is in the window and the tab is seen, f(false) as soon as not. For things that move for ever. */
 export function seen(el, f) {
   let here = false, was = false; const tell = () => { const is = here && !document.hidden; if (is !== was) { was = is; f(is); } };
-  new IntersectionObserver(l => { here = l.at(-1).isIntersecting; tell(); }, { rootMargin: '-8% 0px' }).observe(el); document.addEventListener('visibilitychange', tell);
+  new IntersectionObserver(l => { here = l.at(-1).isIntersecting; tell(); }, { rootMargin: matchMedia('(hover: none) and (pointer: coarse)').matches && up.matches ? '-45% 0px' : '-8% 0px' }).observe(el); document.addEventListener('visibilitychange', tell);
 }
 
 export function begin() {

@@ -1,5 +1,6 @@
 // turn-stage.js : the coaster, drawn live. The same formulas as the engine that made the film (shape, studio, paper), written for WebGL2,
 // so there is a picture for EVERY angle and not one for every third of a degree. Loaded by turn.js when the scene comes near.
+import { atRest } from '../kit/play.js';
 const COMMON = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 uniform mat4 view; uniform vec4 eye, right, up, ahead; uniform vec2 turn; uniform vec4 light; uniform float sweep; uniform vec2 jit; uniform vec3 ground; uniform sampler2D map;
@@ -129,20 +130,20 @@ export function camera({ el, wide, far = 560, lift = 0 }, aspect) {
 }
 
 export async function stage(canvas, shape) {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }); if (!gl) throw Error('no WebGL2');
+  await atRest(); const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }); if (!gl) throw Error('no WebGL2');
   const quick = gl.getExtension('KHR_parallel_shader_compile'), half = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
   const compile = ([v, f]) => { const p = gl.createProgram(), s = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([k, src]) => { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; }); gl.linkProgram(p); return { p, s }; };
   const made = Object.fromEntries(Object.entries({ ...PARTS, sum: SUM }).map(([k, v]) => [k, compile(v)]));
   // the browser translates them beside the page; asking too early would make the page wait
   const data = await (await fetch(shape)).arrayBuffer();
   if (quick) while (!Object.values(made).every(m => gl.getProgramParameter(m.p, quick.COMPLETION_STATUS_KHR))) await new Promise(r => setTimeout(r, 30));
-  const prog = {}; for (const [k, { p, s }] of Object.entries(made)) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(k + ': ' + s.map(x => gl.getShaderInfoLog(x)).join('\n') + gl.getProgramInfoLog(p)); prog[k] = { p, u: {} }; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; prog[k].u[n] = gl.getUniformLocation(p, n); } }
+  await atRest(); const prog = {}; for (const [k, { p, s }] of Object.entries(made)) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(k + ': ' + s.map(x => gl.getShaderInfoLog(x)).join('\n') + gl.getProgramInfoLog(p)); prog[k] = { p, u: {} }; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; prog[k].u[n] = gl.getUniformLocation(p, n); } }
 
   const { v, at } = unpack(data), ring = gl.createVertexArray(), none = gl.createVertexArray(); gl.bindVertexArray(ring);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, at, gl.STATIC_DRAW); gl.bindVertexArray(none);
   const texture = (filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x); return t; };
-  const glow = texture(); gl.bindTexture(gl.TEXTURE_2D, null); const g = await glowMap(); gl.bindTexture(gl.TEXTURE_2D, glow); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, g.N, g.N, 0, gl.RED, gl.FLOAT, g.a);
+  const glow = texture(); gl.bindTexture(gl.TEXTURE_2D, null); const g = await glowMap(); await atRest(); gl.bindTexture(gl.TEXTURE_2D, glow); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, g.N, g.N, 0, gl.RED, gl.FLOAT, g.a);
 
   const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), buffers = [], drop = () => { for (const [k, b] of buffers.splice(0)) gl['delete' + k](b); };
   const keep = (k, b) => (buffers.push([k, b]), b); let w = 0, h = 0, ms, flat, now, sum, all, n = 0;

@@ -11,6 +11,7 @@
 //   size: width of the coaster as a share of the canvas (.52 from above, .46 from the front; and never wider than `tall` times its height: .52, 1.1), at: [x, y] where its middle lies, 0...1. Both can be changed later: r.place({ size, at }).
 //   most: pixels of the canvas, at most (1.6 million).
 // How: the engine (Stage.shader) gave the picture without light and, for every pixel of metal, the point of the desk that it mirrors. The light on the desk is the engine's own formula.
+import { atRest } from './play.js';               // the pictures go to the graphics chip only while the page stands still: that holds everything up for a moment
 const HERE = new URL('./ring/', import.meta.url).href;
 // half the width of the picture in mm, its pixels, distance and height of the camera, target, outline of the coaster on the picture in mm (left, right, low, high)
 const VIEWS = {
@@ -98,8 +99,11 @@ void main(){float night=nightAt(gl_FragCoord.xy);
 const files = new Map();
 /** Fetched once, however many rings stand on the page, and unpacked beside the page: so nobody feels it. */
 const file = url => { if (!files.has(url)) files.set(url, fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).catch(() => { files.delete(url); throw new Error('not there: ' + url); })); return files.get(url); };
+// the unpacking is work for a helper beside the page; without one the page does it itself
+let helper = null, asks = 0; const asked = new Map();
+const beside = blob => new Promise(ok => { try { helper ??= new Worker(new URL('../js/decode.js', import.meta.url)); } catch { return ok(null); } helper.onmessage = ({ data }) => { const f = asked.get(data.id); asked.delete(data.id); f?.(data.bitmap || null); }; helper.onerror = () => { for (const f of asked.values()) f(null); asked.clear(); }; asked.set(++asks, ok); helper.postMessage({ id: asks, blob }); });
 const picture = async url => {
-  const b = await file(url); try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { /* an older browser */ }
+  const b = await file(url), m = await beside(b); if (m) return m; try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { /* an older browser */ }
   const i = new Image(); i.src = URL.createObjectURL(b); try { await i.decode(); } finally { URL.revokeObjectURL(i.src); } return i;
 };
 const across = i => i.naturalWidth || i.width, down = i => i.naturalHeight || i.height;
@@ -148,8 +152,8 @@ export async function ring(canvas, { view = 'top', night = false, size, tall, at
   async function translated(list) { const q = gl.getExtension('KHR_parallel_shader_compile'); for (let i = 0; i < 400; i++) { await rest(12); here(); if (!q || list.every(p => gl.getProgramParameter(p, q.COMPLETION_STATUS_KHR))) break; } }
   async function build(codes, dayPic, wayPic) {
     fine = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float') ? 1 : 0;
-    await translated(codes); [map, look, under, unpackDay, unpackWay] = codes.map(ready); await rest(12); here();
-    [tex.day, tex.dayMore] = apart(dayPic, across(dayPic), down(dayPic) / 5, unpackDay, 5, [gl.RGBA8, gl.RGBA8]); await done();
+    await translated(codes); [map, look, under, unpackDay, unpackWay] = codes.map(ready); await rest(12); await atRest(); here();
+    [tex.day, tex.dayMore] = apart(dayPic, across(dayPic), down(dayPic) / 5, unpackDay, 5, [gl.RGBA8, gl.RGBA8]); await done(); await atRest(); here();
     [tex.way] = apart(wayPic, across(wayPic), down(wayPic), unpackWay, 1, [fine ? gl.RGBA16F : gl.RGBA8]); await done();
     tex.glow = texture(256, 256, fine ? gl.RGBA16F : gl.RGBA8, 1); glowTo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, glowTo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex.glow, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     tex.dark = tex.day; tex.darkMore = tex.dayMore; darkIn = false; gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.DITHER);
@@ -162,17 +166,18 @@ export async function ring(canvas, { view = 'top', night = false, size, tall, at
   }
   let cam, unpackDay, unpackWay;
   async function begin() {
-    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', desynchronized: false }); if (!gl) throw new Error('no WebGL 2');
+    await atRest(); if (gone) throw new Error('gone'); gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', desynchronized: false }); if (!gl) throw new Error('no WebGL 2');
     const codes = [MAP, LOOK, DESK, UNPACK_DAY, UNPACK_WAY].map(c => program(FULL, c)); gl.flush();          // they are translated while the pictures are on their way
     const [d, w, n] = await Promise.all([picture(base + 'day.webp'), picture(base + 'way.webp'), night ? picture(base + 'night.webp') : null]); here();
-    tex = {}; deskTo = undefined; await build(codes, d, w); if (n) { dark(n); await done(); } if (gl.getError()) console.warn('ring: something is wrong with the pictures'); fit0();
+    tex = {}; deskTo = undefined; await build(codes, d, w); if (n) { await atRest(); here(); dark(n); await done(); } if (gl.getError()) console.warn('ring: something is wrong with the pictures'); fit0();
   }
   const fit0 = () => { api.lost = false; resize(); };
   function dark(n) { const w = across(n), h = down(n) / 2, [a, b] = apart(n, w, h, unpackDay, 2, [gl.RGBA8, gl.RGBA8]); tex.dark = a; tex.darkMore = b; darkIn = true; }
 
   function resize() {
     if (api.lost || gone) return; const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
-    const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(most / (w * h))), W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(most / (w * h))), W = Math.round(w * d), H = Math.round(h * d); if (mw && canvas.width === W && canvas.height === H) return;      // the bars of a phone fold away: that is no new size
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     fit(); if (drawn) paint();
   }
   function fit() {
@@ -187,7 +192,7 @@ export async function ring(canvas, { view = 'top', night = false, size, tall, at
   }
   function draw(leds, { night: n = 0, dim = 0, fall = 0 } = {}) {
     if (leds) last.leds.set(leds); last.night = n; last.dim = dim; last.fall = fall; if (api.lost || gone) return; drawn = true;
-    if (n > 0 && !darkIn && !asking) { asking = true; picture(base + 'night.webp').then(p => { asking = false; if (!api.lost && !gone && gl && !gl.isContextLost()) { if (!darkIn) dark(p); paint(); } }, () => { asking = false; }); }
+    if (n > 0 && !darkIn && !asking) { asking = true; picture(base + 'night.webp').then(async p => { await atRest(); asking = false; if (!api.lost && !gone && gl && !gl.isContextLost()) { if (!darkIn) dark(p); paint(); } }, () => { asking = false; }); }
     paint();
   }
   function paint() {

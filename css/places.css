@@ -14,10 +14,12 @@
 #places :is(.pl-room,.pl-co)[data-n="0"]{left:var(--hx);top:var(--hy)}
 #places :is(.pl-room,.pl-co)[data-n="1"]{left:var(--ox);top:var(--oy)}
 #places :is(.pl-room,.pl-co)[data-n="2"]{left:var(--bx);top:var(--by);--cw:var(--bw)}
-#places .pl-room>i{position:absolute;inset:0;will-change:transform,opacity}
+#places .pl-room>i{position:absolute;inset:0}#places .pl-room>i:not(.pl-shade){will-change:transform,opacity}
 #places .pl-shade{background:url(../a/places/shade.webp) 0 0/100% 100%}
-#places :is(.pl-sun,.pl-moon){background:#fff;-webkit-mask:url(../a/places/sun-home.webp) 0 0/100% 100%;mask:url(../a/places/sun-home.webp) 0 0/100% 100%}
-#places [data-n="1"]>:is(.pl-sun,.pl-moon){-webkit-mask-image:url(../a/places/sun-office.webp);mask-image:url(../a/places/sun-office.webp)}
+#places .pl-sun{background:url(../a/places/sun-home.webp) 0 0/100% 100%}      /* the picture is pure white: it needs no mask */
+#places :is(.pl-sun.low,.pl-moon){-webkit-mask:url(../a/places/sun-home.webp) 0 0/100% 100%;mask:url(../a/places/sun-home.webp) 0 0/100% 100%}
+#places [data-n="1"]>.pl-sun:not(.low){background-image:url(../a/places/sun-office.webp)}
+#places [data-n="1"]>:is(.pl-sun.low,.pl-moon){-webkit-mask-image:url(../a/places/sun-office.webp);mask-image:url(../a/places/sun-office.webp)}
 #places [data-n="1"]>.pl-sun.low{-webkit-mask-image:url(../a/places/sun-office.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);mask-image:url(../a/places/sun-office.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000)}
 #places .pl-sun.low{background:linear-gradient(#fbfcfd 15%,#e4e7eb 55%,#c6cad0);opacity:0;-webkit-mask-image:url(../a/places/sun-home.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);mask-image:url(../a/places/sun-home.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);-webkit-mask-composite:source-in;mask-composite:intersect}
 #places .pl-moon{background:#a3a9b2;opacity:0}

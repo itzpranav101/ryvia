@@ -1,5 +1,5 @@
 // board.js : the circuit board. Scrolling only starts it: the parts land, the ring of light comes on, then it turns by itself. A hand can take over.
-import { calm, scene, clamp, run } from '../kit/play.js';
+import { landed, calm, scene, clamp, run } from '../kit/play.js';
 const FROM = -28, TURN = 12, D = Math.PI / 180, HALF = 45.5, N = 2.84;  // the picture at 0 s looks from 28 degrees left of the button; one turn takes 12 s
 // where the parts are, in millimetres on the board, and what they are in plain words
 const PARTS = [['Bluetooth and Wi-Fi', -25.2, 25.2, 3.1], ['Speaker', 25, -20, 3], ['Bottle sensor', 0, 0, .8], ['Vibration motor', -25, -17, 3.5], ['One of sixteen lights', 26.2, -38.6, 1.4], ['USB-C', 0, 42.8, 3.2], ['Button', 0, -40.2, 3.3]];
@@ -61,13 +61,14 @@ export function mount(el) {
   land.addEventListener('ended', () => here && stage === 'land' && spin());
   scene(el, {
     near() { const n = small ? '-s' : ''; land.src = base + 'land' + n + '.mp4'; turn.src = base + 'turn' + n + '.mp4'; land.preload = turn.preload = 'auto'; loaded = true; },
-    enter() { here = true; hint.classList.toggle('on', !touched); if (stage === 'still') { stage = 'land'; land.currentTime = 0; land.play().then(() => show(land)).catch(() => { stage = 'still'; }); } else { turn.play().catch(() => { }); stage = 'turn'; show(turn); go(); } },
+    enter() { here = true; landed(1200).then(() => { if (!here) return; hint.classList.toggle('on', !touched); if (stage === 'still') { stage = 'land'; land.currentTime = 0; land.play().then(() => show(land)).catch(() => { stage = 'still'; }); } else { turn.play().catch(() => { }); stage = 'turn'; show(turn); go(); } }); },
     leave() { here = false; held = false; land.pause(); turn.pause(); stop?.(); if (stage === 'land') { stage = 'still'; show(null); } },
   });
   const take = () => { if (stage === 'still' || !loaded) return false; touched = true; hint.classList.remove('on'); if (stage !== 'hand') { if (stage === 'land') { land.pause(); angle = 0; go(); } turn.pause(); for (let i = 0; i < 72; i++) pic(i); stage = 'hand'; speed = 0; const wait = () => { if (stage !== 'hand') return; paint() ? show(drag) : setTimeout(wait, 60); }; wait(); } return true; };
-  let px = 0, pt = 0;
-  hand.addEventListener('pointerdown', e => { if (e.button || !take()) return; held = true; px = e.clientX; pt = e.timeStamp; speed = 0; hand.setPointerCapture(e.pointerId); hand.classList.add('held'); });
-  hand.addEventListener('pointermove', e => { if (!held) return; const d = -(e.clientX - px) / box.clientWidth * 220, s = Math.max(.008, (e.timeStamp - pt) / 1000); angle += d; speed = clamp(d / s, -500, 500) * .5 + speed * .5; px = e.clientX; pt = e.timeStamp; });
-  const drop = () => { held = false; hand.classList.remove('held'); }; hand.addEventListener('pointerup', drop); hand.addEventListener('pointercancel', drop);
+  let px = 0, pt = 0, down = null;      // down: a finger that may still only want to scroll
+  const grab = e => { if (!take()) return false; held = true; px = e.clientX; pt = e.timeStamp; speed = 0; hand.setPointerCapture(e.pointerId); hand.classList.add('held'); return true; };
+  hand.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary) return; if (e.pointerType === 'mouse') grab(e); else down = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+  hand.addEventListener('pointermove', e => { if (down?.id === e.pointerId) { const dx = Math.abs(e.clientX - down.x); if (dx < 6 || dx < Math.abs(e.clientY - down.y)) return; down = null; if (!grab(e)) return; } if (!held) return; const d = -(e.clientX - px) / box.clientWidth * 220, s = Math.max(.008, (e.timeStamp - pt) / 1000); angle += d; speed = clamp(d / s, -500, 500) * .5 + speed * .5; px = e.clientX; pt = e.timeStamp; });
+  const drop = () => { held = false; down = null; hand.classList.remove('held'); }; hand.addEventListener('pointerup', drop); hand.addEventListener('pointercancel', drop);
   hand.addEventListener('keydown', e => { const k = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (!k || !take()) return; e.preventDefault(); angle += k * 10; speed = 0; });
 }

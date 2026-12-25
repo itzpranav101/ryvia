@@ -2,6 +2,7 @@
 // along the way it really goes (pics/turn.webp), so a slow turn is as smooth as a fast one.
 // Two canvases: "far" is small and stretched and carries the light on the paper, "near" is sharp and only as large as the coaster; its edge melts into the first.
 import { N, mod, get, want, onPicture } from './pictures.js';
+import { atRest } from '../kit/play.js';
 
 const EL = .48, W = 276, H = 144, AY = .3611;                    // the camera and the frame of the pictures, in millimetres
 const BOX = { l: -76, t: -50, w: 152, h: 100 };                   // what "near" shows, in millimetres round the middle
@@ -65,7 +66,7 @@ export class Coaster {
     g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(g.getAttribLocation(p, 'a'), 2, g.FLOAT, false, 0, 0);
     this.u = new Proxy({}, { get: (o, n) => o[n] ??= g.getUniformLocation(p, n) });
     ['A', 'B', 'M'].forEach((n, i) => g.uniform1i(this.u[n], i)); this.tex.clear();
-    const m = await theMap(); this.map = this.texture(); this.load(this.map, m, 2);
+    const m = await theMap(); await atRest(); this.map = this.texture(); this.load(this.map, m, 2);
     this.ok = true; this.key = ''; this.size(); this.wake?.();
   }
   texture() { const g = this.g, t = g.createTexture(); g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, t); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; }

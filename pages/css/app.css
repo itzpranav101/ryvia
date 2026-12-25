@@ -39,8 +39,8 @@ html:not(.live):not(.calm) .ap-js{display:none!important}
 #look{--cx:66vw}
 #look>.lid{background:linear-gradient(90deg,#fff var(--edge,0px),#000 var(--edge,0px));-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
 .ap-both .phone{position:absolute;left:var(--cx);top:calc(var(--mid) + var(--air));translate:-50% -50%}
-.ap-look{position:absolute;left:var(--m);top:var(--mid);translate:0 -62%;width:min(38vw,34em);color:#fff;mix-blend-mode:difference;pointer-events:none}
-.ap-look :is(.title,.say){color:#fff}
+.ap-look{position:absolute;left:var(--m);top:var(--mid);translate:0 -62%;width:min(38vw,34em);margin-top:var(--air);color:#000;pointer-events:none}      /* it stands there twice, black on the white half and white on the black one: the edge between them cuts both */
+.ap-night .ap-look{color:#fff}.ap-look :is(.title,.say){color:inherit}
 .ap-look .title{font-size:var(--t-1)}
 .ap-edge{position:absolute;left:0;top:calc(var(--air)*-1);width:44px;margin-left:-22px;height:var(--full);cursor:ew-resize;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .ap-edge::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:linear-gradient(#85888d,#fff 30%,#b4b7bb 55%,#fff 80%,#9a9da2)}

@@ -2,8 +2,8 @@
 #track .tr-stage{position:relative;height:100vh;height:100svh;min-height:480px;overflow:clip;contain:layout paint}
 html[data-lay=low] #track .tr-stage{min-height:340px}
 #track .tr-stage>*{position:absolute}
-#track.go :is(.tr-film,.tr-phone,.tr-plate,.tr-head,.tr-day,.tr-pill){will-change:transform}
-#track.go .tr-due,#track.go .tr-week>div{will-change:opacity}
+#track.fit :is(.tr-film,.tr-phone,.tr-plate,.tr-head,.tr-day,.tr-pill){will-change:transform}
+#track.fit .tr-due,#track.fit .tr-week>div{will-change:opacity}
 
 /* the words: three short ones that stay, the present one black, and one sentence for it */
 #track .tr-words{left:var(--m);top:var(--tp);width:36vw;z-index:6;pointer-events:none}

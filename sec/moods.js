@@ -121,8 +121,8 @@ export function mount(el) {
   /** A finger or a mouse on something that slides sideways. A finger that scrolls the page moves nothing. */
   function slides(box, { grip, move, tap, drop }) {
     let held = null; const go = e => { held.on = true; if (e.pointerType !== 'mouse' || held.far) { try { box.setPointerCapture(e.pointerId); } catch { } } box.classList.add('held'); grip?.(held.r, held); };
-    box.addEventListener('pointerdown', e => { if (held || e.button || !e.isPrimary) return; held = { id: e.pointerId, x: e.clientX, x0: e.clientX, r: box.getBoundingClientRect(), last: [] }; if (e.pointerType === 'mouse' && !tap) { held.far = true; go(e); move(e.clientX, held); } });
-    addEventListener('pointermove', e => { if (held?.id !== e.pointerId) return; if (!held.on) { if (Math.abs(e.clientX - held.x0) < 5) return; held.far = true; go(e); } move(e.clientX, held); held.x = e.clientX; });
+    box.addEventListener('pointerdown', e => { if (held || e.button || !e.isPrimary) return; held = { id: e.pointerId, x: e.clientX, x0: e.clientX, y0: e.clientY, r: box.getBoundingClientRect(), last: [] }; if (e.pointerType === 'mouse' && !tap) { held.far = true; go(e); move(e.clientX, held); } });
+    addEventListener('pointermove', e => { if (held?.id !== e.pointerId) return; if (!held.on) { const a = Math.abs(e.clientX - held.x0); if (a < 5 || e.pointerType !== 'mouse' && a < Math.abs(e.clientY - held.y0)) return; held.far = true; go(e); } move(e.clientX, held); held.x = e.clientX; });
     const end = e => { if (held?.id !== e.pointerId) return; const h = held; held = null; box.classList.remove('held'); if (h.on) drop?.(h); else if (e.type === 'pointerup' && !tap) { grip?.(h.r, h); move(e.clientX, h); drop?.(h); } };
     addEventListener('pointerup', end); addEventListener('pointercancel', end);
   }

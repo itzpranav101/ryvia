@@ -1,6 +1,6 @@
 // aluminium.js : the light travels by itself; one edge goes through its four steps; the same edge at night.
 import { begin, scene, seen, words, sized, up, small, live } from './page.js';
-import { clamp, mix, ease, run, clock } from './play.js';
+import { atRest, clamp, mix, ease, run, clock } from './play.js';
 import { $, $$, steps, put } from './touch.js';
 
 begin();
@@ -15,7 +15,7 @@ if (live()) {
     const shape = up.matches ? 2012 / 1640 : .7, W = Math.min(Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)), up.matches ? 1300 : 1920), H = Math.round(W * shape); canvas.width = W; canvas.height = H;
     // in this order, so that the light can start to move after the first few
     const order = [...Array(N).keys()]; let i = 0;
-    const next = async () => { while (i < N && key === set) { const n = order[i++]; try { const b = await (await fetch(`${PICS}${d}/${name}/${String(n).padStart(2, '0')}.webp`)).blob(), m = await createImageBitmap(b, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' }); if (key === set) maps[n] = m; else m.close(); } catch { return; } } };
+    const next = async () => { while (i < N && key === set) { const n = order[i++]; try { const b = await (await fetch(`${PICS}${d}/${name}/${String(n).padStart(2, '0')}.webp`)).blob(); await atRest(); const m = await createImageBitmap(b, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' }); if (key === set) maps[n] = m; else m.close(); } catch { return; } } };
     next(); next(); next();
   };
   const ready = () => { let n = 0; while (maps[n]) n++; return n - 1; };
@@ -64,9 +64,11 @@ if (live()) {
   names.forEach((b, i) => b.addEventListener('click', () => { take(); glide(i); }));
   // by hand: the line goes where the finger is
   let held = false, base = 2, aim = 0;
-  const down = e => { if (e.button) return; const x = e.clientX / W; take(); held = true; base = clamp(Math.ceil(v) - 1, 0, 2); if (v === Math.round(v) && v > 0 && v < 3 && x < .5) base = v; aim = base + clamp(x); e.currentTarget.setPointerCapture(e.pointerId); go = run(dt => { v += (aim - v) * (1 - Math.exp(-dt * 16)); show(); return held; }); };
-  const move = e => { if (held) aim = base + clamp(e.clientX / W, .0, 1); };
-  const drop = () => { if (!held) return; held = false; const r = v - base; glide(base + (r > .5 ? 1 : 0), .7); };
+  // a finger has it once it goes sideways: scrolling past moves nothing
+  let wait = null; const down = e => { if (e.button) return; if (e.pointerType === 'mouse') grab(e); else wait = { x: e.clientX, y: e.clientY }; };
+  const grab = e => { wait = null; const x = e.clientX / W; take(); held = true; base = clamp(Math.ceil(v) - 1, 0, 2); if (v === Math.round(v) && v > 0 && v < 3 && x < .5) base = v; aim = base + clamp(x); e.currentTarget.setPointerCapture(e.pointerId); go = run(dt => { v += (aim - v) * (1 - Math.exp(-dt * 16)); show(); return held; }); };
+  const move = e => { if (wait) { const a = Math.abs(e.clientX - wait.x); if (a < 6 || a < Math.abs(e.clientY - wait.y)) return; grab(e); } if (held) aim = base + clamp(e.clientX / W, .0, 1); };
+  const drop = e => { if (wait) { wait = null; if (e.type === 'pointerup') { grab(e); held = false; glide(Math.round(aim), .7); } return; } if (!held) return; held = false; const r = v - base; glide(base + (r > .5 ? 1 : 0), .7); };
   for (const n of [knob, pull]) { n.addEventListener('pointerdown', down); n.addEventListener('pointermove', move); n.addEventListener('pointerup', drop); n.addEventListener('pointercancel', drop); }
   knob.addEventListener('keydown', e => { const s = steps(e); if (s === null || e.key.startsWith('Page')) return; e.preventDefault(); take(); v = s === 'min' ? 0 : s === 'max' ? 3 : clamp(Math.round((v + s * .1) * 10) / 10, 0, 3); show(); if (v === 3) lit(true); });
   scene(box, { near() { $$('img', box).forEach(i => { i.loading = 'eager'; }); }, enter() { if (done) return; Promise.all(lays.slice(0, 2).map(l => $('img', l).decode().catch(() => { }))).then(() => { if (!done && !held) play.play(0); }); }, leave() { if (play.running) { play.pause(); v = 0; lit(false); show(); } } });

@@ -1,7 +1,7 @@
 // places.js : several coasters, one app. Scrolling only starts it. A coaster glides in at home, a line of light runs from the phone to it, its ring closes and glows orange, its row lands in the app;
 // the same at the office in turquoise; then it is evening at home, a finger switches the office off from there; a small lamp in the bedroom joins. The switches in the phone are the visitor's from the moment they are there: a tap ends the show, what is still missing comes in a second, and the switch does what it says.
 //   mount(el) -> { at(t), t, end }      at(t) shows the picture of second t (for tests)
-import { calm, clamp, mix, part, ease, out, scene, clock } from '../kit/play.js';
+import { atRest, calm, clamp, mix, part, ease, out, scene, clock } from '../kit/play.js';
 import { ring } from '../kit/ring.js';
 import { effect, arc, blend, sweep, light } from '../kit/effects.js';
 
@@ -22,7 +22,7 @@ export function mount(el) {
   const leds = WHO.map(() => new Float32Array(48)), A = new Float32Array(48), B = new Float32Array(48), DARK = new Float32Array(48), S = new Float32Array(16);
   // what a hand has switched since the story ended: from which strength to which, and when
   const hand = [null, null, null], strength = [0, 0, 0];
-  let two = false, r = null, still = null, t = 0, geo = null, turn = 0, mine = false, shown = '', drawn = false, wired = true;
+  let two = false, r = null, still = null, t = 0, geo = null, turn = 0, skip = 0, mine = false, shown = '', drawn = false, wired = true;
   el.classList.add('on');
 
   // ---- where things are: read once, and again when the window changes
@@ -133,7 +133,7 @@ export function mount(el) {
     // the words
     flag(title, 'in', true); const s = mine ? 3 : t < 2.1 ? 0 : t < DUSK + .25 ? 1 : t < WHO[2].come + .1 ? 2 : 3; tell.forEach((p, i) => flag(p, 'in', i === s && t > .15));
     // the light: at rest one coaster in every frame, in turns
-    const need = [0, 1, 2].filter(i => i < 2 || !two && k > 0 && t > WHO[2].come - .3); if (all || !drawn) { need.forEach(i => draw(i, k, true)); drawn = true; } else { const list = need.filter(i => busy(i)); if (list.length) draw(list[turn++ % list.length], k); }
+    const need = [0, 1, 2].filter(i => i < 2 || !two && k > 0 && t > WHO[2].come - .3); if (all || !drawn) { need.forEach(i => draw(i, k, true)); drawn = true; } else { const idle = t > END + 1.5 && !hand.some(h => h && t < h.at + 1.5), list = idle && skip++ % 2 ? [] : need.filter(i => busy(i)); if (list.length) draw(list[turn++ % list.length], k); }
     bounce.forEach((b, i) => { seen(b, k * power(i) * [.62, t > WHO[2].come ? .16 : .55, .3][i] * (1 + .06 * sin(t * 1.3 + i))); }); lines(k);
     keys.forEach((b, i) => { const v = t > WHO[i].row + .3 ? 0 : -1; if (b.tabIndex !== v) b.tabIndex = v; });
   }
@@ -163,7 +163,7 @@ export function mount(el) {
   let here = false, held = false;
   scene(el, { near: ready,
     enter() { here = true; mine = false; hand.fill(null); ready().then(() => { if (here && !held) time.play(el.matches('.wait,.opening') ? -.6 : 0); }); },
-    leave() { here = false; time.pause(); mine = false; hand.fill(null); at(0); title.classList.remove('in'); } });
+    leave() { here = false; time.pause(); mine = false; hand.fill(null); atRest().then(() => { if (!here && !held) { at(0); title.classList.remove('in'); } }); } });
   title.classList.remove('in');
   return el.places = { at(v) { held = true; time.pause(); at(v); }, go() { held = false; time.play(0); }, ready, end: END, get t() { return t; }, get ring() { return r; }, time };
 }

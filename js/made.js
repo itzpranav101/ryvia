@@ -1,5 +1,5 @@
 // made.js : #metal, the surface from the milling machine to the finished one. #inside, the coaster opens layer by layer. #theapp, one page after the other.
-import { calm, clamp, clock, ease, mix, part, run, scene } from '../kit/play.js';
+import { calm, clamp, clock, ease, landed, part, run, scene } from '../kit/play.js';
 import { $, $$, small, steps } from './touch.js';
 
 function metal() {
@@ -11,15 +11,18 @@ function metal() {
   const step = n => { if (box.dataset.step !== n) box.dataset.step = n; };
   if (calm.matches) return;
   const c = clock(t => {
-    const m = ease(part(t, .9, 3.1)), f = ease(part(t, 3.7, 6)); show(m, f, m < 1 ? m : f); step(t > 4.3 ? '2' : t > 1.5 ? '1' : '0'); push.style.transform = `scale(${mix(1.09, 1, 1 - (1 - part(t, 0, 7.4)) ** 3).toFixed(5)})`;
+    const m = ease(part(t, .9, 3.1)), f = ease(part(t, 3.7, 6)); show(m, f, m < 1 ? m : f); step(t > 4.3 ? '2' : t > 1.5 ? '1' : '0');
   }, { long: 7.4, el: box });
-  show(0, 0, 0); step('0'); push.style.transform = 'scale(1.09)';
-  scene(box, { share: .5, enter() { box.classList.add('in'); c.play(0); }, leave() { c.pause(); stop?.(); stop = null; show(0, 0, 0); step('0'); } });
+  const zoom = push.animate([{ transform: 'scale(1.09)' }, { transform: 'scale(1)' }], { duration: 7400, easing: 'cubic-bezier(.33,1,.68,1)', fill: 'both' }); zoom.pause();      // the browser does this one by itself
+  show(0, 0, 0); step('0');
+  scene(box, { share: .5, enter() { box.classList.add('in'); zoom.currentTime = 0; zoom.play(); c.play(0); }, leave() { zoom.pause(); zoom.currentTime = 0; c.pause(); stop?.(); stop = null; show(0, 0, 0); step('0'); } });
   // in the hand: finished on the left of the line, milled on the right, a strip of the blasted one between
   let p = 1; const follow = () => { stop ||= run(dt => { p += (want - p) * (1 - Math.exp(-dt * 14)); const band = .16 * Math.sin(Math.PI * clamp(p)); show(clamp(p + band / 2), clamp(p - band / 2), clamp(p - band / 2)); if (!held && Math.abs(want - p) < 5e-4) { stop = null; return false; } }, box); };
-  const to = v => { if (c.running || !stop) p = b; c.pause(); push.style.transform = 'scale(1)'; step('2'); want = clamp(v); edge.setAttribute('aria-valuenow', Math.round(want * 100)); follow(); }, at = e => to((e.clientX - edge.getBoundingClientRect().left) / wide);
-  edge.addEventListener('pointerdown', e => { if (e.button) return; held = true; edge.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse') at(e); }); edge.addEventListener('pointermove', e => { if (held) at(e); });
-  for (const n of ['pointerup', 'pointercancel']) edge.addEventListener(n, () => { if (held) { held = false; to(want > .93 ? 1 : want < .07 ? 0 : want); } });
+  const to = v => { if (c.running || !stop) p = b; c.pause(); zoom.finish(); step('2'); want = clamp(v); edge.setAttribute('aria-valuenow', Math.round(want * 100)); follow(); }, at = e => to((e.clientX - edge.getBoundingClientRect().left) / wide);
+  let from = null; const grab = e => { from = null; held = true; edge.setPointerCapture(e.pointerId); at(e); };      // a finger has it once it goes sideways: scrolling past moves nothing
+  edge.addEventListener('pointerdown', e => { if (e.button) return; if (e.pointerType === 'mouse') grab(e); else from = { x: e.clientX, y: e.clientY }; });
+  edge.addEventListener('pointermove', e => { if (from) { const dx = Math.abs(e.clientX - from.x); if (dx < 6 || dx < Math.abs(e.clientY - from.y)) return; grab(e); } else if (held) at(e); });
+  for (const n of ['pointerup', 'pointercancel']) edge.addEventListener(n, () => { from = null; if (held) { held = false; to(want > .93 ? 1 : want < .07 ? 0 : want); } });
   edge.addEventListener('keydown', e => { const n = steps(e); if (n === null) return; e.preventDefault(); to(n === 'min' ? 0 : n === 'max' ? 1 : want + n * .1); });
 }
 
@@ -56,6 +59,6 @@ function app() {
   box.addEventListener('aside', () => bar?.pause());      // (kit/play.js holds the clip as well)
   names.forEach((b, i) => b.addEventListener('click', () => { if (i !== now) go(i, i > now ? 1 : -1); })); clips[0].classList.add('on');
   scene(box, { share: .5, near() { for (const v of clips) v.poster = `clips/${v.dataset.clip}.webp`; load(0); },
-    enter() { box.classList.add('in'); if (calm.matches) return; on = true; go(now); }, leave() { on = false; clearTimeout(wait); bar?.cancel(); clips.forEach(v => v.pause()); } });
+    enter() { box.classList.add('in'); if (calm.matches) return; on = true; landed(1200).then(() => { if (on) go(now); }); }, leave() { on = false; clearTimeout(wait); bar?.cancel(); clips.forEach(v => v.pause()); } });
 }
 export function init() { for (const f of [metal, inside, app]) try { f(); } catch (e) { console.error(f.name, e); } }

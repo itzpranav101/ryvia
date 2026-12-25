@@ -29,7 +29,7 @@ main>section#timer:not(.wait,.opening){background:#fff!important}      /* .tm-ro
 #timer .tm-grip{position:absolute;inset:4%;border-radius:50%;outline:0;box-shadow:none}
 #timer .tm-grip:focus-visible{outline:2px solid var(--on);outline-offset:2px}
 #timer :is(.tm-knob,.tm-mark){position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}
-#timer .tm-knob::before,#timer .tm-mark::before{content:"";position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;touch-action:none}
+#timer .tm-knob::before,#timer .tm-mark::before{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;touch-action:none}
 #timer .tm-knob{touch-action:none}
 #timer .tm-mark{touch-action:none;outline:0!important;box-shadow:none!important;color:rgb(var(--c));opacity:0;visibility:hidden}
 #timer .tm-mark i{position:absolute;left:-1.5px;top:calc(-8*var(--u));width:3px;height:calc(16*var(--u));border-radius:3px;background:currentColor;transform:rotate(var(--a))}

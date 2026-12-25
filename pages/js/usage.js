@@ -1,6 +1,6 @@
 // usage.js : the film with its parts, the shows (set up, timer, sips, light, coasters), the breathing ground of the sip, the live lights of signals, lamp and settings, the folded answers.
 import { begin, words, sized, up, live, root } from './page.js';
-import { clamp, ease, run } from './play.js';
+import { clamp, ease, run, atRest, landed } from './play.js';
 import { $, $$, put } from './touch.js';
 import { ring } from './ring.js';
 import { effect, arc, all, light, blend, sweep } from './effects.js';
@@ -10,7 +10,7 @@ const SKY = light(.572);
 /** f(true) while the element lies in the middle of the window and the tab is seen: so only one thing plays at a time. */
 function middle(el, f) {
   let here = false, was = false; const tell = () => { const is = here && !document.hidden; if (is !== was) { was = is; f(is); } };
-  new IntersectionObserver(l => { here = l.at(-1).isIntersecting; tell(); }, { rootMargin: '-49% 0px -50% 0px' }).observe(el); document.addEventListener('visibilitychange', tell);
+  new IntersectionObserver(l => { here = l.at(-1).isIntersecting; here ? landed(700).then(tell) : tell(); }, { rootMargin: '-49% 0px -50% 0px' }).observe(el); document.addEventListener('visibilitychange', tell);
 }
 
 /** f(true) when three quarters of the element are seen, f(false) when less than a third is left: for a story that is told once. */
@@ -83,8 +83,9 @@ function show(box, long = 6) {
   area.addEventListener('pointerdown', e => { held = !e.button && !!e.target.closest('.film,.phone'); x0 = e.clientX; y0 = e.clientY; });
   area.addEventListener('pointerup', e => { if (!held) return; held = false; const x = e.clientX - x0, y = e.clientY - y0; if (Math.abs(x) > 32 && Math.abs(x) > Math.abs(y) * 1.2) pick(now + (x < 0 ? 1 : -1), x < 0 ? 1 : -1); else if (Math.hypot(x, y) < 8) pick(now + 1, 1); });
   area.addEventListener('pointercancel', () => { held = false; });
-  new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); get(0); } }, { rootMargin: '100% 0px' }).observe(box);
-  let stop = null; middle(box, is => { here = is; stop?.(); stop = null; if (is) { get(now).v.play().catch(() => { }); get(now + 1); stop = run(loop); } else items.forEach(o => o.v?.pause()); });
+  // a window before the chapter its film is fetched; when it is far again its films are given back
+  let near = false; new IntersectionObserver(l => { near = l.at(-1).isIntersecting; atRest().then(() => near ? get(now) : items.forEach(drop)); }, { rootMargin: '100% 0px' }).observe(box);
+  let stop = null; middle(box, is => { here = is; stop?.(); stop = null; if (is) { get(now).v.play().catch(() => { }); atRest().then(() => { if (here) get(now + 1); }); stop = run(loop); } else items.forEach(o => o.v?.pause()); });
 }
 if (live()) { show($('#setup'), 7); for (const id of ['timer', 'day', 'light', 'coasters']) show($('#' + id)); }
 
@@ -110,18 +111,18 @@ if (live()) {
     say.forEach((s, k) => s.toggleAttribute('data-on', !on || v.ended || t < CALL || t >= AT[k]));
     card.toggleAttribute('data-done', v.ended ? end < 2.4 : on && t >= BACK); card.toggleAttribute('data-call', on && !v.ended && t >= CALL && t < BACK);
   };
-  new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); if (!v) load(); } }, { rootMargin: '100% 0px' }).observe(box);
+  new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); atRest().then(() => { if (!v) load(); }); } }, { rootMargin: '100% 0px' }).observe(box);
   say.forEach(s => s.toggleAttribute('data-on', true));
   most(box, is => { stop?.(); stop = null; if (!v) load(); if (is) { if (!v.ended) v.play().catch(() => { }); stop = run(loop); } else v.pause(); });
 }
 
 /* ---------- the live lights: made when their chapter comes near, given back when it is far ---------- */
-let line = Promise.resolve(); const rest = () => new Promise(r => 'requestIdleCallback' in window ? requestIdleCallback(r, { timeout: 500 }) : setTimeout(r, 60));      // one at a time, when there is time
+let line = Promise.resolve(); const rest = async () => { await atRest(); await new Promise(r => 'requestIdleCallback' in window ? requestIdleCallback(r, { timeout: 500 }) : setTimeout(r, 60)); };      // one at a time, when there is time
 function lamp(box, options, ready) {
   let canvas = $('canvas', box), r = null, going = false, wants = false; const from = new Float32Array(48), out = new Float32Array(48), lit = new Float32Array(48), shown = new Float32Array(48).fill(-1); let id = null, k = 1;
   const make = async () => { await rest(); if (!wants) { going = false; return; } const c = canvas, x = await ring(c, options()); going = false; r = x; if (!wants) return give(); shown.fill(-1); c.classList.add('on'); ready?.(r); paint(0); };
   const give = () => { if (!r) return; r.destroy(); r = null; const c = document.createElement('canvas'); c.className = canvas.className.replace(/\bon\b/, ''); c.setAttribute('aria-hidden', 'true'); canvas.replaceWith(c); canvas = c; };
-  new IntersectionObserver(l => { wants = l.at(-1).isIntersecting; if (!wants) { if (!going) give(); return; } setTimeout(() => { if (wants && !r && !going) { going = true; line = line.then(make, make); } }, 220); }, { rootMargin: '150% 0px' }).observe(box);
+  new IntersectionObserver(l => { wants = l.at(-1).isIntersecting; if (!wants) { atRest().then(() => { if (!wants && !going) give(); }); return; } setTimeout(() => { if (wants && !r && !going) { going = true; line = line.then(make, make); } }, 220); }, { rootMargin: '150% 0px' }).observe(box);
   let level = 1;
   /** Shows these lights. A new id runs round both sides of the coaster and brings the new colour. */
   function paint(dt, name = id, leds, much = level) {

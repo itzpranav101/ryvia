@@ -3,7 +3,7 @@
 // Every picture follows from `st`, which step(dt) moves on; draw() only shows it. Turns are 0...1 clockwise from the button (below): one round is 60 minutes, or 12 hours.
 import { ring } from '../kit/ring.js';
 import { PLACES, css, light } from '../kit/effects.js';
-import { calm, clamp, ease, mix, part, run, scene } from '../kit/play.js';
+import { atRest, calm, clamp, ease, mix, part, run, scene } from '../kit/play.js';
 
 const { abs, cos, exp, floor, max, min, PI, round, sign, sin } = Math, TAU = PI * 2, N = 16, FIRST = 25, WIND = 1.75, TOLD = 1.25;
 const mod = (x, n) => ((x % n) + n) % n, smooth = k => { k = clamp(k); return k * k * (3 - 2 * k); }, bell = (d, w) => exp(-(d / w) * (d / w));
@@ -153,7 +153,8 @@ export function mount(el) {
       const t = ticks[i], K = round(k * 250) / 250, O = round((.20 + .75 * lit) * 100) / 100; if (t.k !== K) { t.k = K; t.s.transform = `scaleY(${K})`; } if (t.o !== O) { t.o = O; t.s.opacity = O; }
     }
     for (let i = 0; i < 4; i++) { const w = wheels[i], at = round(mod(w.at, w.n) * 400) / 400; if (w.was !== at) { w.was = at; w.s.transform = `translateY(${-at}em)`; } }
-    waves.forEach((e, i) => { const c = st.calls[i]; if (!c) return put('o' + i, e.style, 'opacity', '0'); if (e.c !== c.c) { e.c = c.c; e.style.setProperty('--c', c.c); } const k = part(c.s, .16, 1.9), out = 1 - (1 - k) ** 2; put('o' + i, e.style, 'opacity', (smooth(k / .10) * (1 - k) ** (T ? 1.7 : 2.2) * .95).toFixed(3)); put('s' + i, e.style, 'transform', `scale(${mix(.92, T ? 2.7 : 2.3, out).toFixed(4)})`); });
+    waves.forEach((e, i) => { const c = st.calls[i]; if (e.call === c) return; e.call = c; e.run?.cancel(); if (!c) return; e.style.setProperty('--c', c.c);      // the browser runs them by itself: thirteen steps of the same curve
+      e.run = e.animate(Array.from({ length: 13 }, (_, n) => { const k = n / 12; return { opacity: smooth(k / .10) * (1 - k) ** (T ? 1.7 : 2.2) * .95, transform: `scale(${mix(.92, T ? 2.7 : 2.3, 1 - (1 - k) ** 2).toFixed(4)})` }; }), { duration: 1740, delay: 160 - c.s * 1000 }); });
     if (T) { const a = st.m / 60 * TAU; put('knob', knob.style, 'transform', `translate(${(-sin(a) * 74 * geo.u).toFixed(1)}px,${(cos(a) * 74 * geo.u).toFixed(1)}px)`); }
     if (!T || st.night > 0) alarms.forEach((a, j) => {
       const z = a.turn * TAU, x = -sin(z), y = cos(z), side = x > 0 ? 1 : -1; put('m' + j, a.el.style, 'transform', `translate(${(x * 77 * geo.u).toFixed(1)}px,${(y * 77 * geo.u).toFixed(1)}px)`); put('mo' + j, a.el.style, 'opacity', ((T ? 0 : a.name) * smooth(part(st.night, .8, 1))).toFixed(3));
@@ -201,8 +202,9 @@ export function mount(el) {
   });
   hit.addEventListener('pointermove', e => {
     const p = polar(e); if (e.pointerType === 'mouse') { st.over = p.far > 40 && p.far < 98 && (st.mode === 'timer' || !!st.held); st.hoverAt = p.turn; }
-    if (!wait || wait.id !== e.pointerId) return; if (!st.held) { if (abs(e.clientX - wait.x) + abs(e.clientY - wait.y) < 5) return; take('', wait.a, wait.turn); st.held.id = e.pointerId; } follow(p.turn);
+    if (!wait || wait.id !== e.pointerId) return; if (!st.held) { const dx = abs(e.clientX - wait.x); if (dx < 6 || dx < abs(e.clientY - wait.y)) return; take('', wait.a, wait.turn); st.held.id = e.pointerId; } follow(p.turn);
   });
+  hit.addEventListener('touchmove', e => { if (st.held && e.cancelable) e.preventDefault(); }, { passive: false });      // once it is in the hand, a finger that goes round does not scroll the page as well
   const end = (e, tap) => { if (!wait || wait.id !== e.pointerId) return; const w = wait; wait = null; if (tap && !st.held && st.mode === 'timer') { take('', null, w.turn); } letGo(); };
   hit.addEventListener('pointerup', e => end(e, true)); hit.addEventListener('pointercancel', e => end(e, false)); hit.addEventListener('pointerleave', () => { st.over = false; });
   const stepOf = e => e.altKey || e.ctrlKey || e.metaKey ? null : { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -99, End: 99 }[e.key] ?? null;
@@ -220,7 +222,7 @@ export function mount(el) {
   }
   reset(); new ResizeObserver(measure).observe(box); measure(); if (still) calmly();
   const enter = () => { seen = true; if (still) { load().then(calmly); return; } reset(); if (el.matches('.wait,.opening')) st.s = -.8; word('timer', 1); load().then(() => { if (seen) wake(); }); wake(); };
-  const leave = () => { seen = false; if (still) return; stop?.(); stop = null; wait = null; st.held = null; hit.classList.remove('held'); reset(); draw(); };
+  const leave = () => { seen = false; if (still) return; stop?.(); stop = null; wait = null; st.held = null; hit.classList.remove('held'); atRest().then(() => { if (!seen) { reset(); draw(); } }); };
   scene(el, { near: () => { load().then(() => { if (still) calmly(); }); } });
   // (own eyes for coming and going: a window that stands exactly on the next chapter still touches this one, and that is not being seen)
   new IntersectionObserver(([e]) => { const r = max(e.intersectionRatio, e.intersectionRect.height / innerHeight); if (!seen && r >= .45) enter(); else if (seen && r < .008) leave(); }, { threshold: [0, .008, .1, .2, .3, .4, .45, .5, .6, .7, .8, .9, 1] }).observe(el);

@@ -1,6 +1,6 @@
 // track.js : the light is the reminder. A quiet light, then it is time: the light opens and breathes, stays while the bottle is in the air, goes back to quiet when the bottle has landed, and only then the sip is counted.
 // One clock (the film's) tells the desk and the app. The three words of the title stand all the time; each plays its own part again.
-import { scene, run, calm, clamp, mix, part, ease, out } from '../kit/play.js';
+import { landed, scene, run, calm, clamp, mix, part, ease, out } from '../kit/play.js';
 
 const A = 'a/track/', GLOW = 1, LIFT = 4.62, LAND = 8.15, COUNT = 8.8, OPEN = 12, END = 14.5, FILM = 9.36;      // the light opens, the bottle leaves, it is back, the light is quiet and the sip counts, the day opens
 const BREATH = [.217, .328, .45, .617, .839, 1.072, 1.274, 1.411, 1.514, 1.6, 1.679, 1.754, 1.825, 1.893, 1.957, 2.017, 2.074, 2.127, 2.176, 2.218, 2.277, 2.495, 2.7, 2.9, 3.118, 3.274, 3.344, 3.4, 3.459, 3.514, 3.57, 3.629, 3.687, 3.783, 3.997, 4.2, 4.4, 4.6, 4.8];      // every 0.2 s from 0.6 s: where the light of the film is in its breath, so that the one in the phone breathes with it
@@ -147,7 +147,7 @@ export function mount(el) {
     t = from; waited = 0; seen = null; el.classList.remove('rest'); el.classList.add('go'); see(last, 0); draw(t);
     try { video.currentTime = from } catch {} video.play().catch(e => { if (e.name === 'NotAllowedError') waited = 9 }); stop?.(); stop = run(frame, el);
   }
-  function enter() { inside = true; load(); if (calm.matches) { see(last, 1); draw(t = END) } else play(0) }
+  function enter() { inside = true; load(); if (calm.matches) { see(last, 1); draw(t = END) } else landed(1200).then(() => { if (inside && !stop) play(0) }) }
   function leave() { inside = false; stop?.(); stop = null; video.pause(); el.classList.remove('rest', 'go'); if (!calm.matches) { see(last, 0); see(video, 0); draw(t = 0) } }          // out of sight it goes back to its first picture
 
   if (calm.matches) tells[3].textContent = 'The light reminds you to drink. Every sip is counted, to the minute.';      // the still page shows the last picture only, so its sentence says what the others said

@@ -31,15 +31,16 @@ function glide(target, speed) {                        // towards a whole pictur
   to = Math.round(target / PICTURE) * PICTURE; pace = speed; if (calm.matches) { const d = to - hand.turn; to = null; move(d); } else wake();
 }
 function down(e) {
-  if (held || e.button || !e.isPrimary) return; take();
-  held = { id: e.pointerId, x: e.clientX, seen: [[e.timeStamp, e.clientX]] }; to = null; el.setPointerCapture(e.pointerId); el.classList.add('held'); wake();
+  if (held || e.button || !e.isPrimary) return; const finger = e.pointerType === 'touch'; if (!finger) take();      // a finger that only scrolls the page past it stops nothing: it is taken once the finger has gone sideways
+  held = { id: e.pointerId, x: e.clientX, x0: e.clientX, y0: e.clientY, sure: !finger, seen: [[e.timeStamp, e.clientX]] }; to = null; el.setPointerCapture(e.pointerId); el.classList.add('held'); wake();
 }
 function drag(e) {
-  if (held?.id !== e.pointerId) return; const dx = e.clientX - held.x; held.x = e.clientX; idle = 0;
+  if (held?.id !== e.pointerId) return; if (!held.sure) { const a = Math.abs(e.clientX - held.x0); if (a < 6 || a < Math.abs(e.clientY - held.y0)) return; held.sure = true; held.x = e.clientX; take(); }
+  const dx = e.clientX - held.x; held.x = e.clientX; idle = 0;
   held.seen.push([e.timeStamp, e.clientX]); while (held.seen.length > 2 && e.timeStamp - held.seen[0][0] > 90) held.seen.shift(); if (dx) move(-dx / (55.5 * at.u));
 }
 function up(e) {
-  if (held?.id !== e.pointerId) return; const [t0, x0] = held.seen[0], [t1, x1] = held.seen.at(-1);
+  if (held?.id !== e.pointerId) return; if (!held.sure) { held = null; el.classList.remove('held'); return; } const [t0, x0] = held.seen[0], [t1, x1] = held.seen.at(-1);
   // a finger that rested before it left does not throw; a swipe that became a scroll does not either
   const v = clamp(e.type === 'pointerup' && e.timeStamp - t1 < 60 && t1 - t0 > 8 ? -(x1 - x0) / (55.5 * at.u) / (t1 - t0) * 1000 : 0, -FAST, FAST); held = null; el.classList.remove('held');
   if (Math.abs(v) < .25) glide(hand.turn, 14); else glide(hand.turn + v / RUN, RUN);

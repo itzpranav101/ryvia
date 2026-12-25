@@ -11,7 +11,7 @@
 .al-hand{position:absolute;inset:var(--peak) 0 0;touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .al-hand:focus-visible{outline-offset:-12px;box-shadow:inset 0 0 0 6px var(--light)}
 
-.al-steps{mix-blend-mode:multiply}
+.al-steps{isolation:isolate}.al-steps::after{content:"";position:absolute;inset:0;background:var(--paper);mix-blend-mode:multiply;pointer-events:none}      /* white becomes the ground, worked out over the picture only */
 .al-steps .lay,.al-steps .lay>div{position:absolute;inset:0;overflow:clip}
 .live .al-steps .lay:not([data-on]){visibility:hidden}
 .al-steps .lit{opacity:0;transition:opacity .35s}
