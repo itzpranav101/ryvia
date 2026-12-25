@@ -38,6 +38,7 @@ A body with raised, rounded corners, designed in anodised aluminium. A black dis
 
 - [Home](https://ryvia.xyz/): what it is, and the waitlist
 - [About](https://ryvia.xyz/about/): everything in short, with questions
+- [Video](https://ryvia.xyz/video/): Ryvia in 3½ minutes, what it does, set-up and every day
 - [App](https://ryvia.xyz/app/): every page of the app
 - [Usage](https://ryvia.xyz/usage/): the film, set-up in nine steps, every day, help
 - [Aluminium](https://ryvia.xyz/aluminium/): how the silver is made

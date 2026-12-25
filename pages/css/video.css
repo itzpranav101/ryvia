@@ -1,0 +1,41 @@
+/* video.css : one page, one film. --H: the window without the header. --fw: width of the film */
+main{--see:100svh;--H:calc(100svh - var(--head) - 12px)}
+#where{display:none}      /* two chapters need no list */
+html:not(.live):not(.calm) .live-on{display:none!important}
+main .lid{background:linear-gradient(var(--paper) calc(100% - 14px),transparent)}
+#film>.in{display:grid;align-content:center;justify-items:center;gap:clamp(10px,2.2svh,22px);--fw:min(100vw - 2*var(--m),(var(--H) - min(3.4vw,5.6svh,3.4rem) - 116px)*16/9)}
+#film .title{width:var(--fw);font-size:min(3.4vw,5.6svh,3.4rem)}
+.vd-screen{position:relative;width:var(--fw);aspect-ratio:16/9;background:#fff;border-radius:clamp(10px,1.2vw,20px);overflow:hidden;isolation:isolate}
+.vd-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vd-film{background:#000;object-fit:contain!important}
+.vd-loop{transition:opacity .35s,visibility 0s .35s;pointer-events:none}
+.playing :is(.vd-loop,.vd-play){opacity:0;visibility:hidden}
+/* the film's own words stand in the middle: the button lies under them */
+.vd-play{all:unset;position:absolute;inset:0;cursor:pointer;display:grid;place-items:end center;padding-bottom:clamp(14px,2.6vw,38px);box-sizing:border-box;transition:opacity .35s,visibility 0s .35s;-webkit-tap-highlight-color:transparent}
+.vd-play b{position:relative;display:inline-flex;align-items:center;gap:14px;height:clamp(50px,4.6vw,68px);padding:0 clamp(22px,2.2vw,32px) 0 clamp(20px,2vw,28px);border-radius:68px;background:#0b0b0c;color:#fff;font-size:clamp(16px,1.4vw,20px);font-weight:500;letter-spacing:-.01em;transition:scale .3s var(--go)}
+.vd-play i{border-style:solid;border-width:clamp(8px,.72vw,11px) 0 clamp(8px,.72vw,11px) clamp(13px,1.15vw,17px);border-color:transparent transparent transparent #fff}
+/* the light of the coaster runs round the button */
+@property --round{syntax:"<angle>";inherits:false;initial-value:0deg}
+.vd-play b::before{content:"";position:absolute;inset:-7px;border-radius:inherit;padding:3px;background:conic-gradient(from var(--round),#1ac6fe,#7a6bff,#ff4fd8,#ffb25a,#1ac6fe);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.live .vd-play b::before{animation:vd-round 5s linear infinite}.live .busy .vd-play b::before{animation-duration:.9s}
+@keyframes vd-round{to{--round:360deg}}
+@media(hover:hover){.vd-play:hover b{scale:1.05}}.vd-play:active b{scale:.97}
+.vd-play:focus-visible b{outline:3px solid #0b0b0c;outline-offset:10px}
+.vd-marks{display:flex;justify-content:space-between;gap:0 18px;width:var(--fw);margin:0;padding:0;list-style:none}
+.vd-marks button{all:unset;box-sizing:border-box;position:relative;display:grid;align-content:center;min-height:52px;cursor:pointer;font-size:16px;line-height:1.25;color:var(--ink);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.vd-marks small{order:-1;font-size:14px;color:var(--ink-2)}
+.vd-marks button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--go)}
+.vd-marks [aria-current]::after{transform:none}@media(hover:hover){.vd-marks button:hover::after{transform:none}}
+.vd-marks button:focus-visible{outline:2px solid var(--ink);outline-offset:5px;border-radius:6px}
+@media(orientation:portrait){
+  #film>.in{--fw:100vw;grid-template-columns:minmax(0,1fr);justify-items:start}#film .title{width:100%;font-size:clamp(1.9rem,7.6vw,3.6rem)}.vd-screen{margin:0 calc(var(--m)*-1);border-radius:0}
+  .vd-marks{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:0 24px}.vd-marks button{width:100%;min-height:clamp(50px,8svh,64px);font-size:17px}
+  .vd-play b{height:44px;font-size:15px;padding:0 20px 0 18px;gap:11px}.vd-play{padding-bottom:12px}
+}
+@media(orientation:portrait) and (min-width:700px){.vd-marks{grid-template-columns:repeat(4,1fr)}}
+@media(orientation:landscape) and (max-width:899px),(orientation:landscape) and (max-height:720px){
+  #film>.in{grid-template:"h h" auto "s m" auto/auto auto;justify-content:center;justify-items:start;gap:8px 28px;--fw:min(100vw - 2*var(--m) - 226px,(var(--H) - min(3.4vw,7svh,3.4rem) - 34px)*16/9)}
+  #film .title{grid-area:h;font-size:min(3.4vw,7svh,3.4rem)}.vd-screen{grid-area:s}.vd-marks{grid-area:m;display:grid;width:auto;align-content:space-between;gap:0}
+  .vd-marks button{min-height:0;height:min(52px,calc(var(--fw)*9/16/8))}.vd-marks button:has(small){grid-auto-flow:column;justify-content:start;gap:12px;align-items:center}.vd-marks small{min-width:2.4em}
+}
+@media(max-width:350px){.vd-marks button{font-size:15px}.vd-marks{gap:0 14px}}
