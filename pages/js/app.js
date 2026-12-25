@@ -1,4 +1,4 @@
-// app.js : six pages of the app change by themselves until somebody taps one, and the coaster has the light of the recording; light or dark; two coasters.
+// app.js : six pages of the app change by themselves until somebody chooses, and the coaster has the light of the recording. The last one, the lamp, stays: there the colours are for the hand. Then light or dark, and two coasters.
 import { begin, scene, seen, words, sized, up, live, film } from './page.js';
 import { clamp, mix, ease, part, run, clock } from './play.js';
 import { $, $$, put, steps } from './touch.js';
@@ -13,16 +13,18 @@ const keys = (list, t) => { let i = 0; while (i < list.length - 1 && t >= list[i
 {
   const SKY = light(.572), WARM = light(.075, .62), VIOLET = light(.735), ORANGE = light(.05), BLUE = light(.62), AMBER = light(.066);
   const one = (id, colour, level = 1) => ({ id, leds: () => all(colour), level });
+  const QUIET = .2, COLOURS = { warm: WARM, orange: ORANGE, red: light(.965), violet: VIOLET, blue: light(.615), mint: light(.44) }, DOTS = Object.keys(COLOURS), LAMP = 5;      // QUIET: between two reminders it glows only softly. DOTS: in the order of the app
+  const calls = t => t > 1.28 && t < 3.05 ? 1 - .3 * (.5 - .5 * Math.cos((t - 1.6) * 3.6)) : QUIET;                    // full light and slow breathing, from "Drink" until the bottle is back
   const PAGES = [
-    { clip: 'page-lamp', still: 0, says: 'the lamp, with colours to tap', at: t => t < .66 || t > 5.2 ? one('warm', WARM) : t < 2.36 ? one('violet', VIOLET) : one('orange', ORANGE, keys([[3.83, 1], [4.0, .76], [4.23, .53], [4.6, .58], [4.8, 1]], t)) },
-    { clip: 'page-coaster', still: 0, calm: true, says: 'the coaster, the sips of today and the next one', at: t => ({ ...one('sky', SKY, t < 1.9 || t > 2.95 ? .8 : .8 + .3 * Math.sin((t - 1.9) / 1.05 * Math.PI)), wave: t >= 2.95 }) },
+    { clip: 'page-coaster', still: 0, calm: true, says: 'the coaster, the sips of today and the next one', at: t => ({ ...one('sky', SKY, calls(t)), wave: t >= 4.1 }) },
     { clip: 'page-timer', still: 0, says: 'the timer, set by turning the silver ring', at: t => { const m = t > 5.1 ? 5 : keys([[.55, 5], [1.0, 10], [1.33, 17], [1.6, 20], [1.95, 25]], t); return { id: 'arc', leds: () => arc(m / 60, SKY), level: 1, moves: true }; } },
-    { clip: 'page-history', still: 0, calm: true, says: 'the history of a week', at: () => one('sky', SKY, .8) },
+    { clip: 'page-history', still: 0, calm: true, says: 'the history of a week', at: () => one('sky', SKY, QUIET) },
     { clip: 'page-light', still: 0, says: 'the light for each part of the day', at: t => t < 1.0 || t > 5.7 ? one('blue', BLUE) : t < 2.2 ? one('amber', AMBER) : t < 4.7 ? { id: 'sunset', leds: s => effect('sunset', s), level: 1, moves: true } : { id: 'aurora', leds: s => effect('aurora', s), level: 1, moves: true } },
-    { clip: 'page-hours', still: 0, says: 'the hours in which it may remind you', at: t => one('sky', SKY, t < 1.5 || t > 3.5 ? .9 : .35) }];
-  const box = $('#pages'), glass = $('.glass', box), names = $$('.ap-names button', box), bars = names.map(b => $('i', b)), row = $('.ap-names', box), tell = words($('.ap-tell', box)), canvas = $('canvas', box), wave = $('.wave', box);
+    { clip: 'page-hours', still: 0, says: 'the hours in which it may remind you', at: () => one('sky', SKY, QUIET) },
+    { clip: 'page-lamp', still: 0, says: 'the lamp, with colours to tap', at: t => picked ? one(picked, COLOURS[picked]) : t < .66 || t > 5.2 ? one('warm', WARM) : t < 2.36 ? one('violet', VIOLET) : one('orange', ORANGE, keys([[3.83, 1], [4.0, .76], [4.23, .53], [4.6, .58], [4.8, 1]], t)) }];
+  const box = $('#pages'), glass = $('.glass', box), names = $$('.ap-names button', box), bars = names.map(b => $('i', b)), row = $('.ap-names', box), tell = words($('.ap-tell', box)), canvas = $('canvas', box), wave = $('.wave', box), dots = $$('.ap-dots button', box);
   const pages = PAGES.map((p, i) => { let el = i ? null : $('.ap-page', glass); if (!el) { el = document.createElement('div'); el.className = 'ap-page'; glass.append(el); } return { ...p, el, img: $('img', el), v: null }; });
-  let now = 0, own = false, here = false, t = 0, idle = 0, coaster = null;
+  let now = 0, own = false, here = false, t = 0, idle = 0, coaster = null, picked = '';
 
   function get(i, moving = live()) {                        // the picture of a page and, a page ahead, its recording
     const p = pages[(i + 6) % 6]; if (!p.img) { p.img = new Image(804, 1748); p.img.alt = ''; p.img.src = CLIPS + p.clip + (!live() && p.calm ? '-still' : '') + '.webp'; p.el.append(p.img); }
@@ -30,7 +32,7 @@ const keys = (list, t) => { let i = 0; while (i < list.length - 1 && t >= list[i
     v.addEventListener('playing', () => v.classList.add('on')); p.el.append(v); return p;
   }
   function choose(i, way = 0) {
-    i = (i + 6) % 6; const old = pages[now], p = get(i), same = i === now; now = i; t = idle = 0; waved = false; get(i + 1);
+    i = (i + 6) % 6; const old = pages[now], p = get(i), same = i === now; now = i; t = idle = 0; waved = false; picked = ''; for (const e of $$('.ap-lit', glass)) e.remove(); if (i < LAMP) get(i + 1);
     if (p.v) { try { p.v.currentTime = 0; } catch { } if (here) p.v.play().catch(() => { }); }
     names.forEach((b, k) => { b.setAttribute('aria-pressed', String(k === i)); bars[k].style.transform = ''; }); tell(i); put(glass, 'aria-label', `The app on a phone: ${p.says}.`);
     if (up.matches && row.scrollWidth > row.clientWidth) { const b = names[i]; row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: live() ? 'smooth' : 'auto' }); }
@@ -39,31 +41,40 @@ const keys = (list, t) => { let i = 0; while (i < list.length - 1 && t >= list[i
     old.el.animate([{ transform: 'none' }, { transform: `translateX(${-28 * d}%)` }], o); p.el.animate([{ transform: `translateX(${100 * d}%)` }, { transform: 'none' }], o).finished.then(() => { if (pages[now] === p) { old.el.removeAttribute('data-on'); old.v?.pause(); } }, () => { old.v?.pause(); });
   }
 
+  /** A colour of the lamp: the phone shows it, and the coaster beside it has it at once. */
+  function pick(c) {
+    if (now !== LAMP) return; own = true; picked = c; const p = pages[LAMP], pic = new Image(720, 1566); pic.className = 'ap-lit'; pic.alt = ''; pic.src = CLIPS + (c === 'warm' ? 'page-lamp' : 'lamp-' + c) + '.webp'; p.v?.pause(); p.el.append(pic);
+    pic.decode().catch(() => { }).then(() => { if (!pic.isConnected) return; pic.classList.add('on'); setTimeout(() => { for (const e of $$('.ap-lit', p.el)) { if (e === pic) break; e.remove(); } }, 420); });
+    if (!live()) paint(0, 0, true);
+  }
+  dots.forEach(b => b.addEventListener('click', () => pick(b.dataset.colour)));
+
   // the light: a new colour runs round both sides of the coaster
-  const from = new Float32Array(48), out = new Float32Array(48), shown = new Float32Array(48).fill(-1); let id = '', k = 1, level = 1, waved = false, time = 0;
+  const from = new Float32Array(48), out = new Float32Array(48), shown = new Float32Array(48).fill(-1); let id = '', k = 1, level = QUIET, waved = false, time = 0;
   function paint(dt, sec, still) {
-    const w = pages[now].at(sec), leds = w.leds(time); time += dt; if (w.id !== id) { from.set(out); id = w.id; k = 0; } k = still ? 1 : Math.min(1, k + dt / .55); level = still ? w.level : level + (w.level - level) * (1 - Math.exp(-dt * 11));
+    const w = pages[now].at(sec), leds = w.leds(time); time += dt; if (now === LAMP) for (const b of dots) put(b, 'aria-pressed', String(b.dataset.colour === w.id)); if (w.id !== id) { from.set(out); id = w.id; k = 0; } k = still ? 1 : Math.min(1, k + dt / .55); level = still ? w.level : level + (w.level - level) * (1 - Math.exp(-dt * 11));
     blend(from, leds, k < 1 ? sweep(ease(k), 'both') : 1, out); if (w.wave && !waved && !still) { waved = true; wave.classList.remove('go'); void wave.offsetWidth; wave.classList.add('go'); } else if (!w.wave) waved = false;
     if (!coaster) return; let far = 0; for (let i = 0; i < 48; i++) { lit[i] = out[i] * level; far = Math.max(far, Math.abs(lit[i] - shown[i])); } if (far < .002) return; shown.set(lit); coaster.draw(lit);      // a light that stands still is not drawn again
   }
   const lit = new Float32Array(48);
   const loop = dt => {
     const p = pages[now], v = p.v, plays = v && v.classList.contains('on') && !v.paused; let long = v?.duration || 5; if (plays) t = v.currentTime; else if (v?.ended) t = long; else if ((idle += dt) > 2) { t += dt; long = 4.5; }          // a phone that saves power shows the pictures only
+    if (now === LAMP && (picked || t >= long - .04)) { paint(dt, picked ? 0 : long, false); bars[now].style.transform = 'scaleX(1)'; return; }      // the end of the tour: it stays, for the hand
     paint(dt, plays || v?.ended ? t + .08 : p.still, false); bars[now].style.transform = `scaleX(${(own ? 1 : clamp(t / long)).toFixed(3)})`;
     if (t >= long - .04) { if (own) { t = 0; if (v) { v.currentTime = 0; v.play().catch(() => { }); } } else choose(now + 1); }
   };
   names.forEach((b, i) => b.addEventListener('click', () => { own = true; choose(i, i < now ? -1 : 1); }));
   names.forEach((b, i) => b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); own = true; const n = (i + d + 6) % 6; names[n].focus({ preventScroll: true }); choose(n, d); }));
-  // on glass: a swipe to the side changes the page, a tap goes on
-  const phone = $('.ap-phone', box); let x0 = 0, y0 = 0, held = false; phone.style.touchAction = 'pan-y'; phone.style.cursor = 'pointer';
+  // on glass: a swipe to the side changes the page. A tap changes nothing, but the colours of the lamp are real here, too
+  const phone = $('.ap-phone', box); let x0 = 0, y0 = 0, held = false; phone.style.touchAction = 'pan-y';
   phone.addEventListener('pointerdown', e => { held = !e.button; x0 = e.clientX; y0 = e.clientY; if (held) try { phone.setPointerCapture(e.pointerId); } catch { } });
-  phone.addEventListener('pointerup', e => { if (!held) return; held = false; const x = e.clientX - x0, y = e.clientY - y0; if (Math.abs(x) > 32 && Math.abs(x) > Math.abs(y) * 1.2) { own = true; choose(now + (x < 0 ? 1 : -1), x < 0 ? 1 : -1); } else if (Math.hypot(x, y) < 8) { own = true; choose(now + 1, 1); } });
+  phone.addEventListener('pointerup', e => { if (!held) return; held = false; const x = e.clientX - x0, y = e.clientY - y0; if (Math.abs(x) > 32 && Math.abs(x) > Math.abs(y) * 1.2) { own = true; choose(now + (x < 0 ? 1 : -1), x < 0 ? 1 : -1); } else if (Math.hypot(x, y) < 8 && now === LAMP) { const g = glass.getBoundingClientRect(), n = ((e.clientX - g.left) / g.width - .1304) / .1232, i = Math.round(n); if (Math.abs((e.clientY - g.top) / g.height - .7084) < .045 && DOTS[i]) pick(DOTS[i]); } });
   phone.addEventListener('pointercancel', () => { held = false; });
 
-  all(WARM, 1, out); from.set(out); id = 'warm';
+  all(SKY, 1, out); from.set(out); id = 'sky';
   ring(canvas, { view: 'top' }).then(r => { coaster = r; shown.fill(-1); paint(0, live() ? t : pages[now].still, !live()); canvas.classList.add('on'); });
   let stop = null;
-  if (live()) seen(box, is => { here = is; stop?.(); stop = null; if (is) { const p = get(now); p.v.play().catch(() => { }); get(now + 1); stop = run(loop); } else pages.forEach(p => p.v?.pause()); });
+  if (live()) seen(box, is => { here = is; stop?.(); stop = null; if (is) { const p = get(now); if (!picked && !p.v.ended) p.v.play().catch(() => { }); if (now < LAMP) get(now + 1); stop = run(loop); } else pages.forEach(p => p.v?.pause()); });
 }
 
 /* ---------- 2  light or dark: the edge goes through the window by itself, then it is yours ---------- */

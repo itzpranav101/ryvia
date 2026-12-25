@@ -12,7 +12,8 @@
 .in-grab{position:absolute;left:calc(-60*var(--u));top:calc(-64*var(--u));width:calc(120*var(--u));height:calc(162*var(--u));touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .in-grab.over{cursor:pointer}
 .in-names li{position:absolute;left:0;top:0;height:0;width:100%}
-.in-names button{all:unset;position:absolute;left:var(--col);top:-22px;height:44px;display:grid;align-items:center;font-size:clamp(17px,min(1.35vw,2.6svh),21px);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#0b0b0c}
+.in-names button{all:unset;position:absolute;left:var(--col);top:-22px;height:44px;display:grid;align-items:center;font-size:clamp(17px,min(1.35vw,2.6svh),21px);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#0b0b0c;line-height:1.15}
+.in-names br{display:none}@media(orientation:portrait) and (max-width:699px){.in-names br{display:inline}.in-names [data-part=body] button::after{bottom:-2px}}
 .in-names button::before{content:"";position:absolute;inset:0 -14px}
 .in-names button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px;border-radius:8px;outline-offset:4px}
 .in-names i{position:absolute;left:var(--a);width:calc(var(--col) - var(--a) - 12px);height:1.5px;top:-.75px;background:#0b0b0c;transform-origin:0 50%}

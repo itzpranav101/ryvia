@@ -2,6 +2,7 @@
    --H: a window without them. --col: the column of words. --fw: width of a film */
 main{--head:calc(56px + 44px);--side:0px;--up:clamp(6px,2.4svh,26px);--gap:clamp(20px,3vw,52px);--H:calc(var(--see) - var(--head))}
 @media(min-width:900px){main{--head:calc(64px + 40px)}}
+main .lid{background:linear-gradient(var(--paper) calc(100% - 14px),transparent)}      /* reaches below the row of names */
 @media(min-width:1200px){main{--head:64px;--side:clamp(150px,11.5vw,190px)}main>section:not(#join)>.in{padding-left:calc(var(--m) + var(--side))}}
 #join{--head:56px;--side:0px}@media(min-width:900px){#join{--head:64px}}
 html:not(.live):not(.calm) .live-on,html:is(.live,.calm) .nojs{display:none!important}
@@ -91,7 +92,7 @@ main>.us-show .us-film:not(.glass){width:var(--fw);height:auto;aspect-ratio:16/9
 .live .us-steps .film{cursor:pointer;touch-action:pan-y}
 @media(orientation:landscape){
   .live .us-show{--lines:2;--wt:calc(var(--head) + var(--up) + var(--lines)*var(--t-2) + clamp(14px,5svh,60px))}
-  .live #setup,.live #timer,.live #day{--lines:1}
+  .live #setup,.live #day{--lines:1}
   .live .us-show .us-film:not(.glass){position:absolute;right:calc((var(--w) - var(--fw))/2);top:calc(var(--head) + var(--H)/2);translate:0 -50%}
   .live .us-foot{position:absolute;left:calc(var(--m) + var(--side));bottom:clamp(12px,4svh,44px);width:var(--col)}
   .live .us-foot .us-next{display:block;margin-top:10px}
@@ -145,8 +146,8 @@ html.calm .names button[aria-pressed=true] i{transform:none}
 
 /* ---------- 3  lift, drink, put back ---------- */
 #sip{overflow:clip}
-.us-white{position:absolute;inset:0;background:#fff;opacity:.42}
-#sip>.lid{background:var(--paper);-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}      /* two colours, one soft edge */
+.us-white{position:absolute;inset:0;background:#fff;opacity:.87}
+#sip>.lid{background:var(--paper);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}      /* two colours, one soft edge */
 /* the bottle leaves the window under the header, the words stand beside it (upright: below it). It stands at the right edge of the window, so the tilted bottle leaves the window, too */
 .us-sip.film{--l:linear-gradient(90deg,transparent,#000 17%);--u:linear-gradient(transparent,#000 7%);aspect-ratio:740/1080;background:none;-webkit-mask-image:var(--l),var(--u);mask-image:var(--l),var(--u);-webkit-mask-composite:source-in;mask-composite:intersect}
 .us-sip :is(img,video){object-position:50% 100%}
@@ -168,9 +169,11 @@ html.calm .names button[aria-pressed=true] i{transform:none}
 .us-count{display:grid;font-size:42px;line-height:1;font-weight:200!important;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .us-count span,.us-card p>span>span{grid-area:1/1;transition:opacity .35s,transform .6s var(--go)}
 .us-card p>span{display:grid}
-.us-count span:nth-child(2){opacity:0;transform:translateY(.45em)}.us-card p>span>span:nth-child(2){opacity:0}
-.us-card[data-done] .us-count span:nth-child(1){opacity:0;transform:translateY(-.45em)}.us-card[data-done] p>span>span:nth-child(1){opacity:0}
-.us-card[data-done] .us-count span:nth-child(2),.us-card[data-done] p>span>span:nth-child(2){opacity:1;transform:none}
+.us-count span:nth-child(2){opacity:0;transform:translateY(.45em)}
+.us-card[data-done] .us-count span:nth-child(1){opacity:0;transform:translateY(-.45em)}
+.us-card[data-done] .us-count span:nth-child(2){opacity:1;transform:none}
+/* under the number: the goal, what to do while it calls, what has happened */
+.us-card p>span>span{opacity:0}.us-card:not([data-call],[data-done]) p>span>span:nth-child(1),.us-card[data-call] p>span>span:nth-child(2),.us-card[data-done] p>span>span:nth-child(3){opacity:1}
 .us-card svg{grid-column:1/-1;width:100%;height:auto;overflow:visible;margin-top:4px}
 .us-new{opacity:0;transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(.2);transition:opacity .3s,transform .7s var(--go)}.us-card[data-done] .us-new{opacity:1;transform:none}
 .us-now{transition:opacity .3s}.us-card[data-done] .us-now{opacity:0}
@@ -287,3 +290,8 @@ html:not(.live):not(.calm) :is(#signs,#lamp,#settings)>.in{height:auto;min-heigh
 html:not(.live):not(.calm) #signs .words>.w+.w{margin-top:18px}
 html:not(.live):not(.calm) #settings .us-tell{width:auto;max-width:40em}
 .calm #signs .words{display:grid}.calm #signs .words>.w{margin:0}.calm #signs .words>.w:not([data-on]){visibility:hidden}
+
+@supports (-webkit-touch-callout:none){html .us-white{will-change:opacity}html #sip>.lid{background:var(--paper);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
+@media(max-width:1199px){html[data-go] #where{opacity:0;transition-duration:.12s}}}
+/* a link to one answer: its question stands under the header, on upright windows under the row of names too */
+.us-help details{scroll-margin-top:calc(var(--head) + var(--top) + 20px)}@media(orientation:portrait),(max-width:899px){.us-help details{scroll-margin-top:calc(var(--head) + var(--top) + 60px)}}

@@ -2,36 +2,40 @@
 
 > Ryvia is a smart coaster for your water bottle. It glows when it’s time to drink, counts each sip in its app, shows timers and alarms with light, and works as a lamp. Say RIV-ee-uh.
 
-Status: prototype on its way to production. Not on sale yet, no price announced. There is a waitlist at https://ryvia.xyz/#join.
+Status: not on sale yet, no price announced. The app works, and the first coasters are being built. The pictures show the design, drawn by computer. There is a waitlist at https://ryvia.xyz/#join.
 
 ## What it does
 
-- Reminds you with light. Every 15 minutes, 30 minutes, 1 hour or 2 hours. You choose.
+- Reminds you with light. Every 15 minutes, 30 minutes, 1 hour or 2 hours. You choose. The light stays until your bottle is back.
 - Counts sips. A sensor in the middle notices when the bottle is lifted and put back. Every sip starts the countdown again.
 - Timers and alarms. Set them in the app. The ring of light shows the time that is left.
 - Is a lamp. One colour, or moving light such as Northern lights, Fireplace or Ocean. Each part of the day can have its own.
 - Can be silent. No chirp, only light and a soft vibration.
-- Works in pairs. One at home, one at the office, each with its own settings in the same app.
+- Works with several. One at home, one at the office, each with its own settings in the same app.
+
+## What it is made of
+
+A body with raised, rounded corners, designed in anodised aluminium. A black disc for the bottle, a clear base that lets the light out all the way round, and a circuit board with 16 colour lights, a bottle sensor, Bluetooth, Wi-Fi, a small speaker and a vibration motor. One button is in front, USB-C is at the back.
 
 ## Questions
 
-**Does Ryvia work with any water bottle?** It is designed for bottles with a base about 7.5 cm wide. The bottle itself needs nothing special.
+**Does my bottle fit?** It is made for bottles with a base about 7.5 cm (3 in) wide. The bottle itself needs nothing special.
 
-**Does it measure how much I drink?** No. It counts sips: lifted, put back, one sip. It does not weigh the water.
+**Does it measure how much I drink?** No. It counts sips: lifted, put back, one sip. It does not weigh the water. You choose how many sips a day are your goal.
 
-**What do I need?** A water bottle, USB-C power, and an iPhone with the app. There is a Mac app too.
+**What do I need?** A water bottle, USB-C power, and an iPhone with the app. There is a Mac app too. There is no Android app.
 
-**Does it need Wi-Fi?** No. Near the coaster the app uses Bluetooth. Wi-Fi is for reaching it from somewhere else.
+**Does it work without Wi-Fi?** Yes. Near the coaster the app uses Bluetooth. To reach it from far away it needs Wi-Fi and a free online mailbox (HiveMQ). You set it up once, in about five minutes.
 
 **Does the coaster have a screen?** No. The coaster has light. Numbers are in the app.
 
-**When can I buy it, and what does it cost?** It is not on sale yet. Ryvia is a prototype on its way to production, and prices will be unveiled soon. People on the waitlist get one email when they are out.
+**When can I buy it, and what does it cost?** Not yet. The app works, and the first coasters are being built. Prices will be unveiled soon.
 
 ## Pages
 
-- https://ryvia.xyz/
-- https://ryvia.xyz/about/
-- https://ryvia.xyz/aluminium/
-- https://ryvia.xyz/app/
-- https://ryvia.xyz/inside/
-- https://ryvia.xyz/usage/
+- [Home](https://ryvia.xyz/): what it is, and the waitlist
+- [About](https://ryvia.xyz/about/): everything in short, with questions
+- [App](https://ryvia.xyz/app/): every page of the app
+- [Usage](https://ryvia.xyz/usage/): the film, set-up in nine steps, every day, help
+- [Aluminium](https://ryvia.xyz/aluminium/): how the silver is made
+- [Inside](https://ryvia.xyz/inside/): the parts and the circuit board

@@ -23,6 +23,7 @@
 .write .btn{flex:none;height:56px;padding:0 30px;border:0;border-radius:28px;background:#fff;color:#000;font-size:18px;cursor:pointer}
 .write .btn[aria-disabled=true]{opacity:.6;cursor:progress}
 .write .msg{margin:0;font-size:16px;line-height:1.4}
+.write [data-asked] .send{flex-wrap:wrap}.write [data-asked] .msg{order:-1;width:100%}
 .write .sent{outline:0;box-shadow:none!important;align-self:center}
 .write .sent strong{display:block;font-weight:200;font-size:clamp(1.75rem,3.4vw,3.4rem);letter-spacing:-.045em;line-height:1.05}
 .write .sent p{margin:12px 0 18px;font-size:18px;line-height:1.45;color:var(--ink-2)}

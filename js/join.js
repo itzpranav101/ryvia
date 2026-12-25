@@ -9,7 +9,7 @@ import {calm} from '../kit/play.js';
 import {$, $$} from './touch.js';
 
 const SAY = {
-  on: 'You’re on the list.', then: 'You get one email when prices are out.', off: 'Take me off again',
+  on: 'You’re on the list.', then: 'We write to you when prices are out.', off: 'Take me off again',
   empty: 'Please type your email first.',
   look: 'It should look like name@example.com.',
   offline: 'No connection. Your address is still here, so just try again.',
@@ -139,6 +139,16 @@ function turn(f, email = '') {                                      // "Leave th
 }
 function back(focus = true) { const f = round || gone; round = gone = trouble = null; if (joined) clear(); show(); if (focus && f) (joined ? f.done : f.field).focus({ preventScroll: true }); }
 
+/** "What we store" in the first screen opens where it stands; the words over it make room. */
+function store() {
+  const link = $('[data-store]'), text = $('.store'); if (!link || !text) return; const name = link.textContent; link.setAttribute('role', 'button'); link.setAttribute('aria-expanded', 'false');
+  const turn = () => {
+    const list = $$('#open .title,#open .hint,#open .side>*'), was = list.map(e => e.getBoundingClientRect().top), open = text.hidden; text.hidden = !open; link.textContent = open ? 'Close' : name; link.setAttribute('aria-expanded', String(open));
+    if (!calm.matches) list.forEach((e, i) => { const d = was[i] - e.getBoundingClientRect().top; if (Math.abs(d) > 1 && !e.contains(link)) e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' }); });
+  };
+  link.addEventListener('click', e => { e.preventDefault(); turn(); }); link.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); turn(); } });
+}
+
 /* ---------- the forms ---------- */
 function make(el, i) {
   const field = $('input[type=email]', el), button = $('button', el), id = field.id || (field.id = 'email-' + i);
@@ -163,7 +173,7 @@ function make(el, i) {
 export function init() {
   $$('form[data-form]').forEach((el, i) => forms.push(make(el, i)));
   if (!forms.length) return;
-  joined = hand.joined = memory.get();
+  joined = hand.joined = memory.get(); store();
   const last = forms.at(-1);
   for (const b of $$('.leave')) b.addEventListener('click', () => { if (busy) return; round ? back() : turn(last); });
   addEventListener('storage', e => { if (e.key === 'joined' && !busy) { joined = hand.joined = memory.get(); show(); } });      // joined in another window

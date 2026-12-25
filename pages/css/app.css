@@ -2,14 +2,25 @@
 #pages,#look,#two{overflow:clip;--foot-:clamp(18px,3.4svh,34px);--pw:calc((var(--see) - var(--head) - 2*var(--foot-))/2.1741);--gap:clamp(24px,3vw,56px);
   --cx:50vw;--mid:calc(var(--head) + (var(--see) - var(--head))/2);--col:calc(var(--cx) - var(--pw)/2 - var(--m) - var(--gap));
   --rd:min(var(--pw)*1.02,(50vw - var(--pw)/2 - var(--m) - var(--gap))*.86);--rx:calc(var(--cx) + var(--pw)/2 + (100vw - var(--cx) - var(--pw)/2)/2)}
-html:not(.live):not(.calm) .ap-js{display:none}
+html:not(.live):not(.calm) .ap-js{display:none!important}
 .ap-phone{position:absolute;left:var(--cx);top:var(--mid);translate:-50% -50%}
 .ap-tell{position:absolute!important;left:var(--m);width:var(--col);top:var(--mid);translate:0 -62%}
 .ap-tell .title,.ap-look .title{font-size:min(3.5vw,7.4svh,4.6rem);line-height:1.04}
 .ap-tell .title{white-space:nowrap}
 .ap-tell .say,.ap-look .say{margin-top:.75em;max-width:22em}
 .ap-tell .small{margin-top:1em;max-width:27em;text-wrap:pretty}
+.ap-head h1{margin-top:clamp(8px,2.4svh,28px)}
+.ap-head .say{margin-top:.5em}
+.ap-tell a{position:relative}.ap-tell a::after{content:"";position:absolute;inset:-12px -8px}
+/* five colours for the hand: like those of the aluminium at night, on a white ground */
+.ap-dots{display:flex;margin:clamp(6px,1.4svh,16px) 0 0 -11px}
+.ap-dots button{all:unset;box-sizing:border-box;width:48px;height:48px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%}
+.ap-dots button::after{content:"";width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #fff,0 0 0 5px transparent;transition:box-shadow .3s,scale .3s var(--go)}
+.ap-dots button[aria-pressed=true]::after{box-shadow:0 0 0 3px #fff,0 0 0 5px #0b0b0c}
+.ap-dots button:active::after{scale:.86}
+.ap-dots button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;box-shadow:none;border-radius:50%}
 .ap-page{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.ap-page .ap-lit{z-index:2;opacity:0;transition:opacity .35s}.ap-page .ap-lit.on{opacity:1}
 .ap-page[data-on]{visibility:visible}
 .ap-page video{opacity:0}.ap-page video.on{opacity:1}
 .ap-names{position:absolute;left:var(--m);width:var(--col);bottom:clamp(14px,5svh,52px);gap:0 24px}
@@ -52,7 +63,12 @@ html:not(.live):not(.calm) .ap-js{display:none}
     --rim:calc(var(--pw)*.031);--free:calc(100vw - 2*var(--m) - var(--pw) - var(--rim) - var(--gap));--rd:min(var(--pw),var(--free));
     --row:calc(var(--rim) + var(--pw) + var(--gap) + var(--rd));--cx:calc((100vw - var(--row))/2 + var(--rim) + var(--pw)/2);--rx:calc((100vw + var(--row))/2 - var(--rd)/2);
     --mid:calc(var(--head) + var(--up) + var(--words) + (var(--see) - var(--head) - var(--up) - var(--words) - var(--names))/2)}
-  #pages{--names:calc(48px + clamp(4px,1.4svh,24px))}
+  #pages{--names:calc(48px + clamp(4px,1.4svh,24px));--t-3:min(6.8vw,4.1svh);--hd:calc(var(--t-2) + clamp(8px,2svh,26px));--words:calc(var(--hd) + 2.08*var(--t-3) + .6em + 2.9*var(--t-say))}
+  .ap-head{position:absolute;left:var(--m);right:var(--m);top:calc(var(--head) + var(--up));display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+  .ap-head h1{margin:0 0 0 -.03em;font-size:var(--t-2)}.ap-head .say{margin:0}
+  #pages .ap-tell{top:calc(var(--head) + var(--up) + var(--hd))}#pages .ap-tell .title{font-size:var(--t-3)}
+  /* the colours stand under the coaster, beside the phone */
+  .ap-dots{position:absolute;z-index:3;width:144px;flex-wrap:wrap;justify-content:center;margin:0;translate:-50% 0;left:calc(var(--rx) - var(--m));top:calc(var(--mid) + var(--rd)*.5 + clamp(14px,2.6svh,34px) - var(--head) - var(--up) - var(--hd))}
   .ap-tell,.ap-look{top:calc(var(--head) + var(--up));translate:none;width:auto;right:var(--m)}
   .ap-tell .title,.ap-look .title{font-size:var(--t-2)}
   .ap-tell .say,.ap-look .say{margin-top:.5em;max-width:30em}
@@ -68,8 +84,11 @@ html:not(.live):not(.calm) .ap-js{display:none}
 
 /* without motion or without scripts */
 html:not(.live):not(.calm) .ap-tell>.w{grid-area:auto;margin:0 0 1em}
+html:not(.live):not(.calm) .ap-head{position:static}
 html:not(.live):not(.calm) #pages .ap-tell{translate:none;position:relative!important;top:auto;left:0;margin-top:20px}
 html:not(.live):not(.calm) #pages>.in{height:auto;min-height:var(--see);padding-bottom:40px}
 html:not(.live):not(.calm) #look{background:#000}
 @media(orientation:portrait){html:not(.live):not(.calm) #pages .ap-phone{position:relative;left:auto;top:auto;translate:none;margin:30px auto}html:not(.live):not(.calm) .ap-ring{display:none}}
 .calm #pages .ap-tell{display:grid}.calm #pages .ap-tell>.w{margin:0}.calm .ap-tell>.w:not([data-on]){visibility:hidden}
+
+@supports (-webkit-touch-callout:none){html #look>.lid{background:linear-gradient(90deg,#fff var(--edge,0px),#000 var(--edge,0px));-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}}

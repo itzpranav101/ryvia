@@ -26,7 +26,7 @@ export function scene(el, { near, enter, leave, share = .45 } = {}) {
   const o = new IntersectionObserver(([e]) => {
     const r = Math.max(e.intersectionRatio, e.intersectionRect.height / innerHeight);
     if (!seen && r >= share) { seen = true; load(); enter?.(); } else if (seen && !e.isIntersecting) { seen = false; for (const v of films(el)) held.delete(v); leave?.(); }
-  }, { rootMargin: '-2px 0px', threshold: [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1] }); o.observe(el);
+  }, { rootMargin: '-2px 0px', threshold: [0, .1, .2, .3, .4, .5, .6, .7, .75, .8, .9, 1] }); o.observe(el);
 }
 /** A clock of a scene: at(t) is called every frame with seconds since play(). loop: starts again after `long`. */
 export function clock(at, { long = Infinity, loop = false, done, el } = {}) {

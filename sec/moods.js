@@ -15,7 +15,7 @@ const paceAt = x => 2.5 ** (2 * x - 1), levelAt = x => .012 + 1.12 * x ** 2.2;
 // the day, from six in the morning to six in the morning
 const STARTS = 6, LONG = 24, PARTS = [
   { from: 6, to: 9, name: 'Morning', what: 'Warm white', more: 'Reminders on', line: ['#ffdfb8', '#fff1dc', '#d9efff'], paint: (t, o) => effect('steady', t, { hue: .078, sat: .56, level: .95 }, o) },
-  { from: 9, to: 17, name: 'Work', what: 'Blue', more: 'Reminders and buzz on', line: ['#38cbff', '#1ac6fe', '#2ba8ff'], paint: (t, o) => effect('reminder', t * 1.5, { hue: .56, level: 1.05 }, o) },
+  { from: 9, to: 17, name: 'Work', what: 'Blue', more: 'Reminders on', line: ['#38cbff', '#1ac6fe', '#2ba8ff'], paint: (t, o) => effect('reminder', t * 1.5, { hue: .56, level: 1.05 }, o) },
   { from: 17, to: 22, name: 'Evening', what: 'Sunset', more: 'Chirp off', line: ['#ffa63d', '#ff5f57', '#a05cff'], paint: (t, o) => effect('sunset', t, {}, o) },
   { from: 22, to: 30, name: 'Night', what: 'A dim, warm lamp', more: 'Reminders off', line: ['#8a5522', '#a8692e', '#8a5522'], paint: (t, o) => effect('steady', t, { hue: .085, sat: .93, level: .17 }, o) }];
 /** 0 day ... 1 night, as the eye goes through the dusk. */

@@ -14,13 +14,13 @@ function veils(t, gay, warm, loud, out) {
   }
   return out;
 }
-/** The first screen. t = 0 is the picture that stands there while the page loads (blue); then the light draws a breath, opens bright from the button round both sides, runs as veils of colour for four seconds, and lives on softly. */
+/** The first screen. t = 0 is the picture that stands there while the page loads (blue); then the light opens at once, bright, from the button round both sides, runs as veils of colour for four seconds, and lives on softly. */
 export function welcome(t, out = new Float32Array(48)) {
   veils(0, 0, 0, 0, A); if (t <= 0) { out.set(A); return out; }
   const calm = mix(1, .8, ease(part(t, 4.5, 8))), warm = exp(-(((t - 3.1) / 1.2) ** 2)) + .8 * exp(-((((t % 19) - 13) / 2.2) ** 2)) * part(t, 8, 10), loud = .75 * ease(part(t, .3, 1.2)) * (1 - ease(part(t, 3.6, 7)));
   // time runs faster in the show than afterwards
-  const s = t < 4.4 ? t * 2 : 8.8 + (t - 4.4) + (1 - exp(-(t - 4.4))); veils(s, calm, clamp(warm), loud, B); sweep(part(t, .22, 1.3), 'both', K); blend(A, B, K, out);
-  if (t < 2.2) { const dip = 1 - .6 * ease(part(t, 0, .24)), bloom = 1.9 * (1 - part(t, 1.1, 2)); for (let i = 0; i < N; i++) { const a = PLACES[i], side = Math.min(a, 1 - a) * 2, q = (side - part(t, .2, 1.35) * 1.2) / .24, v = mix(dip, 1, K[i]) * (1 + bloom * part(t, .16, .3) * exp(-q * q)); for (let j = i * 3; j < i * 3 + 3; j++) out[j] *= v; } }
+  const s = t < 4.4 ? t * 2 : 8.8 + (t - 4.4) + (1 - exp(-(t - 4.4))); veils(s, calm, clamp(warm), loud, B); sweep(part(t, .06, 1.2), 'both', K); blend(A, B, K, out);
+  if (t < 2.2) { const bloom = 1.9 * (1 - part(t, 1.1, 2)); for (let i = 0; i < N; i++) { const a = PLACES[i], side = Math.min(a, 1 - a) * 2, q = (side - part(t, .04, 1.25) * 1.2) / .24, v = 1 + bloom * part(t, 0, .16) * exp(-q * q); for (let j = i * 3; j < i * 3 + 3; j++) out[j] *= v; } }
   return out;
 }
 /** One colour, breathing a little and drifting to its neighbours. */

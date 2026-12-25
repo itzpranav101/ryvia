@@ -17,10 +17,12 @@ section#board .bd-note span{position:absolute;left:0;bottom:calc(var(--l) + 7px)
 section#board .bd-say{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--o) + var(--under,0px) + clamp(22px,5.4svh,60px));display:flex;justify-content:space-between;align-items:flex-end;gap:clamp(24px,4vw,70px);pointer-events:none}
 section#board .mo-t{line-height:1;margin-bottom:-.1em}section#board .bd-line{display:block;white-space:nowrap}
 section#board .mo-lead{line-height:1.42;margin:0;max-width:25em;color:var(--ink)}
-section#board .bd-hint{color:var(--ink-2)}
+section#board .bd-hint{position:absolute;left:0;right:0;top:calc(var(--o) + (100svh - 60px)*.47 + var(--w)*.27);margin:0;text-align:center;font-size:17px;line-height:1.3;color:var(--ink-2);opacity:0;transition:opacity .6s;pointer-events:none}
+section#board .bd-hint.on{opacity:1}
 @media(max-width:899px) and (max-aspect-ratio:1/1){
  section#board{--from:calc(var(--tp) + 2*var(--tt) + 2.4svh + 4.4*var(--tl));--mid:calc(var(--o) + var(--from) + (100svh - var(--from))*.43);--w:min(134vw,calc((100svh - var(--from) - 60px)*1.62))}
  section#board .bd-box{top:var(--mid)}
+ section#board .bd-hint{top:calc(var(--mid) + var(--w)*.27)}
  section#board .bd-say{display:block;top:calc(var(--o) + var(--tp));bottom:auto}
  section#board .mo-lead{margin-top:clamp(12px,2svh,24px);max-width:none;text-wrap:balance}
 }

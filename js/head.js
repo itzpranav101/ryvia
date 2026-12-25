@@ -37,12 +37,16 @@ function arrive(s) {
 export function init() {
   const top = $('#top'), here = $('#here'), where = $('#where'), theme = $('meta[name=theme-color]'), named = all.filter(s => s.dataset.chapter), links = new Map(), under = new Set(), middle = new Set(); let now = null;
   for (const s of named) { const a = document.createElement('a'), b = document.createElement('span'); a.href = '#' + s.id; b.textContent = s.dataset.chapter; a.append(b); where.append(a); links.set(s, a); }
-  all.forEach((s, i) => { if (!i || calm.matches || !s.dataset.arrive) return; s.style.setProperty('--was', groundOf(all[i - 1])); s.classList.add('wait'); });
-  const head = () => { const s = all.findLast(e => under.has(e)); if (!s) return; root.dataset.head = s.id === 'open' ? 'open' : s.id === 'join' ? 'end' : 'on'; top.classList.toggle('is-night', dark(s)); top.style.setProperty('--bar', groundOf(s)); over(s); };
+  all.forEach((s, i) => { if (!i || calm.matches || !s.dataset.arrive || i === 1 && root.dataset.lay === 'phone') return; s.style.setProperty('--was', groundOf(all[i - 1])); s.classList.add('wait'); });
+  const flat = () => where.offsetWidth > where.offsetHeight;      // small windows: the list is a line under the header, and has its colours
+  const head = () => { const s = all.findLast(e => under.has(e)); if (!s) return; root.dataset.head = s.id === 'open' ? 'open' : s.id === 'join' ? 'end' : 'on'; top.classList.toggle('is-night', dark(s)); if (flat()) { where.classList.toggle('is-night', dark(s)); root.style.backgroundColor = theme.content = groundOf(s); } over(s); };
+  // iPhone Safari paints the strip behind the clock like whatever is fixed to the top edge, once, and keeps that colour for good. So the ground of the header is not fixed: it shows while the page stands still, and lies on the page itself
+  let bar = null, barIs = ''; const behind = (c, only) => { const is = c + scrollY + (only ?? ''); if (is === barIs || !c && !bar) return; const old = bar; bar = null; barIs = ''; if (c) { barIs = is; bar = document.createElement('i'); bar.className = 'bar'; bar.style.backgroundColor = c; bar.style.top = scrollY - 120 + 'px'; if (only != null) { bar.style.height = only + 'px'; bar.style.webkitMask = bar.style.mask = 'none'; } document.body.append(bar); } if (!old) return; if (bar) setTimeout(() => old.remove(), 260); else old.animate([{ opacity: 1 }, { opacity: 0 }], 160).finished.then(() => old.remove(), () => old.remove()); };
   // a chapter that has landed leaves room for the header. One that is further up passes under it: then the header gets a ground of its own
-  const lands = new Map(), over = s => { if (!lands.has(s)) lands.set(s, parseFloat(getComputedStyle(s).scrollMarginTop) || 0); top.classList.toggle('over', s.id !== 'join' && s.getBoundingClientRect().top < lands.get(s) - 10); }; addEventListener('resize', () => lands.clear());
+  const lands = new Map(), over = s => { if (!lands.has(s)) lands.set(s, parseFloat(getComputedStyle(s).scrollMarginTop) || 0); const y = s.getBoundingClientRect().top; if ('go' in root.dataset) behind(''); else if (y < lands.get(s) - 10) behind(groundOf(s)); else behind(y > -100 && y < 30 && !s.matches('.wait,.opening') ? groundOf(s) : '', Math.ceil(121 + y)); };      // landed: only the strip behind the clock, above the chapter, takes its colour
+  addEventListener('resize', () => lands.clear());
   const mid = () => {
-    const s = all.findLast(e => middle.has(e)); if (!s) return; const c = groundOf(s); root.style.backgroundColor = c; theme.content = c; where.classList.toggle('is-night', dark(s)); if (s === now) return; now = s;
+    const s = all.findLast(e => middle.has(e)); if (!s) return; if (!flat()) { where.classList.toggle('is-night', dark(s)); root.style.backgroundColor = theme.content = groundOf(s); } if (s === now) return; now = s;
     const at = all.indexOf(s), last = named.findLast(e => all.indexOf(e) <= at); for (const [e, a] of links) { a.classList.toggle('past', !!last && all.indexOf(e) <= all.indexOf(last)); a.toggleAttribute('aria-current', e === last); } here.textContent = s.id === 'join' ? '' : last?.dataset.chapter ?? '';
   };
   const watch = (set, look, rootMargin) => { const o = new IntersectionObserver(list => { for (const e of list) e.isIntersecting ? set.add(e.target) : set.delete(e.target); look(); }, { rootMargin }); all.forEach(s => o.observe(s)); };
@@ -52,10 +56,11 @@ export function init() {
 
   // the menu of small windows
   const menu = $('#menu'), shut = () => { if (!menu.open || menu.classList.contains('out')) return; if (calm.matches) { menu.close(); return; } menu.classList.add('out'); setTimeout(() => { menu.classList.remove('out'); menu.close(); }, 280); };
-  if (menu?.showModal) { $('.menu', top).addEventListener('click', () => menu.showModal()); menu.addEventListener('cancel', e => { e.preventDefault(); shut(); }); $('.menu', menu).addEventListener('click', shut); $('[href="#open"]', menu).addEventListener('click', shut); }
+  if (menu?.showModal) { menu.tabIndex = -1; $('.menu', top).addEventListener('click', e => { menu.showModal(); if (e.detail) menu.focus(); });      // after a tap no frame round Close, with the keyboard there is one
+    menu.addEventListener('cancel', e => { e.preventDefault(); shut(); }); for (const e of $$('.menu,[href^="#"]', menu)) e.addEventListener('click', shut); }
 
   // while the page runs down the name and the links step aside: nothing is written over the pictures
-  let y = scrollY, rest = 0; addEventListener('scroll', () => { const n = scrollY; if (Math.abs(n - y) > 3) { if (n > y) root.dataset.go = ''; else { delete root.dataset.go; head(); } y = n; } clearTimeout(rest); rest = setTimeout(() => { delete root.dataset.go; head(); }, 280); }, { passive: true });
+  let y = scrollY, rest = 0; addEventListener('scroll', () => { const n = scrollY; if (Math.abs(n - y) > 3) { if (!('go' in root.dataset)) { root.dataset.go = ''; behind(''); } y = n; } clearTimeout(rest); rest = setTimeout(() => { delete root.dataset.go; head(); }, 280); }, { passive: true });
 
   // arrow keys and page keys land on chapters; inside one that is longer than the window they scroll as always
   addEventListener('keydown', e => {

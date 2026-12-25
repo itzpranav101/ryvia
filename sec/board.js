@@ -17,7 +17,7 @@ export function rim(at, turned) {                                        // the 
 }
 export function mount(el) {
   if (calm.matches) return;
-  const $ = s => el.querySelector(s), land = $('.bd-land'), turn = $('.bd-turn'), drag = $('.bd-drag'), hand = $('.bd-hand'), note = $('.bd-note'), box = $('.bd-box');
+  const $ = s => el.querySelector(s), land = $('.bd-land'), turn = $('.bd-turn'), drag = $('.bd-drag'), hand = $('.bd-hand'), note = $('.bd-note'), box = $('.bd-box'), hint = $('.bd-hint'); let touched = false;
   const small = matchMedia('(max-width: 899px)').matches, base = new URL('../a/board/', import.meta.url).href;
   const pics = [], left = new Set(PARTS), label = note.lastElementChild, STAY = 2.6; let here = false, stage = 'still', angle = 0, held = false, speed = 0, stop = null, part = null, shown = 9, half = 60, roof = 0, loaded = false;
   const exact = 'requestVideoFrameCallback' in turn; let seen = 0;      // the second of the picture that is really on the screen, so that the line stays on its part
@@ -61,10 +61,10 @@ export function mount(el) {
   land.addEventListener('ended', () => here && stage === 'land' && spin());
   scene(el, {
     near() { const n = small ? '-s' : ''; land.src = base + 'land' + n + '.mp4'; turn.src = base + 'turn' + n + '.mp4'; land.preload = turn.preload = 'auto'; loaded = true; },
-    enter() { here = true; if (stage === 'still') { stage = 'land'; land.currentTime = 0; land.play().then(() => show(land)).catch(() => { stage = 'still'; }); } else { turn.play().catch(() => { }); stage = 'turn'; show(turn); go(); } },
+    enter() { here = true; hint.classList.toggle('on', !touched); if (stage === 'still') { stage = 'land'; land.currentTime = 0; land.play().then(() => show(land)).catch(() => { stage = 'still'; }); } else { turn.play().catch(() => { }); stage = 'turn'; show(turn); go(); } },
     leave() { here = false; held = false; land.pause(); turn.pause(); stop?.(); if (stage === 'land') { stage = 'still'; show(null); } },
   });
-  const take = () => { if (stage === 'land' || stage === 'still' || !loaded) return false; if (stage !== 'hand') { turn.pause(); for (let i = 0; i < 72; i++) pic(i); stage = 'hand'; speed = 0; const wait = () => { if (stage !== 'hand') return; paint() ? show(drag) : setTimeout(wait, 60); }; wait(); } return true; };
+  const take = () => { if (stage === 'still' || !loaded) return false; touched = true; hint.classList.remove('on'); if (stage !== 'hand') { if (stage === 'land') { land.pause(); angle = 0; go(); } turn.pause(); for (let i = 0; i < 72; i++) pic(i); stage = 'hand'; speed = 0; const wait = () => { if (stage !== 'hand') return; paint() ? show(drag) : setTimeout(wait, 60); }; wait(); } return true; };
   let px = 0, pt = 0;
   hand.addEventListener('pointerdown', e => { if (e.button || !take()) return; held = true; px = e.clientX; pt = e.timeStamp; speed = 0; hand.setPointerCapture(e.pointerId); hand.classList.add('held'); });
   hand.addEventListener('pointermove', e => { if (!held) return; const d = -(e.clientX - px) / box.clientWidth * 220, s = Math.max(.008, (e.timeStamp - pt) / 1000); angle += d; speed = clamp(d / s, -500, 500) * .5 + speed * .5; px = e.clientX; pt = e.timeStamp; });

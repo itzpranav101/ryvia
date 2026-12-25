@@ -61,7 +61,7 @@ export function mount(el) {
   function timer(dt) {
     const s = st.s;
     if (st.phase === 'wind') {
-      const k = part(s, 0, WIND); st.m = st.set * wind(k); st.warm = 0; st.S = null; st.bump = mix(st.bump, 1, 1 - exp(-dt * 9)); if (s >= -.1) word('timer', s > .55 ? 1 : 0);
+      const k = part(s, 0, WIND); st.m = st.set * wind(k); st.warm = 0; st.S = null; st.bump = mix(st.bump, 1, 1 - exp(-dt * 9)); if (s >= -.1) word('timer', 1);
       if (k >= 1) { st.m = st.set; st.kick = 1; go('set'); }
     } else if (st.phase === 'set') { st.off *= exp(-dt * 18); st.m = st.set + st.off; st.S = null; if (s > .5) { st.off = 0; st.long = clamp(2 + st.set * .125, 2.2, 8.4); go('run'); } }
     else if (st.phase === 'run') {
@@ -219,7 +219,7 @@ export function mount(el) {
     const x = T ? [floor(round(st.m) / 10), round(st.m) % 10, 0, 0] : [floor(st.S / 600), floor(st.S / 60) % 10, floor(st.S % 60 / 10), st.S % 10]; wheels.forEach((w, i) => { w.at = w.to = x[i]; }); quiet = 1; draw();
   }
   reset(); new ResizeObserver(measure).observe(box); measure(); if (still) calmly();
-  const enter = () => { seen = true; if (still) { load().then(calmly); return; } reset(); if (el.matches('.wait,.opening')) st.s = -.8; load().then(() => { if (seen) wake(); }); wake(); };
+  const enter = () => { seen = true; if (still) { load().then(calmly); return; } reset(); if (el.matches('.wait,.opening')) st.s = -.8; word('timer', 1); load().then(() => { if (seen) wake(); }); wake(); };
   const leave = () => { seen = false; if (still) return; stop?.(); stop = null; wait = null; st.held = null; hit.classList.remove('held'); reset(); draw(); };
   scene(el, { near: () => { load().then(() => { if (still) calmly(); }); } });
   // (own eyes for coming and going: a window that stands exactly on the next chapter still touches this one, and that is not being seen)

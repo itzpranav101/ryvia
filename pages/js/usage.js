@@ -13,6 +13,12 @@ function middle(el, f) {
   new IntersectionObserver(l => { here = l.at(-1).isIntersecting; tell(); }, { rootMargin: '-49% 0px -50% 0px' }).observe(el); document.addEventListener('visibilitychange', tell);
 }
 
+/** f(true) when three quarters of the element are seen, f(false) when less than a third is left: for a story that is told once. */
+function most(el, f) {
+  let here = false, was = false; const tell = () => { const is = here && !document.hidden; if (is !== was) { was = is; f(is); } };
+  new IntersectionObserver(l => { const e = l.at(-1), k = Math.max(e.intersectionRatio, e.intersectionRect.height / innerHeight); here = here ? k > .33 : k >= .75; tell(); }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(el); document.addEventListener('visibilitychange', tell);
+}
+
 /* ---------- the list of names: the one we are at stays in sight, and it takes the colour of the header ---------- */
 {
   const where = $('#where'), top = $('#top'), row = matchMedia('(max-width:1199px)');
@@ -84,10 +90,11 @@ if (live()) { show($('#setup'), 7); for (const id of ['timer', 'day', 'light', '
 
 if (!live()) $('#sip .us-card').toggleAttribute('data-done', true);
 
-/* ---------- 3  lift, drink, put back: the ground has the colour of the film, measured thirty times a second (tools/usage_cut.py makes the film; a new cut needs a new row of numbers) ---------- */
+/* ---------- 3  lift, drink, put back: the ground has the colour of the film, measured thirty times a second (tools/usage_cut.py makes the film; a new cut needs a new row of numbers).
+   The film tells the light as it is: quiet, full and breathing from the call until the bottle is back, then quiet again. It starts when three quarters of the chapter are seen ---------- */
 if (live()) {
   const box = $('#sip'), film = $('.us-sip', box), white = $$('.us-white', box), say = $$('.title span', box), card = $('.us-card', box), clips = new URL('../clips/', import.meta.url).href;
-  const PALE = '42 42 47 47 50 50 55 55 60 61 61 69 69 70 73 74 75 75 77 77 77 77 77 77 77 77 77 77 77 77 77 74 73 73 69 69 66 61 61 57 55 53 50 50 47 43 40 39 33 32 28 28 24 21 20 17 15 12 11 11 6 6 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 11 12 14 18 20 21 26 26 31 32 33 42 42 47 47 50 53 53 57 57 61 64 67 69 73 73 73 75 75 75 75 75 75 80 80 80 80 80 77 77 77 77 75 73 73 68 68 64 64 61 60 55 55 50 50 47 44 42 39 33 32 28 28 24 24 21 19 15 14 12 19 38 61 83 96 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100'.split(' ').map(Number), AT = [0, 1.4, 3.9], BACK = 5.1;      // seconds: lift, drink, put back; the bottle stands again
+  const PALE = '87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 86 87 84 81 77 73 69 64 60 56 53 51 50 49 53 53 53 53 53 57 58 58 58 59 59 64 64 66 66 69 70 70 71 72 76 76 77 79 79 80 80 82 84 84 85 85 86 86 86 86 86 86 86 86 86 86 85 85 84 81 80 80 77 76 75 71 69 65 64 61 59 57 54 50 46 45 39 38 32 32 27 24 23 19 17 14 13 13 8 8 8 4 4 5 5 4 5 6 5 6 7 8 10 11 12 14 20 21 23 24 28 29 33 34 39 41 42 46 47 50 52 52 59 59 62 62 65 67 67 70 69 73 74 77 77 79 79 79 81 81 80 80 80 80 83 83 82 82 82 81 80 80 79 77 76 76 71 71 67 66 63 62 57 57 53 53 50 48 46 44 40 40 40 36 34 35 33 32 29 29 28 35 50 71 89 99 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100'.split(' ').map(Number), CALL = .95, AT = [CALL, 3.3, 5.8], BACK = 7.6;      // seconds: the light calls; lift, drink, put back; the light has gone down, now the sip counts
   let v = null, stop = null, end = 0, shown = 0;
   const load = () => { v = document.createElement('video'); v.muted = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true; v.preload = 'auto'; v.src = clips + 'u-sip.mp4'; v.addEventListener('playing', () => { v.classList.add('on'); film.classList.add('runs'); }); film.append(v); if (exact) v.requestVideoFrameCallback(frame); };
   const exact = 'requestVideoFrameCallback' in HTMLVideoElement.prototype, tone = k => { for (const w of white) put(w, 'style', `opacity:${k.toFixed(3)}`); };
@@ -100,12 +107,12 @@ if (live()) {
     const t = exact ? shown : v.currentTime, on = v.classList.contains('on');
     // it stands for 2.4 s, then it melts into the first picture (which lies under it, on its own ground), and starts again
     if (v.ended) { end += dt; if (end > 2.4) { v.classList.remove('on'); tone(1 + (PALE[0] / 100 - 1) * clamp((end - 2.4) / .4)); } if (end > 3.1) { end = shown = 0; v.currentTime = 0; v.play().catch(() => { }); } } else if (on && !exact) paint(t);
-    say.forEach((s, k) => s.toggleAttribute('data-on', !on && end < 2.4 && !film.classList.contains('runs') || v.ended && end < 2.4 || on && t >= AT[k]));
-    card.toggleAttribute('data-done', v.ended ? end < 2.4 : on && t >= BACK);
+    say.forEach((s, k) => s.toggleAttribute('data-on', !on || v.ended || t < CALL || t >= AT[k]));
+    card.toggleAttribute('data-done', v.ended ? end < 2.4 : on && t >= BACK); card.toggleAttribute('data-call', on && !v.ended && t >= CALL && t < BACK);
   };
   new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); if (!v) load(); } }, { rootMargin: '100% 0px' }).observe(box);
   say.forEach(s => s.toggleAttribute('data-on', true)); tone(PALE[0] / 100);
-  middle(box, is => { stop?.(); stop = null; if (!v) load(); if (is) { if (!v.ended) v.play().catch(() => { }); stop = run(loop); } else v.pause(); });
+  most(box, is => { stop?.(); stop = null; if (!v) load(); if (is) { if (!v.ended) v.play().catch(() => { }); stop = run(loop); } else v.pause(); });
 }
 
 /* ---------- the live lights: made when their chapter comes near, given back when it is far ---------- */
@@ -131,7 +138,7 @@ function around(box, r, flat) { const a = r.point(.25, 55), b = r.point(.75, 55)
 {
   const box = $('#signs'), stage = $('.us-ring', box), button = $('.us-press', box), names = $$('.names button', box), bars = names.map(b => $('i', b)), tell = words($('.words', box)), said = $('.us-said', box), waves = $$('.us-wave', stage), LONG = 5.6;
   const white = t => { const o = new Float32Array(48), k = .06 + 1.1 * (.5 - .5 * Math.cos(t * 2.4)); for (const [i, p] of [[0, 1], [15, 1], [1, .3], [14, .3]]) for (let c = 0; c < 3; c++) o[i * 3 + c] = k * p; return o; };
-  const DARK = new Float32Array(48), SHOWS = [
+  const QUIET = all(light(.5), .2), SHOWS = [      // QUIET: the soft light between two reminders
     { leds: t => effect('reminder', t, { hue: .545 }), still: 1, waves: 1.6 },
     { leds: t => arc(1 - clamp((t - .7) / (LONG - .9)), light(.5)), still: 2.4 },
     { leds: t => all(light(.5), .1 + 1.15 * Math.max(0, Math.sin(t * Math.PI * 2 / 1.05)) ** .7), still: .26, waves: 1.05, shakes: true },
@@ -140,19 +147,19 @@ function around(box, r, flat) { const a = r.point(.25, 55), b = r.point(.75, 55)
   let now = 0, t = 0, own = false, off = '', last = -1;
   const place = r => { const p = r.point(0, 55, 5); button.style.left = p.x.toFixed(1) + 'px'; button.style.top = p.y.toFixed(1) + 'px'; button.classList.add('on'); around(stage, r, .62); };
   const L = lamp(stage, () => ({ view: 'front', night: true, size: up.matches ? .56 : .5, at: [.5, .52] }), r => { place(r); still(); }); sized(() => requestAnimationFrame(() => L.r && place(L.r)));
-  const still = () => { if (!live()) L.paint(0, off || now, off ? DARK : SHOWS[now].leds(SHOWS[now].still)); };
+  const still = () => { if (!live()) L.paint(0, off || now, off ? QUIET : SHOWS[now].leds(SHOWS[now].still)); };
   function choose(i) { now = (i + 5) % 5; t = 0; last = -1; off = ''; said.textContent = ''; tell(now); names.forEach((b, k) => { b.setAttribute('aria-pressed', String(k === now)); bars[k].style.transform = ''; }); still(); }
   names.forEach((b, i) => {
     b.addEventListener('click', () => { own = true; choose(i); });
     b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); own = true; const n = (i + d + 5) % 5; names[n].focus({ preventScroll: true }); choose(n); });
   });
-  // the first of these that is true: it rings, it asks for the Wi-Fi, it wants you to drink; else a lamp, on or off
+  // the first of these that is true: it rings, it asks for the Wi-Fi, it wants you to drink; else a lamp, or no lamp any more
   button.addEventListener('click', () => {
     own = true;
-    if (off || now === 1) { choose(4); said.textContent = 'It is a lamp.'; } else { const words = ['Skipped. It waits for the next time.', '', 'It has stopped.', 'Allowed. Now it can join the new Wi-Fi.', 'The lamp is off.'][now]; off = 'off' + now; said.textContent = words; still(); }
+    if (off || now === 1) { choose(4); said.textContent = 'It is a lamp.'; } else { const words = ['Skipped. It waits for the next time.', '', 'It has stopped.', 'Allowed. Now it can join the new Wi-Fi.', 'The reminders are back.'][now]; off = 'off' + now; said.textContent = words; still(); }
   });
   if (live()) { let stop = null; middle(box, is => { stop?.(); stop = null; if (is) stop = run(dt => {
-    t += dt; const s = SHOWS[now]; L.paint(dt, off || now, off ? DARK : s.leds(own ? now === 1 ? t % (LONG + 1) : t : t));
+    t += dt; const s = SHOWS[now]; L.paint(dt, off || now, off ? QUIET : s.leds(own ? now === 1 ? t % (LONG + 1) : t : t));
     if (s.waves && !off) { const n = Math.floor(t / s.waves); if (n !== last) { last = n; if (now === 2 || n < 3) wave(waves[n % 2]); } }
     if (s.shakes && !off) { const p = t % 1.05; stage.style.transform = p < .4 ? `translateX(${(Math.sin(p * 90) * 1.6).toFixed(2)}px)` : ''; } else if (stage.style.transform) stage.style.transform = '';
     bars[now].style.transform = `scaleX(${own ? 1 : clamp(t / LONG).toFixed(3)})`; if (!own && t > LONG) choose(now + 1);
@@ -197,7 +204,7 @@ function around(box, r, flat) { const a = r.point(.25, 55), b = r.point(.75, 55)
 
 /* ---------- 11  the folded answers: a link opens its answer ---------- */
 {
-  const open = () => { const d = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d instanceof HTMLDetailsElement) { d.open = true; d.scrollIntoView({ block: 'center' }); } };
-  for (const a of $$('a[href="#mailbox"]')) a.addEventListener('click', e => { e.preventDefault(); const d = $('#mailbox'); for (const o of $$('.us-help details')) o.open = o === d; d.scrollIntoView({ block: 'center' }); $('summary', d).focus({ preventScroll: true }); });
+  const open = () => { const d = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d instanceof HTMLDetailsElement) { d.open = true; d.scrollIntoView({ behavior: 'instant' }); } };
+  for (const a of $$('a[href="#mailbox"]')) a.addEventListener('click', e => { e.preventDefault(); const d = $('#mailbox'); for (const o of $$('.us-help details')) o.open = o === d; d.scrollIntoView(); $('summary', d).focus({ preventScroll: true }); });
   addEventListener('hashchange', open); open();
 }

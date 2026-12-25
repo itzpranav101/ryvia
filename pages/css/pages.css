@@ -64,7 +64,7 @@ html[data-joined] #top .btn{background:none;color:var(--ink);padding:0;box-shado
 @media(max-width:899px){html:is(.live,.calm) #top nav{display:none}html:is(.live,.calm) #top .menu{display:block}html:not(.live):not(.calm) #top .go{display:none}html:not(.live):not(.calm) #top nav{gap:14px;margin:0;font-size:14px}}
 @media(max-width:379px){#top .btn{padding:0 14px;font-size:14px}#top .menu{margin-left:14px}}
 /* the last chapter has the form itself */
-html[data-last] #top .go{opacity:0;visibility:hidden;pointer-events:none}
+html[data-last] :is(#top .go,#where){opacity:0;visibility:hidden;pointer-events:none}
 #top .go{transition:opacity .25s,visibility 0s,box-shadow .2s,scale .2s}
 /* over a chapter that is half white and half black every letter takes the other side */
 #top[data-mix],#where[data-mix]{mix-blend-mode:difference;--ink:#fff;--paper:#000}
@@ -72,16 +72,23 @@ html[data-last] #top .go{opacity:0;visibility:hidden;pointer-events:none}
 #menu::backdrop{background:none}
 .live #menu[open]{animation:sheet .45s var(--go) both}
 .live #menu.out{animation:unsheet .28s ease-in both}
-@keyframes sheet{from{transform:translateY(-100%)}}@keyframes unsheet{to{transform:translateY(-100%)}}
+@keyframes sheet{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@keyframes unsheet{from{clip-path:inset(0)}to{clip-path:inset(0 0 100% 0)}}      /* unrolls where it stands: iPhone Safari colours the strip behind the clock like whatever passes the top edge */
+#menu:focus{outline:0;box-shadow:none}
 #menu .close{position:absolute;right:var(--m);top:calc(var(--top) + (var(--head) - 44px)/2)}
-#menu ul{padding-top:calc(var(--top) + var(--head) + 2svh);font-size:min(12vw,9svh);font-weight:200;letter-spacing:-.045em;line-height:1.28;width:max-content}
-#menu a{position:relative;display:block;width:max-content;text-decoration:none}
-#menu a::after{bottom:.1em}
+#menu[open]{display:flex;flex-direction:column;gap:clamp(8px,1.8svh,20px);padding-top:calc(var(--top) + var(--head) + clamp(4px,1.2svh,16px));padding-bottom:calc(env(safe-area-inset-bottom,0px) + clamp(14px,3svh,28px));overflow-y:auto}
+#menu ul{width:max-content}
+#menu .pages{display:grid;gap:clamp(6px,1.5svh,18px);font-size:max(28px,min(12vw,6.6svh));font-weight:200;letter-spacing:-.045em;line-height:1.1}
+#menu a:not(.btn){position:relative;display:block;width:max-content;text-decoration:none}
+#menu a::after{top:1.14em}
+#menu small{display:block;width:0;white-space:nowrap;margin-top:8px;font-size:15px;font-weight:400;letter-spacing:-.01em;line-height:1.3;color:var(--ink-2)}
+#menu .more{display:flex;gap:0 28px;font-size:17px}#menu .more a{height:44px;display:grid;align-items:center}#menu .more a::after{top:auto;bottom:8px}
+#menu .btn{flex:none;width:100%;margin-top:auto}#menu .btn::after{content:none}
+html[data-joined] #menu .btn{display:none}
 html.menu-open{overflow:hidden}
 
 /* ---------- where am I: ticks at the side, on small screens a line of pieces under the header ---------- */
 #where{position:fixed;z-index:19;right:0;top:50%;translate:0 -50%;width:var(--m);display:grid;color:var(--ink)}
-#where a{display:grid;place-items:center;height:26px;position:relative;text-decoration:none}
+#where a{display:grid;place-items:center;height:32px;position:relative;text-decoration:none}
 #where a::after{content:"";width:18px;height:2px;border-radius:2px;background:currentColor;opacity:.3;transform:scaleX(.5);transition:transform .4s var(--go),opacity .4s}
 #where a:is(:hover,:focus-visible)::after,#where a[aria-current]::after{opacity:1;transform:none}
 #where span{position:absolute;right:calc(100% - 4px);padding:5px 12px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:14px;white-space:nowrap;opacity:0;visibility:hidden;transform:translateX(6px);transition:opacity .2s,transform .3s var(--go);pointer-events:none}
@@ -159,14 +166,14 @@ main>section:is(.wait,.opening)>:not(.ground){opacity:0!important}
 #join .title{font-size:min(8.4vw,13.5svh,9rem);margin-top:clamp(16px,5svh,64px);white-space:nowrap}
 #join form{margin-top:min(3.4svh,40px)}
 #join .under{display:flex;justify-content:space-between;gap:20px 40px;margin-top:18px}
-#join .prices{font-size:clamp(17px,2.2svh,20px);line-height:1.42}
-#join .prices span{display:block}
+#join .prices{font-size:clamp(17px,2.2svh,20px);line-height:1.42;text-wrap:pretty}
+#join .prices span{display:block;text-wrap:balance}
 #join #privacy{max-width:31em}
 .leave{appearance:none;border:0;background:none;padding:12px 0;margin:-12px 0;color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;cursor:pointer;white-space:nowrap}
 .leave:hover{color:var(--ink)}
 html:not(.live):not(.calm) .leave{display:none}
-#join .ring{position:absolute;left:50%;top:50%;width:100vmax;aspect-ratio:1;margin:-50vmax 0 0 -50vmax;border-radius:50%;opacity:0;pointer-events:none;z-index:-1;background:radial-gradient(closest-side,transparent 72%,var(--light) 95%,transparent)}
-.live #join .ring.go{animation:ring 1.9s linear}
+#join .ring{display:none;position:absolute;left:50%;top:50%;width:100vmax;aspect-ratio:1;margin:-50vmax 0 0 -50vmax;border-radius:50%;opacity:0;pointer-events:none;z-index:-1;background:radial-gradient(closest-side,transparent 72%,var(--light) 95%,transparent)}
+.live #join .ring.go{display:block;animation:ring 1.9s linear}      /* only while it runs: it is larger than the window and would leave an empty strip under the footer */
 @keyframes ring{0%{transform:scale(.1);opacity:.75}20%{transform:scale(1.02);opacity:.42}50%{transform:scale(1.68);opacity:.18}100%{transform:scale(2);opacity:0}}
 .next{position:relative;display:flex;align-items:flex-end;gap:clamp(18px,2.4vw,40px);width:max-content;max-width:100%;margin-top:auto;padding:24px 0 clamp(10px,2.6svh,28px);text-decoration:none}
 .next>span{display:block}
@@ -177,7 +184,7 @@ html:not(.live):not(.calm) .leave{display:none}
 @media(orientation:portrait){.next>span{flex:none}.next img{flex:0 1 auto;min-width:0;object-fit:contain;object-position:0 100%}}
 @media(orientation:portrait){#join .title{font-size:min(13.6vw,8.4svh,6.4rem)}#join form{margin-top:min(26px,2.6svh)}#join .under{display:block;margin-top:14px}#join .prices{font-size:17px}#join .prices span{display:inline}#privacy{margin-top:8px}.next img{height:clamp(84px,17svh,260px)}}
 footer{position:relative;background:#fff;color:var(--ink-2);padding:16px var(--m) calc(20px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 40px;font-size:var(--t-small);line-height:1.45}
-footer a{position:relative;display:inline-block;margin-right:20px}footer a::after{content:"";position:absolute;inset:-12px -6px}
+footer a{position:relative;display:inline-block;margin-right:20px}footer p:has(a) a:last-child{margin-right:0}@media(max-width:1199px){footer p:first-child{flex-basis:100%}}footer a::after{content:"";position:absolute;inset:-12px -6px}
 @keyframes up{from{transform:translateY(1.32em)}}@keyframes out{to{transform:translateY(-1.32em)}}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 
@@ -242,3 +249,9 @@ footer a{position:relative;display:inline-block;margin-right:20px}footer a::afte
 .live .calm-only,html:not(.live) .live-only{display:none!important}
 html:not(.live) .words{display:block}html:not(.live) .words>.w+.w{margin-top:20px}
 html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* iPhone Safari paints the strip behind the clock like whatever sticks to the top edge, once, and keeps that colour for good. So nothing sticks there: the lids lie on the page while it stands still (js/page.js), and while it moves they and the letters of the header step aside */
+@supports (-webkit-touch-callout:none){      /* from the very first picture on */
+html .lid{position:absolute;left:0;right:0;margin:0;opacity:0;transition:opacity .2s;background:linear-gradient(var(--paper) calc(100% - 14px),transparent)}
+html .lid[data-on]{opacity:1}html[data-go] .lid{opacity:0;transition-duration:.12s}
+html #top :is(.name,nav,.menu){transition:opacity .25s}html[data-go] #top :is(.name,nav,.menu){opacity:0;transition-duration:.12s}}

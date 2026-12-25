@@ -27,7 +27,7 @@ const all = $$('main > section'), groundOf = s => GROUND[s.dataset.ground] || GR
 
 /** A chapter opens, once, in about a second: a sheet slides up, a circle of light grows, or a silver line draws across. */
 function arrive(s) {
-  const kind = s.dataset.arrive, ground = groundOf(s), g = document.createElement('i'), w = innerWidth, h = innerHeight; g.className = 'ground ' + kind; g.style.background = ground; s.append(g); s.classList.remove('wait'); s.classList.add('opening');
+  const kind = s.dataset.arrive, ground = s.dataset.open || groundOf(s), g = document.createElement('i'), w = innerWidth, h = innerHeight; g.className = 'ground ' + kind; g.style.background = ground; s.append(g); s.classList.remove('wait'); s.classList.add('opening');
   const o = { duration: 640, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'both' }; let a;
   if (kind === 'circle') a = g.animate([{ transform: 'scale(0)' }, { transform: `scale(${(Math.hypot(w / 2, h) / 50 * 1.06).toFixed(2)})` }], { ...o, easing: 'cubic-bezier(.5,.05,.2,1)' });
   else if (kind === 'line') { const l = document.createElement('i'); l.className = 'ground silver'; s.append(l); l.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)', offset: .5 }, { transform: 'scaleX(1)' }], { ...o, easing: 'cubic-bezier(.4,0,.2,1)' }); a = g.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(0)', offset: .32, easing: 'cubic-bezier(.4,0,.1,1)' }, { transform: 'scaleY(1)' }], { ...o, easing: 'linear' }); }
@@ -41,15 +41,25 @@ function chapters() {
   for (const s of named) { const a = document.createElement('a'), b = document.createElement('span'); a.href = '#' + s.id; b.textContent = s.dataset.chapter; a.append(b); where.append(a); links.set(s, a); }
   all.forEach((s, i) => { if (!i || calm.matches || !s.dataset.arrive || s.getBoundingClientRect().top < innerHeight * .5) return; s.style.setProperty('--was', groundOf(all[i - 1])); s.classList.add('wait'); });
   const letters = (el, s) => { el.classList.toggle('is-night', s.dataset.ground === 'black'); el.toggleAttribute('data-mix', s.dataset.ground === 'split'); };
-  const head = () => { const s = all.findLast(e => under.has(e)); if (s) letters(top, s); };
+  const flat = () => where.offsetWidth > where.offsetHeight;      // small windows: the list is a line under the header, and has its colours
+  const head = () => { const s = all.findLast(e => under.has(e)); if (!s) return; letters(top, s); if (flat()) { letters(where, s); root.style.backgroundColor = theme.content = groundOf(s); } };
   const mid = () => {
-    const s = all.findLast(e => middle.has(e)); if (!s) return; root.style.backgroundColor = theme.content = groundOf(s); letters(where, s); if (s === now) return; now = s; root.toggleAttribute('data-last', s.id === 'join');
+    const s = all.findLast(e => middle.has(e)); if (!s) return; if (!flat()) { letters(where, s); root.style.backgroundColor = theme.content = groundOf(s); } if (s === now) return; now = s; root.toggleAttribute('data-last', s.id === 'join');
     const at = all.indexOf(s); for (const [e, a] of links) { a.classList.toggle('past', all.indexOf(e) <= at); e === s ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }
   };
   const watch = (set, look, rootMargin) => { const o = new IntersectionObserver(list => { for (const e of list) e.isIntersecting ? set.add(e.target) : set.delete(e.target); look(); }, { rootMargin }); all.forEach(s => o.observe(s)); };
   watch(under, head, '-36px 0px -90% 0px'); watch(middle, mid, '-50% 0px -49.5% 0px');
   const change = new MutationObserver(() => { head(); mid(); }); for (const s of all) change.observe(s, { attributeFilter: ['data-ground'] });
   const come = new IntersectionObserver(list => { for (const e of list) if (e.isIntersecting && e.target.classList.contains('wait')) { come.unobserve(e.target); arrive(e.target); } }, { rootMargin: '-24% 0px -24% 0px' }); for (const s of all) if (s.classList.contains('wait')) come.observe(s);
+
+  // iPhone Safari paints the strip behind the clock like whatever sticks to the top edge, once, and keeps that colour for good. So nothing sticks there: the lids lie on the page while it stands still, and while it moves they and the letters of the header step aside
+  if (CSS.supports('-webkit-touch-callout', 'none')) {
+    let y = scrollY, rest = 0; const lie = () => {
+      delete root.dataset.go; for (const s of all) { const l = $(':scope > .lid', s); if (!l) continue; const { top: t, bottom } = s.getBoundingClientRect(), on = t < 60 && bottom > 0, up = t > 4 ? 0 : 120; l.toggleAttribute('data-on', on);
+        if (on) { l.style.top = Math.max(-t, 0) - up + 'px'; l.style.height = `calc(${up}px + var(--head) + var(--top))`; } }
+    };
+    addEventListener('scroll', () => { if (Math.abs(scrollY - y) > 3) { root.dataset.go = ''; y = scrollY; } clearTimeout(rest); rest = setTimeout(lie, 280); }, { passive: true }); addEventListener('resize', lie); lie();
+  }
 
   // arrow keys and page keys land on chapters; inside one that is longer than the window they scroll as always
   addEventListener('keydown', e => {
@@ -64,7 +74,7 @@ function chapters() {
 function menu() {
   const m = $('#menu'), open = $('#top .menu'), close = $('.close', m); if (!m || !open) return;
   const shut = () => { if (!m.open || m.classList.contains('out')) return; root.classList.remove('menu-open'); open.setAttribute('aria-expanded', 'false'); if (calm.matches) return m.close(); m.classList.add('out'); setTimeout(() => { m.classList.remove('out'); m.close(); }, 270); };
-  open.addEventListener('click', () => { m.showModal(); root.classList.add('menu-open'); open.setAttribute('aria-expanded', 'true'); });
+  m.tabIndex = -1; open.addEventListener('click', e => { m.showModal(); if (e.detail) m.focus(); root.classList.add('menu-open'); open.setAttribute('aria-expanded', 'true'); });
   close.addEventListener('click', shut); m.addEventListener('cancel', e => { e.preventDefault(); shut(); });
   m.addEventListener('click', e => { const a = e.target.closest('a'); if (a && (a.hash || a.getAttribute('aria-current')) && a.pathname === location.pathname) { e.preventDefault(); shut(); if (a.hash) $(a.hash)?.scrollIntoView(); } });
   matchMedia('(min-width:900px)').addEventListener('change', e => { if (e.matches && m.open) { m.close(); root.classList.remove('menu-open'); } });
@@ -84,7 +94,7 @@ export function seen(el, f) {
 
 export function begin() {
   root.dataset.on = ''; chapters(); menu(); waitlist();
-  on('joined', () => { const r = $('#join .ring'); if (r && live()) { r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); } });
+  on('joined', () => { const r = $('#join .ring'); if (r && live()) { r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); r.onanimationend = () => r.classList.remove('go'); } });
   calm.addEventListener('change', () => location.reload());
 }
 export { scene };

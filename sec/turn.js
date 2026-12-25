@@ -33,6 +33,7 @@ export function mount(el) {
     if (!see) return; let best = null, k = 0;
     if (Math.abs(v) < 1.5 && mode !== 'wait' && !(mode === 'first' && t > LONG - 1.6)) for (const [n, [p, at, far]] of Object.entries(NOTES)) { if (n === 'corner2' && mode === 'first' || p[2] > 20 && tall > .56) continue; const d = Math.abs(wrap(a - at * RAD)) / RAD; if (d < far) { best = n; k = 1; } }
     const own = best?.replace('2', '');
+    hint.classList.toggle('aside', own === 'button' || own === 'usb' || tall > REST + .02);      // wide windows: the hint steps aside for a note, and for the coaster when it tips towards you
     for (const [n, o] of Object.entries(notes)) {
       const on = n === own, was = o.k; if (on) o.best = best; if (!on && !was) continue;
       o.k = clamp(o.k + (on ? dt / .55 : -dt / .3)); const [p] = NOTES[o.best], c = Math.cos(-a), s = Math.sin(-a), [x, y] = see([p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]]), e = ease(o.k);
@@ -51,7 +52,7 @@ export function mount(el) {
     if (mode === 'first') {
       const b = a; t += dt; a = path(t); v = dt ? (a - b) / dt : v; tall = want = tilt(t); glow = ease(part(t, LONG - .9, LONG + .7));
       if (t > .25) words(2); if (t > 2.6) words(3); if (t > 3.3) words(4);
-      if (t >= LONG + .8) { mode = 'free'; v = 0; a = HOME; idle = 0; if (!touched) hint.classList.add('on'); }
+      if (t >= LONG + .8) { mode = 'free'; v = 0; a = HOME; idle = 0; }
     } else {
       if (glow < 1) glow = Math.min(1, glow + dt / 2);
       if (mode === 'to') { const d = to - a, k = 1 - Math.exp(-dt * 9); v = d * k / Math.max(dt, .001); a += d * k; if (Math.abs(d) < .0006) { a = to; v = 0; mode = 'free'; idle = 0; } }
@@ -76,7 +77,7 @@ export function mount(el) {
       if (seen) enter();
     } catch (e) { console.info('turn: the still picture stays.', e.message); hand.remove(); hint.remove(); words(4); }
   }
-  function enter() { seen = true; if (!S) return; if (!calm.matches && mode === 'wait') begin(); if (!calm.matches || mode !== 'free') go(); }
+  function enter() { seen = true; if (!S) return; hint.classList.toggle('on', !touched); if (!calm.matches && mode === 'wait') begin(); if (!calm.matches || mode !== 'free') go(); }
   // when it comes back into view it plays again, from its first picture
   function leave() { seen = false; halt(); held = null; hand.classList.remove('held'); hint.classList.remove('on'); if (calm.matches) return; mode = 'wait'; a = HOME; tall = want = REST; glow = v = 0; for (const o of Object.values(notes)) { o.k = 0; o.p.style.opacity = 0; } if (S) show(); }
   scene(el, { near: load, enter, leave, share: .5 }); scene(el, { share: .25, enter: () => words(2) }); if (calm.matches) words(4);

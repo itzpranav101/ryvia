@@ -56,9 +56,6 @@
 #places .pl-sum{left:1.65em;top:7.3em;font-size:1.7em;line-height:1.3;height:1.3em}
 #places .pl-sum span{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;transition:opacity .35s}
 #places .pl-sum .is{opacity:.62;transition-delay:.12s}
-#places .pl-more{left:2.8em;right:2.8em;top:77em;display:flex;gap:1em}
-#places .pl-more span{flex:1;height:2.95em;display:grid;place-items:center;font-size:1.7em;font-weight:500;border-radius:2em;background:rgb(255 255 255/.42);box-shadow:0 .5em 1.4em rgb(11 11 12/.08),inset 0 0 0 .06em rgb(255 255 255/.75);white-space:nowrap}
-#places.eve .pl-more span{background:rgb(255 255 255/.13);box-shadow:inset 0 0 0 .06em rgb(255 255 255/.24)}
 #places .pl-grip{left:13em;right:13em;bottom:.85em;height:.5em;border-radius:1em;background:currentColor;opacity:.72}
 
 /* the rows: laid out twice as large, so that they stay sharp when one of them steps out */
@@ -85,7 +82,7 @@
 #places .pl-in button[aria-checked=true]::before,#places .pl-in button[aria-checked=true] i::after{opacity:1}
 #places .pl-in button[aria-checked=true] i{transform:translateX(2.2em)}
 #places .pl-in button:focus-visible{outline:.25em solid var(--ink);outline-offset:.35em;box-shadow:0 0 0 .9em var(--light)}
-#places.free .pl-in button{pointer-events:auto}
+#places.on .pl-in button{pointer-events:auto}
 #places .pl-finger{position:absolute;left:0;top:0;width:6em;height:6em;margin:-3em 0 0 -3em;border-radius:50%;opacity:0;z-index:3;pointer-events:none;background:rgb(150 158 174/.58);box-shadow:inset 0 0 0 .22em rgb(255 255 255/.9),0 .3em 1.4em rgb(0 0 0/.45);will-change:transform,opacity}
 
 /* the words */
@@ -95,8 +92,9 @@
 #places.on .in .pl-l>span,#places.on .in.pl-l>span{transform:none;transition:transform 1s cubic-bezier(.16,1,.3,1)}
 #places.on .in .pl-l+.pl-l>span{transition-delay:.09s}
 #places .pl-words{left:var(--m);top:var(--tp);width:var(--side);pointer-events:none}
-#places :is(.pl-words,.pl-name,.pl-bar,.pl-head,.pl-sum,.pl-more,.pl-row,.pl-grip){color:var(--ink);transition:color .6s}
+#places :is(.pl-words,.pl-name,.pl-bar,.pl-head,.pl-sum,.pl-row,.pl-grip){color:var(--ink);transition:color .6s}
 #places .mo-t{line-height:1;margin-left:-.04em;white-space:nowrap}
+#places .pl-tell small{display:block;font-size:max(.8em,.875rem);line-height:1.4;margin-top:.35em;color:var(--ink-2)}
 #places .pl-tell{position:relative;margin-top:min(2vw,2.6svh)}
 #places .mo-lead{position:absolute;left:0;top:0;width:100%;max-width:24em;margin:0;line-height:1.42;text-wrap:balance}
 #places.on .mo-lead{opacity:0;transform:translateY(.6em);transition:opacity .25s,transform 0s .25s}
@@ -113,24 +111,24 @@
 #places:not(.on) .pl-row{opacity:1}#places:not(.on) .pl-row[data-n="0"]{transform:translateY(-6.7em) scale(.5)}
 #places .pl-name.off{opacity:.74}
 
-/* the upright window: the phone rises from below and fades where its list ends; the coasters stand above it, as on the app's own page. .two: no room for a third, .bare: none for the two buttons (places.js sets them) */
+/* the upright window: the phone rises from below and fades where its list ends; the coasters stand above it, as on the app's own page. .two: no room for a third (places.js sets it) */
 @media(max-width:899px) and (max-aspect-ratio:1/1),(max-aspect-ratio:100/115){
-#places{--faded:1;--fl:52;--down:0;--fs:var(--tt);--ts:var(--tl);--rows:2;--fit:.64;--top:var(--tp);--a:calc(var(--top) + 2*var(--fs) + 1.6svh + var(--rows)*1.42*var(--ts) + 8px);
+#places{--faded:1;--fl:52;--down:7.8;--fs:var(--tt);--ts:var(--tl);--rows:3;--fit:.64;--top:var(--tp);--a:calc(var(--top) + 2*var(--fs) + 1.6svh + var(--rows)*1.42*var(--ts) + 8px);
   --e:calc(min(100vw - 40px,470px)/42.2);--py:calc(100svh - 12px - 89.4*var(--e));--z:calc(var(--py) + (var(--fl) + var(--down))*var(--e));--cw:min(44vw,(var(--z) - var(--a))*var(--fit),340px);
   --hx:calc(var(--m) + var(--cw)*.52);--hy:calc(var(--a) + var(--cw)*.34);--ox:calc(100vw - var(--m) - var(--cw)*.5);--oy:calc(var(--z) - var(--cw)*.27);--bw:calc(var(--cw)*.46);--bx:calc(100vw - var(--m) - var(--bw)*.7);--by:calc((var(--hy) + var(--oy))*.5 - var(--cw)*.05)}
-#places.two{--fl:58.7;--fit:1.05}#places.bare{--down:7.8}
+#places.two{--fl:58.7;--fit:1.05}
 #places .pl-body{-webkit-mask:linear-gradient(transparent calc((var(--fl) + var(--down) - 1)*1em),rgb(0 0 0/.12) calc((var(--fl) + var(--down) + 2)*1em),rgb(0 0 0/.55) calc((var(--fl) + var(--down) + 6)*1em),#000 calc((var(--fl) + var(--down) + 12)*1em));mask:linear-gradient(transparent calc((var(--fl) + var(--down) - 1)*1em),rgb(0 0 0/.12) calc((var(--fl) + var(--down) + 2)*1em),rgb(0 0 0/.55) calc((var(--fl) + var(--down) + 6)*1em),#000 calc((var(--fl) + var(--down) + 12)*1em))}
 #places .pl-frame{box-shadow:0 0 0 .22em #c9ccd0,0 0 0 .3em #8f9398}
 /* the light of the office stays below the coaster at home */
 #places .pl-room[data-n="1"]{--from:calc(var(--cw)*2.44 - var(--oy) + var(--hy));-webkit-mask:linear-gradient(transparent var(--from),#000 calc(var(--from) + var(--cw)*.55));mask:linear-gradient(transparent var(--from),#000 calc(var(--from) + var(--cw)*.55))}
 #places .pl-words{right:var(--m);width:auto;top:var(--top)}
-#places .pl-tell{margin-top:1.6svh}#places .mo-lead{max-width:none}#places .pl-wide{display:none}
+#places .pl-tell{margin-top:1.6svh}#places .mo-lead{max-width:none}
 #places .pl-in b{font-size:max(2em,34px)}#places .pl-say{font-size:max(1.62em,28px);top:1.76em}
 #places .pl-name{width:auto;margin:0;transform:translateY(-50%)}#places .pl-name b{font-size:clamp(1.25rem,5vw,2.2rem)}#places .pl-name p{font-size:clamp(.875rem,2.2vw,1.2rem);max-width:12.5em;text-wrap:balance}
 #places .pl-name[data-n="0"]{left:calc(var(--hx) + var(--cw)*.62);top:var(--hy);text-align:left}
 #places .pl-name[data-n="1"]{left:var(--m);top:var(--oy);text-align:left}
 #places .pl-name[data-n="2"]{left:auto;right:calc(var(--m) + var(--bw)*1.42);top:var(--by);text-align:right}
-#places.bare .pl-more{display:none}#places.two [data-n="2"]:is(.pl-co,.pl-room,.pl-row,.pl-name){display:none!important}
+#places.two [data-n="2"]:is(.pl-co,.pl-room,.pl-row,.pl-name){display:none!important}
 }
 @media(max-width:350px){#places{--rows:3}#places :is(.pl-in b,.pl-say){margin-top:-8px}}
 

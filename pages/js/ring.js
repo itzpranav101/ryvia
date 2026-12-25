@@ -93,8 +93,13 @@ void main(){
 }`;
 
 const files = new Map();
-/** Decoded once, however many rings stand on the page. */
-const picture = url => { if (!files.has(url)) files.set(url, new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = () => { files.delete(url); no(new Error('not there: ' + url)); }; i.src = url; })); return files.get(url); };
+/** Fetched once, however many rings stand on the page, and unpacked beside the page: so nobody feels it. */
+const file = url => { if (!files.has(url)) files.set(url, fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).catch(() => { files.delete(url); throw new Error('not there: ' + url); })); return files.get(url); };
+const picture = async url => {
+  const b = await file(url); try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { /* an older browser */ }
+  const i = new Image(); i.src = URL.createObjectURL(b); try { await i.decode(); } finally { URL.revokeObjectURL(i.src); } return i;
+};
+const across = i => i.naturalWidth || i.width, down = i => i.naturalHeight || i.height;
 
 export async function ring(canvas, { view = 'top', night = false, size, tall, at = [.5, .5], most = 1.6e6, paper = '#ffffff' } = {}) {
   const V = VIEWS[view], small = () => (canvas.clientWidth || innerWidth) * (size ?? V.size) * Math.min(devicePixelRatio || 1, 2) < 640, base = HERE + view + (small() ? '-s-' : '-l-');
@@ -125,23 +130,24 @@ export async function ring(canvas, { view = 'top', night = false, size, tall, at
   }
   const levels = (w, h) => Math.floor(Math.log2(Math.max(w, h))) + 1;
   /** A picture from the net, taken apart on the graphics chip into textures of its own. */
-  function apart(img, w, h, code, k, kinds) {
-    const from = texture(img.naturalWidth, img.naturalHeight, gl.RGBA8, 1, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  function apart(img, w, h, p, k, kinds) {
     const f = gl.createFramebuffer(), out = kinds.map(x => texture(w, h, x, levels(w, h))); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     out.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(out.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('ring: no such texture');
-    const p = ready(program(FULL, code)); gl.useProgram(p.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from); gl.uniform1i(p.u.t, 0); if (p.u.k) gl.uniform1i(p.u.k, k); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.deleteFramebuffer(f); gl.deleteTexture(from); gl.deleteProgram(p.p); for (const t of out) { gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); return out;
+    const from = texture(across(img), down(img), gl.RGBA8, 1, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img); img.close?.();
+    gl.useProgram(p.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from); gl.uniform1i(p.u.t, 0); if (p.u.k) gl.uniform1i(p.u.k, k); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.deleteFramebuffer(f); gl.deleteTexture(from); for (const t of out) { gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); return out;
   }
-  const rest = () => new Promise(r => setTimeout(r, 34));          // one big thing at a time: the page draws two pictures between them
-  async function build(dayPic, wayPic) {
+  const rest = (ms = 34) => new Promise(r => setTimeout(r, ms)), here = () => { if (gone || !gl || gl.isContextLost()) throw new Error('lost'); };
+  /** One big thing at a time, and the page goes on drawing until the graphics chip has done it. Whoever asks it earlier makes the page stand still. */
+  async function done() { here(); const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (let i = 0; i < 250; i++) { await rest(12); here(); if (gl.getSyncParameter(s, gl.SYNC_STATUS) === gl.SIGNALED) break; } gl.deleteSync(s); }
+  async function translated(list) { const q = gl.getExtension('KHR_parallel_shader_compile'); for (let i = 0; i < 400; i++) { await rest(12); here(); if (!q || list.every(p => gl.getProgramParameter(p, q.COMPLETION_STATUS_KHR))) break; } }
+  async function build(codes, dayPic, wayPic) {
     fine = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float') ? 1 : 0;
-    const a = program(FULL, MAP), b = program(FULL, LOOK), c = program(FULL, DESK); map = ready(a); look = ready(b); under = ready(c);
-    const w = dayPic.naturalWidth, h = dayPic.naturalHeight / 5;
-    [tex.day, tex.dayMore] = apart(dayPic, w, h, UNPACK_DAY, 5, [gl.RGBA8, gl.RGBA8]);
-    await rest(); if (gone || gl.isContextLost()) throw new Error('lost');
-    [tex.way] = apart(wayPic, wayPic.naturalWidth, wayPic.naturalHeight, UNPACK_WAY, 1, [fine ? gl.RGBA16F : gl.RGBA8]);
+    await translated(codes); [map, look, under, unpackDay, unpackWay] = codes.map(ready); await rest(12); here();
+    [tex.day, tex.dayMore] = apart(dayPic, across(dayPic), down(dayPic) / 5, unpackDay, 5, [gl.RGBA8, gl.RGBA8]); await done();
+    [tex.way] = apart(wayPic, across(wayPic), down(wayPic), unpackWay, 1, [fine ? gl.RGBA16F : gl.RGBA8]); await done();
     tex.glow = texture(256, 256, fine ? gl.RGBA16F : gl.RGBA8, 1); glowTo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, glowTo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex.glow, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     tex.dark = tex.day; tex.darkMore = tex.dayMore; darkIn = false; gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.DITHER);
     // what never changes
@@ -151,14 +157,15 @@ export async function ring(canvas, { view = 'top', night = false, size, tall, at
     gl.useProgram(look.p); ['glow', 'day', 'dayMore', 'dark', 'darkMore', 'way', 'desk_'].forEach((n, i) => gl.uniform1i(look.u[n], i)); gl.uniform1f(look.u.fine, fine); gl.uniform2f(look.u.crop, V.wide * 2, V.wide * 2 * V.h / V.w); gl.uniform3fv(look.u.paper, [1, 3, 5].map(i => parseInt(paper.slice(i, i + 2), 16) / 255));
     gl.useProgram(under.p); const u = under.u; gl.uniform1i(u.glow, 0); gl.uniform3fv(u.eye, cam.eye); gl.uniform3fv(u.right, right); gl.uniform3fv(u.up, up); gl.uniform3fv(u.ahead, ahead); gl.uniform1f(u.far, V.far); gl.uniform1f(u.fine, fine); mw = mh = 0;
   }
-  let cam;
+  let cam, unpackDay, unpackWay;
   async function begin() {
     gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', desynchronized: false }); if (!gl) throw new Error('no WebGL 2');
-    const [d, w, n] = await Promise.all([picture(base + 'day.webp'), picture(base + 'way.webp'), night ? picture(base + 'night.webp') : null]); if (gl.isContextLost()) throw new Error('lost');
-    tex = {}; deskTo = undefined; await build(d, w); if (n) { await rest(); if (gone || gl.isContextLost()) throw new Error('lost'); dark(n); } if (gl.getError()) console.warn('ring: something is wrong with the pictures'); fit0(); 
+    const codes = [MAP, LOOK, DESK, UNPACK_DAY, UNPACK_WAY].map(c => program(FULL, c)); gl.flush();          // they are translated while the pictures are on their way
+    const [d, w, n] = await Promise.all([picture(base + 'day.webp'), picture(base + 'way.webp'), night ? picture(base + 'night.webp') : null]); here();
+    tex = {}; deskTo = undefined; await build(codes, d, w); if (n) { dark(n); await done(); } if (gl.getError()) console.warn('ring: something is wrong with the pictures'); fit0();
   }
   const fit0 = () => { api.lost = false; resize(); };
-  function dark(n) { const w = n.naturalWidth, h = n.naturalHeight / 2, [a, b] = apart(n, w, h, UNPACK_DAY, 2, [gl.RGBA8, gl.RGBA8]); tex.dark = a; tex.darkMore = b; darkIn = true; }
+  function dark(n) { const w = across(n), h = down(n) / 2, [a, b] = apart(n, w, h, unpackDay, 2, [gl.RGBA8, gl.RGBA8]); tex.dark = a; tex.darkMore = b; darkIn = true; }
 
   function resize() {
     if (api.lost || gone) return; const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;

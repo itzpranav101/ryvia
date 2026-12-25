@@ -24,8 +24,10 @@ function metal() {
 }
 
 function inside() {
-  const box = $('#inside'), [base, board, shell, disc, front] = $$('.stack img', box), says = $$('dl > div', box), tell = i => says.forEach((s, j) => s.classList.toggle('now', i === j));      // .now: phones show one sentence at a time
-  let waits = []; says.forEach((s, i) => $('button', s).addEventListener('click', () => { waits.forEach(clearTimeout); says.forEach(x => x.classList.add('on')); tell(i); })); tell(0); if (calm.matches) return;
+  const box = $('#inside'), [base, board, shell, disc, front] = $$('.stack img', box), says = $$('dl > div', box), of = [[disc], [shell, front], [board], [base]];
+  const tell = i => says.forEach((s, j) => { s.classList.toggle('now', i === j); for (const e of of[j]) e.classList.toggle('dim', i !== j); });      // .now: phones show one sentence at a time, and the others of the four parts step back
+  const upright = matchMedia('(max-width:899px) and (max-aspect-ratio:1/1)'), press = () => { for (const s of says) $('button', s).disabled = !upright.matches; }; press(); upright.addEventListener('change', press);      // in a wide window all the sentences stand there: nothing to press
+  let waits = []; says.forEach((s, i) => $('button', s).addEventListener('click', () => { waits.forEach(clearTimeout); says.forEach(x => x.classList.add('on')); box.classList.add('rest'); tell(i); })); tell(0); if (calm.matches) return;
   const E = 'cubic-bezier(.33,0,.12,1)', moves = [[disc, [[0, -47, .5, 1.5]]], [shell, [[0, -9, 1.6, 1.3]]], [front, [[0, -9, 1.6, 1.3]]], [board, [[0, 21, 2.6, 1.3]]], [base, [[0, 21, 2.6, 1.2], [21, 44, 3.8, 1.3]]]], END = 5.4;
   const all = moves.map(([el, list]) => {
     const f = [{ transform: 'translateY(0%)', offset: 0, easing: 'linear' }]; for (const [y0, y1, at, long] of list) f.push({ transform: `translateY(${y0}%)`, offset: at / END, easing: E }, { transform: `translateY(${y1}%)`, offset: (at + long) / END, easing: 'linear' });
@@ -33,8 +35,8 @@ function inside() {
   });
   const float = $('.float', box).animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-1.6%)' }], { duration: 3600, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }); float.pause();
   scene(box, { share: .5,
-    enter() { box.classList.add('in'); for (const a of all) { a.currentTime = 0; a.play(); } waits = [.7, 1.8, 2.8, 4].map((t, i) => setTimeout(() => { says[i].classList.add('on'); tell(i); }, t * 1000)); waits.push(setTimeout(() => float.play(), END * 1000)); },
-    leave() { waits.forEach(clearTimeout); for (const a of all) { a.pause(); a.currentTime = 0; } float.cancel(); says.forEach(s => s.classList.remove('on')); } });
+    enter() { box.classList.add('in'); for (const a of all) { a.currentTime = 0; a.play(); } waits = [.7, 1.8, 2.8, 4].map((t, i) => setTimeout(() => { says[i].classList.add('on'); tell(i); }, t * 1000)); waits.push(setTimeout(() => float.play(), END * 1000), setTimeout(() => { tell(0); box.classList.add('rest'); }, 6400)); },
+    leave() { waits.forEach(clearTimeout); for (const a of all) { a.pause(); a.currentTime = 0; } float.cancel(); says.forEach(s => s.classList.remove('on')); box.classList.remove('rest'); tell(0); } });
 }
 
 function app() {

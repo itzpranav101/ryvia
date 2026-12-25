@@ -1,5 +1,5 @@
 // places.js : several coasters, one app. Scrolling only starts it. A coaster glides in at home, a line of light runs from the phone to it, its ring closes and glows orange, its row lands in the app;
-// the same at the office in turquoise; then it is evening at home, a finger switches the office off from there; a small lamp in the bedroom joins. Afterwards the switches in the phone are the visitor's.
+// the same at the office in turquoise; then it is evening at home, a finger switches the office off from there; a small lamp in the bedroom joins. The switches in the phone are the visitor's from the moment they are there: a tap ends the show, what is still missing comes in a second, and the switch does what it says.
 //   mount(el) -> { at(t), t, end }      at(t) shows the picture of second t (for tests)
 import { calm, clamp, mix, part, ease, out, scene, clock } from '../kit/play.js';
 import { ring } from '../kit/ring.js';
@@ -22,12 +22,12 @@ export function mount(el) {
   const leds = WHO.map(() => new Float32Array(48)), A = new Float32Array(48), B = new Float32Array(48), DARK = new Float32Array(48), S = new Float32Array(16);
   // what a hand has switched since the story ended: from which strength to which, and when
   const hand = [null, null, null], strength = [0, 0, 0];
-  let two = false, r = null, still = null, t = 0, geo = null, turn = 0, free = false, shown = '', drawn = false, wired = true;
+  let two = false, r = null, still = null, t = 0, geo = null, turn = 0, mine = false, shown = '', drawn = false, wired = true;
   el.classList.add('on');
 
   // ---- where things are: read once, and again when the window changes
   function measure() {
-    const upright = getComputedStyle(el).getPropertyValue('--faded').trim() === '1', high = stage.clientHeight; el.classList.toggle('two', two = upright && high < 790); el.classList.toggle('bare', upright && high < 600);
+    const upright = getComputedStyle(el).getPropertyValue('--faded').trim() === '1', high = stage.clientHeight; el.classList.toggle('two', two = upright && high < 790);
     const s = stage.getBoundingClientRect(), box = e => { const b = e.getBoundingClientRect(); return { x: b.left - s.left + b.width / 2, y: b.top - s.top + b.height / 2, w: b.width, h: b.height }; }, hold = day.map(e => e.style.transform); day.forEach(e => e.style.transform = '');
     const e = parseFloat(getComputedStyle(phone).fontSize), p = phone.getBoundingClientRect(), left = p.left - s.left, top = p.top - s.top, co = eve.map(box); day.forEach((d, i) => d.style.transform = hold[i]);
     const low = getComputedStyle(el).getPropertyValue('--faded').trim() === '1', dpr = min(devicePixelRatio || 1, 2);
@@ -52,9 +52,9 @@ export function mount(el) {
   /** How strong the light of coaster i is, 0 to 1, and in which way it changes: the story until somebody touches a switch. */
   function power(i) {
     const h = hand[i]; if (h) return mix(h.from, h.to, ease(part(t, h.at, h.at + 1)));
-    if (i === 0) return t >= WHO[0].close ? 1 : 0; if (i === 1) return t < WHO[1].close ? 0 : 1 - ease(part(t, TAP + .5, TAP + 1.75)); return ease(part(t, WHO[2].come, WHO[2].come + 1.5));
+    if (i === 0) return t >= WHO[0].close ? 1 : 0; if (i === 1) return t < WHO[1].close ? 0 : mine ? 1 : 1 - ease(part(t, TAP + .5, TAP + 1.75)); return ease(part(t, WHO[2].come, WHO[2].come + 1.5));
   }
-  const isOn = i => hand[i] ? hand[i].to === 1 : i === 0 ? true : i === 1 ? t < TAP : true;
+  const isOn = i => hand[i] ? hand[i].to === 1 : i === 0 ? true : i === 1 ? mine || t < TAP : true;
   function lights(i) {
     const w = WHO[i], into = leds[i], p = power(i); strength[i] = p; if (p <= 0) return into.fill(0);
     const own = i === 2 ? effect('breathing', t * .8, { hue: w.hue, level: .62 }, B) : effect('steady', t, { hue: w.hue, level: 1.04 + .10 * sin(t * 1.3 + i) }, B);
@@ -83,7 +83,7 @@ export function mount(el) {
     W.lineCap = 'butt'; for (let u = a; u < b; u++) { const v = min(b, u + 1.04); W.strokeStyle = `rgba(${rgb},${(alpha * ((v - a) / (b - a)) ** 1.6).toFixed(3)})`; W.beginPath(); W.moveTo(...point(u)); W.lineTo(...point(v)); W.stroke(); }
   }
   function lines(k) {
-    const n = geo.net, d = geo.dpr, run = [0, 1, 2].map(i => i === 2 && geo.low ? 0 : part(t, WHO[i].wire, WHO[i].wire + .55)), pulse = part(t, TAP + .06, TAP + .66), any = run.some(x => x > 0) || pulse > 0, busy = run.some(x => x > 0 && x < 1) || pulse > 0 && pulse < 1 || strength.some((s, i) => s > 0 && s < 1) || t < END;
+    const n = geo.net, d = geo.dpr, run = [0, 1, 2].map(i => i === 2 && geo.low ? 0 : part(t, WHO[i].wire, WHO[i].wire + .55)), pulse = mine ? 0 : part(t, TAP + .06, TAP + .66), any = run.some(x => x > 0) || pulse > 0, busy = run.some(x => x > 0 && x < 1) || pulse > 0 && pulse < 1 || strength.some((s, i) => s > 0 && s < 1) || t < END;
     if (!busy && !hand.some(h => h && t < h.at + 1.2) && wired) return; wired = !busy;
     W.setTransform(d, 0, 0, d, -n.x * d, -n.y * d); W.clearRect(n.x, n.y, n.w, n.h); if (!any) return;
     run.forEach((x, i) => {
@@ -114,7 +114,7 @@ export function mount(el) {
       eve[i].style.visibility = k > 0 && (i < 2 || t > w.come - .25) ? 'visible' : 'hidden'; flag(names[i], 'in', t > w.row - .05);
     });
     // the app: a row lands large and settles, the others make room
-    const step = [0, 1, 2].map(i => i === 2 && two ? 0 : ease(part(t, WHO[i].row - .4, WHO[i].row + .1))), plate = ease(part(t, DUSK + 1.4, DUSK + 1.95)) * (1 - ease(part(t, TAP + 1.25, TAP + 1.75)));
+    const step = [0, 1, 2].map(i => i === 2 && two ? 0 : ease(part(t, WHO[i].row - .4, WHO[i].row + .1))), plate = mine ? 0 : ease(part(t, DUSK + 1.4, DUSK + 1.95)) * (1 - ease(part(t, TAP + 1.25, TAP + 1.75)));
     // where a large row stands, the ones above it step back
     const land = WHO.map(w => mix(1 + (geo.out - 1) * .8, 1, ease(part(t, w.row + .22, w.row + .75)))), back = i => { let m = 0; for (let j = i + 1; j < 3; j++) { const s = max(j === 1 ? mix(1, geo.out, plate) : 1, mix(1, land[j], step[j])); m = max(m, 3.9 * s - 3.6 * min(1, s)); } return m; };
     rows.forEach((row, i) => {
@@ -129,20 +129,25 @@ export function mount(el) {
     }
     // the finger
     const go = ease(part(t, DUSK + 1.5, TAP - .12)), away = ease(part(t, TAP + .3, TAP + .9)), press = ease(part(t, TAP - .12, TAP)) * (1 - ease(part(t, TAP + .1, TAP + .3))), fx = 21.1 + 14.6 * mix(1, geo.out, plate), fy = 72.9 + geo.rowDown;
-    flag(names[1], 'off', !isOn(1)); flag(names[0], 'off', !isOn(0)); flag(names[2], 'off', !isOn(2)); finger.style.opacity = (ease(part(go, .1, .6)) * (1 - away)).toFixed(3); finger.style.transform = `translate3d(${((fx + (1 - go) * 9 + away * 5) * e).toFixed(1)}px,${((fy + (1 - go) * 13 + away * 7) * e).toFixed(1)}px,0) scale(${((1 - .2 * press) * mix(1, geo.out, .55)).toFixed(3)})`;
+    flag(names[1], 'off', !isOn(1)); flag(names[0], 'off', !isOn(0)); flag(names[2], 'off', !isOn(2)); finger.style.opacity = mine ? 0 : (ease(part(go, .1, .6)) * (1 - away)).toFixed(3); finger.style.transform = `translate3d(${((fx + (1 - go) * 9 + away * 5) * e).toFixed(1)}px,${((fy + (1 - go) * 13 + away * 7) * e).toFixed(1)}px,0) scale(${((1 - .2 * press) * mix(1, geo.out, .55)).toFixed(3)})`;
     // the words
-    flag(title, 'in', true); const s = t < 2.1 ? 0 : t < DUSK + .25 ? 1 : t < WHO[2].come + .1 ? 2 : 3; tell.forEach((p, i) => flag(p, 'in', i === s && t > .15));
+    flag(title, 'in', true); const s = mine ? 3 : t < 2.1 ? 0 : t < DUSK + .25 ? 1 : t < WHO[2].come + .1 ? 2 : 3; tell.forEach((p, i) => flag(p, 'in', i === s && t > .15));
     // the light: at rest one coaster in every frame, in turns
     const need = [0, 1, 2].filter(i => i < 2 || !two && k > 0 && t > WHO[2].come - .3); if (all || !drawn) { need.forEach(i => draw(i, k, true)); drawn = true; } else { const list = need.filter(i => busy(i)); if (list.length) draw(list[turn++ % list.length], k); }
     bounce.forEach((b, i) => { seen(b, k * power(i) * [.62, t > WHO[2].come ? .16 : .55, .3][i] * (1 + .06 * sin(t * 1.3 + i))); }); lines(k);
-    const done = t >= END; if (done !== free) { free = done; flag(el, 'free', done); keys.forEach(b => { b.tabIndex = done ? 0 : -1; }); }
+    keys.forEach((b, i) => { const v = t > WHO[i].row + .3 ? 0 : -1; if (b.tabIndex !== v) b.tabIndex = v; });
   }
   const mix3 = (a, b, k) => [0, 1, 2].map(j => mix(a[j], b[j], k)), last = [-1, -1, -1];
   /** Does this coaster look any different from the last time? One that is off stands still. */
   function busy(i) { const p = power(i), on = p > 0, dusky = t > DUSK - .1 && t < DUSK + 1.6; if (on || dusky || last[i] !== p) { last[i] = p; return true; } return false; }
 
-  keys.forEach((b, i) => { b.tabIndex = -1; b.addEventListener('click', () => { if (!free) return; hand[i] = { from: power(i), to: isOn(i) ? 0 : 1, at: t + .45 }; wired = false; if (!time.running) at(t + 2); }); });
-  const time = clock(v => at(v, false), { el });
+  keys.forEach((b, i) => { b.tabIndex = -1; b.addEventListener('click', () => {
+    if (t < END && !mine) { mine = true; if (!calm.matches) [0, 1, 2].forEach(j => { if (j !== i && t >= WHO[j].come) hand[j] = { from: power(j), to: isOn(j) ? 1 : 0, at: t }; }); }
+    hand[i] = { from: power(i), to: isOn(i) ? 0 : 1, at: t + (t < END ? 0 : .45) }; wired = false; if (!time.running) at(t + 2); }); });
+  // after a tap the rest of the show runs by five times as fast
+  let rush = false; const time = clock(v => {
+    if (mine && !rush && v > t && v < END) { const more = (v - t) * 4; for (const h of hand) if (h && t < h.at + 1) h.at += more; rush = true; time.t = v + more; rush = false; } else at(v, false);
+  }, { el });
   async function load() {
     const stage3 = await ring(gl, { view: 'front', night: 'both', most: 1.15e6 }); r = stage3;
     if (r.lost) await stills();
@@ -157,8 +162,8 @@ export function mount(el) {
   at(0);
   let here = false, held = false;
   scene(el, { near: ready,
-    enter() { here = true; hand.fill(null); ready().then(() => { if (here && !held) time.play(el.matches('.wait,.opening') ? -.6 : 0); }); },
-    leave() { here = false; time.pause(); hand.fill(null); at(0); title.classList.remove('in'); } });
+    enter() { here = true; mine = false; hand.fill(null); ready().then(() => { if (here && !held) time.play(el.matches('.wait,.opening') ? -.6 : 0); }); },
+    leave() { here = false; time.pause(); mine = false; hand.fill(null); at(0); title.classList.remove('in'); } });
   title.classList.remove('in');
   return el.places = { at(v) { held = true; time.pause(); at(v); }, go() { held = false; time.play(0); }, ready, end: END, get t() { return t; }, get ring() { return r; }, time };
 }

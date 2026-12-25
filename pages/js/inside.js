@@ -26,7 +26,7 @@ const PICS = new URL('../pics/', import.meta.url).href, D = Math.PI / 180;
     const up = ease(part(open, FROM.body, FROM.body + .7)) * 8, a = ease(part(open, FROM.button, FROM.button + .42)), c = ease(part(open, FROM.button + .30, 1)); return flat(mix(-34 * a, MOVE.button[0], c), mix(up, MOVE.button[1], c));
   };
   sized((w, h) => {
-    W = w; const see = Math.max(h, 480), css = getComputedStyle(root), head = parseFloat(getComputedStyle($('#top')).height), m = parseFloat(getComputedStyle($('#layers .in')).paddingLeft), name = 110 * Math.max(1, Math.min(w * .0135, see * .026, 21) / 17); let y;
+    W = w; const see = Math.max(h, 480), css = getComputedStyle(root), head = parseFloat(getComputedStyle($('#top')).height), m = parseFloat(getComputedStyle($('#layers .in')).paddingLeft), name = (w < 700 && up.matches ? 110 : 142) * Math.max(1, Math.min(w * .0135, see * .026, 21) / 17); let y;
     if (up.matches) { const top = head + 24 + parseFloat(getComputedStyle($('h1', box)).fontSize), low = Math.min(190, .16 * see + 60); U = Math.min((see - top - low - 24) / 160, (w - m - name - 18) / 119); y = top + (see - top - low) / 2; X = 12 + 59.5 * U + Math.max(0, (w - m - 18 - 119 * U - name) / 2); }
     else { U = Math.min((see - head - 44) / 162, .37 * w / 112); y = head + (see - head) / 2; X = Math.max(.5 * w, m + Math.min(.27 * w, 25 * 20) + 50 * U + 26); }
     box.style.setProperty('--u', U.toFixed(3) + 'px'); box.style.setProperty('--x', X.toFixed(1) + 'px'); box.style.setProperty('--bx', (up.matches ? w / 2 : X).toFixed(1) + 'px'); box.style.setProperty('--y', (y - 17 * U).toFixed(1) + 'px'); box.style.setProperty('--below', (y + 90 * U).toFixed(0) + 'px');
@@ -35,7 +35,8 @@ const PICS = new URL('../pics/', import.meta.url).href, D = Math.PI / 180;
     draw(); void css;
   });
   function draw() {
-    if (up.matches) { const x = (W / 2 - X) * (1 - ease(part(open, 0, .7))); whole.style.transform = x > .05 ? `translate3d(${x.toFixed(2)}px,0,0)` : ''; } else if (whole.style.transform) whole.style.transform = '';      // upright it stands in the middle while it is closed
+    if (up.matches) { const x = (W / 2 - X) * (1 - ease(part(open, 0, .7))); const by = open < .12;      // upright it stands in the middle while it is closed. With a transform the first picture would lose its multiply and show its white ground on the blue, so until it has gone a margin does it
+      whole.style.marginLeft = by ? x.toFixed(2) + 'px' : ''; whole.style.transform = !by && x > .05 ? `translate3d(${x.toFixed(2)}px,0,0)` : ''; } else if (whole.style.transform || whole.style.marginLeft) whole.style.transform = whole.style.marginLeft = '';
     const eb = ease(part(open, FROM.body, FROM.body + .7)), b = flat(...MOVE.body);
     for (const n in pics) {
       const p = pics[n]; let [x, y] = at(n); p.style.transform = `translate3d(${(x * U).toFixed(2)}px,${(y * U).toFixed(2)}px,0)`;

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ryvia. The app for iPhone and Mac</title>
-<meta name="description" content="Pick a colour and the coaster has it at once. The Ryvia app shows your next sip, timers and your day, for one coaster or several.">
+<meta name="description" content="The coaster, timers, your history and the light of every hour: the Ryvia app for iPhone and Mac shows it all, for one coaster or several.">
 <link rel="canonical" href="https://ryvia.xyz/app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ryvia.xyz/app/">
 <meta property="og:site_name" content="Ryvia">
 <meta property="og:title" content="Ryvia. The app for iPhone and Mac">
-<meta property="og:description" content="Pick a colour and the coaster has it at once. The Ryvia app shows your next sip, timers and your day, for one coaster or several.">
+<meta property="og:description" content="The coaster, timers, your history and the light of every hour: the Ryvia app for iPhone and Mac shows it all, for one coaster or several.">
 <meta property="og:image" content="https://ryvia.xyz/pages/og-app.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -36,7 +36,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@125,200..600&amp;display=swap">
 <link rel="stylesheet" href="../pages/css/pages.css">
 <link rel="stylesheet" href="../pages/css/app.css">
-<link rel="preload" as="image" href="../pages/clips/page-lamp.webp">
+<link rel="preload" as="image" href="../pages/clips/page-coaster.webp">
 <link rel="modulepreload" href="../pages/js/ring.js">
 <link rel="modulepreload" href="../pages/js/effects.js">
 <link rel="modulepreload" href="../pages/js/page.js">
@@ -49,33 +49,35 @@
 
 <header id="top">
   <a class="name" href="../" aria-label="Ryvia, home">Ryvia</a>
-  <nav aria-label="Pages"><a href="../aluminium/">Aluminium</a><a href="../inside/">Inside</a><a href="../app/" aria-current=page>App</a><a href="../usage/">Usage</a></nav>
+  <nav aria-label="Pages"><a href="../app/" aria-current=page>App</a><a href="../usage/">Usage</a><a href="../aluminium/">Aluminium</a><a href="../inside/">Inside</a></nav>
   <a class="go btn" href="#join">Join the waitlist</a>
   <button type="button" class="menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
 <dialog id="menu" aria-label="Menu">
   <button type="button" class="close">Close</button>
-  <ul><li><a href="../">Home</a></li><li><a href="../aluminium/">Aluminium</a></li><li><a href="../inside/">Inside</a></li><li><a href="../app/" aria-current=page>App</a></li><li><a href="../usage/">Usage</a></li></ul>
+  <ul class="pages"><li><a href="../">Home</a></li><li><a href="../app/" aria-current=page>App<small>Every page of it</small></a></li><li><a href="../usage/">Usage<small>Set-up and the film</small></a></li><li><a href="../aluminium/">Aluminium<small>How the silver is made</small></a></li><li><a href="../inside/">Inside<small>The parts and the board</small></a></li></ul>
+  <ul class="more"><li><a href="../#write">Write to us</a></li><li><a href="../about/">About Ryvia</a></li></ul>
+  <a class="btn" href="#join">Join the waitlist</a>
 </dialog>
 <nav id="where" aria-label="Chapters"></nav>
 
 <main>
-<!-- 1  six pages of the app; the coaster answers -->
-<section id="pages" data-chapter="Six pages" data-ground="white">
+<!-- 1  six pages of the app; the coaster beside the phone answers. The last one is for the hand: five colours -->
+<section id="pages" data-chapter="In the app" data-ground="white">
  <i class="lid" aria-hidden="true"></i>
  <div class="in">
-  <h1 class="sr">The Ryvia app</h1>
+  <div class="ap-head"><h1 class="title">The app</h1><p class="say">For iPhone and Mac.</p></div>
   <div class="ap-tell words" aria-live="polite">
-   <div class="w" data-on><h2 class="title"><span class="line"><span>What you tap here</span></span><span class="line"><span>happens there.</span></span></h2><p class="say f">Pick a colour. The coaster has it at once.</p></div>
-   <div class="w"><h2 class="title"><span class="line"><span>When is</span></span><span class="line"><span>the next sip?</span></span></h2><p class="say f">The app shows it. Lift, drink, put back: it counts by itself.</p></div>
-   <div class="w"><h2 class="title"><span class="line"><span>Turn the ring.</span></span></h2><p class="say f">Set the minutes on the phone. The coaster shows the time left.</p></div>
+   <div class="w" data-on><h2 class="title"><span class="line"><span>When is</span></span><span class="line"><span>the next sip?</span></span></h2><p class="say f">The app shows it. Lift, drink, put back: it counts by itself.</p></div>
+   <div class="w"><h2 class="title"><span class="line"><span>Set a timer.</span></span></h2><p class="say f">Turn the ring in the app. The coaster shows the time left.</p></div>
    <div class="w"><h2 class="title"><span class="line"><span>Every sip,</span></span><span class="line"><span>one line.</span></span></h2><p class="say f">Look back at your day, or your week.</p></div>
    <div class="w"><h2 class="title"><span class="line"><span>Its own light</span></span><span class="line"><span>for every hour.</span></span></h2><p class="say f">Chirp and vibration too, each with its own switch.</p></div>
    <div class="w"><h2 class="title"><span class="line"><span>You say when.</span></span></h2><p class="say f">Outside these hours it only glows, without a sound.</p></div>
+   <div class="w"><h2 class="title"><span class="line"><span>What you tap here</span></span><span class="line"><span>happens there.</span></span></h2><p class="say f">Pick a colour. The coaster has it at once.</p><div class="ap-dots f ap-js" role="group" aria-label="Colour of the light"><button type="button" aria-pressed="true" aria-label="Warm white" data-colour="warm" style="--c:#ffb67f"></button><button type="button" aria-pressed="false" aria-label="Orange" data-colour="orange" style="--c:#ff8d33"></button><button type="button" aria-pressed="false" aria-label="Violet" data-colour="violet" style="--c:#a94dff"></button><button type="button" aria-pressed="false" aria-label="Blue" data-colour="blue" style="--c:#3f7dff"></button><button type="button" aria-pressed="false" aria-label="Mint" data-colour="mint" style="--c:#4fe8bd"></button></div></div>
   </div>
   <div class="ap-ring" role="img" aria-label="The coaster from above. Its light follows the phone."><i class="wave" aria-hidden="true"></i><img src="../pages/pics/top/off.webp" width="1000" height="1000" alt="" decoding="async"><canvas class="ap-js" aria-hidden="true"></canvas></div>
-  <div class="ap-phone phone"><div class="glass" role="img" aria-label="The app on a phone: the lamp, with colours to tap."><div class="ap-page" data-on><img src="../pages/clips/page-lamp.webp" width="804" height="1748" alt="" fetchpriority="high"></div></div></div>
-  <div class="ap-names names ap-js" role="group" aria-label="Pages of the app"><button type="button" aria-pressed="true">Lamp<i></i></button><button type="button" aria-pressed="false">Coaster<i></i></button><button type="button" aria-pressed="false">Timer<i></i></button><button type="button" aria-pressed="false">History<i></i></button><button type="button" aria-pressed="false">Light<i></i></button><button type="button" aria-pressed="false">Hours<i></i></button></div>
+  <div class="ap-phone phone"><div class="glass" role="img" aria-label="The app on a phone: the coaster, the sips of today and the next one."><div class="ap-page" data-on><picture><source media="(prefers-reduced-motion: reduce)" srcset="../pages/clips/page-coaster-still.webp"><img src="../pages/clips/page-coaster.webp" width="804" height="1748" alt="" fetchpriority="high"></picture></div></div></div>
+  <div class="ap-names names ap-js" role="group" aria-label="Pages of the app"><button type="button" aria-pressed="true">Coaster<i></i></button><button type="button" aria-pressed="false">Timer<i></i></button><button type="button" aria-pressed="false">History<i></i></button><button type="button" aria-pressed="false">Light<i></i></button><button type="button" aria-pressed="false">Hours<i></i></button><button type="button" aria-pressed="false">Lamp<i></i></button></div>
  </div>
 </section>
 
@@ -93,10 +95,10 @@
 </section>
 
 <!-- 3  two coasters -->
-<section id="two" data-chapter="Two coasters" data-ground="grey" data-arrive="line">
+<section id="two" data-chapter="Several coasters" data-ground="grey" data-arrive="line">
  <i class="lid" aria-hidden="true"></i>
  <div class="in">
-  <div class="ap-tell"><h2 class="title">Two coasters.<br> One app.</h2><p class="say">One at home, one at the office, each with its own settings.</p><p class="small">From somewhere else it needs Wi-Fi and the free mailbox from the set-up. The app is for iPhone and Mac.</p></div>
+  <div class="ap-tell"><h2 class="title">Two coasters.<br> One app.</h2><p class="say">One at home, one at the office, each with its own settings.</p><p class="small">From far away it needs Wi-Fi and a free online mailbox (HiveMQ). <a href="../usage/#mailbox">You set it up once</a>.</p></div>
   <figure class="ap-one a"><img src="../pages/pics/top/blue.webp" width="1000" height="1000" alt="A coaster, glowing blue." loading="lazy" decoding="async"><figcaption>Office</figcaption></figure>
   <figure class="ap-one b"><img src="../pages/pics/top/off.webp" width="1000" height="1000" alt="" loading="lazy" decoding="async"><img class="lit" src="../pages/pics/top/blue.webp" width="1000" height="1000" alt="A second coaster. Its light goes out and on again with its switch in the app." loading="lazy" decoding="async"><figcaption>Home</figcaption></figure>
   <div class="ap-phone phone"><div class="glass film"><img src="../pages/clips/page-two.webp" width="804" height="1748" alt="The app with two coasters, each with its own switch." loading="lazy" decoding="async"><video data-src="../pages/clips/page-two.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div></div>
@@ -117,8 +119,8 @@
     <p class="msg" role="status"></p>
   </form>
   <div class="under">
-    <p class="prices">Prices will be unveiled soon. <span>You get one email when they are out.</span></p>
-    <p class="small" id="privacy">We store only your email address. We use it to thank you for joining and to tell you when prices are out. <button type="button" class="leave">Leave the list</button></p>
+    <p class="prices">For iPhone and Mac. Prices will be unveiled soon. <span>Two emails at most: a thank‑you, and one when prices are out.</span></p>
+    <p class="small" id="privacy">We store your email address, and when and where on the site you joined. We use it only to thank you for joining and to tell you when prices are out. <button type="button" class="leave">Leave the list</button></p>
   </div>
   <a class="next" href="../usage/"><span><small>Next</small><b>Usage</b></span><img src="../pages/pics/next-usage.webp" width="480" height="300" alt="" loading="lazy" decoding="async"></a>
  </div>
@@ -127,6 +129,7 @@
 
 <footer>
   <p>The pictures show the design, drawn by computer. Details can still change.</p>
+  <p><a href="../app/">App</a> <a href="../usage/">Usage</a> <a href="../aluminium/">Aluminium</a> <a href="../inside/">Inside</a></p>
   <p><a href="../about/">About Ryvia</a> <a href="../#write">Write to us</a></p>
   <p>Made by Pranav</p>
 </footer>
