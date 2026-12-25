@@ -160,7 +160,7 @@ function make(el, i) {
   f.words = [['join', was], ['send', SAY.send], ['leave', SAY.leave]].map(([w, t]) => { const s = document.createElement('span'); s.className = 'w'; s.dataset.w = w; s.textContent = t; s.setAttribute('aria-hidden', 'true'); button.append(s); return s; });
   f.done = Object.assign(document.createElement('div'), { className: 'done', hidden: true, tabIndex: -1 });
   f.head = document.createElement('strong'); f.more = document.createElement('span'); f.off = Object.assign(document.createElement('button'), { type: 'button', className: 'off' });
-  const p = document.createElement('p'); p.append(f.more, ' ', f.off); f.done.append(f.head, p); el.append(f.done);
+  const p = document.createElement('p'); p.append(f.more); f.done.append(f.head, p); el.append(f.done);
   f.off.addEventListener('click', () => gone === f ? back() : turn(f));
   el.addEventListener('submit', e => { e.preventDefault(); submit(f); });
   field.addEventListener('input', () => {
