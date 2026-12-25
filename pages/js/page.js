@@ -22,7 +22,7 @@ export function film(v, { rate = 1 } = {}) {
 }
 
 /* ---------- chapters ---------- */
-const GROUND = { white: '#ffffff', grey: '#eff0f2', black: '#000000', blue: '#1ac6fe', warm: '#ffbd80', aqua: '#9afaff', split: '#ffffff' };
+const GROUND = { white: '#ffffff', grey: '#eff0f2', black: '#000000', blue: '#1ac6fe', ice: '#c8efff', aqua: '#9afaff', split: '#ffffff' };
 const all = $$('main > section'), groundOf = s => GROUND[s.dataset.ground] || GROUND.white;
 
 /** A chapter opens, once, in about a second: a sheet slides up, a circle of light grows, or a silver line draws across. */

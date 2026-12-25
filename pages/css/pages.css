@@ -18,7 +18,7 @@
 @media(max-width:899px){:root{--head:56px}}
 @media(orientation:portrait){:root{--t-1:min(11.4vw,7svh,6rem);--t-2:min(9.4vw,5.6svh,5rem);--t-say:clamp(1.0625rem,2.4vw,1.4rem)}}
 .is-night,main>section[data-ground=black]{--ink:#fff;--ink-2:#a3a5aa;--paper:#000}
-main>section:is([data-ground=blue],[data-ground=warm],[data-ground=aqua]){--ink-2:#22262a}
+main>section:is([data-ground=blue],[data-ground=ice],[data-ground=aqua]){--ink-2:#22262a}
 *,*::before,*::after{box-sizing:border-box}
 html{font-family:"Mona Sans","Ryvia fallback",Arial,sans-serif;font-stretch:125%;font-weight:400;letter-spacing:-.01em;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:none;overflow-x:clip}
 html.live{scroll-behavior:smooth}
@@ -101,12 +101,12 @@ html:not(.live):not(.calm) #where{display:none}
 }
 
 /* ---------- chapters: every one on its own ground. js/page.js opens them ----------
-   <section id data-chapter="Name" data-ground="white|grey|black|blue|warm" data-arrive="sheet|circle|line"><div class="in"> what stands in the window </div></section> */
+   <section id data-chapter="Name" data-ground="white|grey|black|blue|ice" data-arrive="sheet|circle|line"><div class="in"> what stands in the window </div></section> */
 main>section{position:relative;isolation:isolate;color:var(--ink);min-height:calc(var(--full) + var(--lap,0px) + var(--under,0px));scroll-margin-top:calc(var(--lap,0px)*-1);background:#fff}
 main>section[data-ground=grey]{background:#eff0f2;--paper:#eff0f2}
 main>section[data-ground=black]{background:#000}
 main>section[data-ground=blue]{background:#1ac6fe;--paper:#1ac6fe}
-main>section[data-ground=warm]{background:#ffbd80;--paper:#ffbd80}
+main>section[data-ground=ice]{background:#c8efff;--paper:#c8efff}
 main>section[data-ground=aqua]{background:#9afaff;--paper:#9afaff}
 main>section>.in{position:relative;height:var(--see);margin-top:var(--air);padding:var(--head) var(--m) 0}      /* exactly one window, header taken off */
 main>section>.in.long{height:auto;min-height:var(--see);padding-bottom:clamp(48px,9svh,110px)}                   /* as long as it needs */

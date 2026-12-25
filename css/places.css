@@ -6,7 +6,7 @@
 #places .pl-stage{position:absolute;left:0;right:0;top:var(--air,0px);height:100svh;color:var(--ink)}
 #places .pl-stage>*{position:absolute}
 #places .pl-ground{inset:calc(var(--air,0px)*-1) 0;background:#eff0f2}
-#places .pl-warm{inset:calc(var(--air,0px)*-1) 0;background:linear-gradient(#ffb27c,#ffc39a 45%,#e8a0a4);mix-blend-mode:multiply;opacity:0;will-change:opacity}
+#places .pl-warm{inset:calc(var(--air,0px)*-1) 0;background:linear-gradient(#a9c4f2,#c3d3f5 45%,#a5a9e0);mix-blend-mode:multiply;opacity:0;will-change:opacity}
 #places .pl-dusk{inset:calc(var(--air,0px)*-1) 0;background:#000;opacity:0;will-change:opacity}
 
 /* the places */
@@ -19,7 +19,7 @@
 #places :is(.pl-sun,.pl-moon){background:#fff;-webkit-mask:url(../a/places/sun-home.webp) 0 0/100% 100%;mask:url(../a/places/sun-home.webp) 0 0/100% 100%}
 #places [data-n="1"]>:is(.pl-sun,.pl-moon){-webkit-mask-image:url(../a/places/sun-office.webp);mask-image:url(../a/places/sun-office.webp)}
 #places [data-n="1"]>.pl-sun.low{-webkit-mask-image:url(../a/places/sun-office.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);mask-image:url(../a/places/sun-office.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000)}
-#places .pl-sun.low{background:linear-gradient(#ffd59a 15%,#ffab62 55%,#ff8f45);opacity:0;-webkit-mask-image:url(../a/places/sun-home.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);mask-image:url(../a/places/sun-home.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);-webkit-mask-composite:source-in;mask-composite:intersect}
+#places .pl-sun.low{background:linear-gradient(#e6eeff 15%,#b9ccff 55%,#9aa8f0);opacity:0;-webkit-mask-image:url(../a/places/sun-home.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);mask-image:url(../a/places/sun-home.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);-webkit-mask-composite:source-in;mask-composite:intersect}
 #places .pl-moon{background:#7f9cd8;opacity:0}
 #places .pl-bounce{opacity:0;background:#ff7415;-webkit-mask:url(../a/places/bounce.webp) 0 0/100% 100%;mask:url(../a/places/bounce.webp) 0 0/100% 100%}
 #places [data-n="1"]>.pl-bounce{background:var(--c1)}#places [data-n="2"]>.pl-bounce{background:var(--c2)}

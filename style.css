@@ -112,9 +112,10 @@ main>section[data-ground=white]{background:#fff!important}
 main>section[data-ground=grey]{background:#eff0f2!important}
 main>section:is([data-ground=black],.is-night){--ink:#fff;--ink-2:#a3a5aa;--ink-3:#8b8d92;--paper:#000}
 main>section[data-ground=black]{background:#000!important}
-main>section:is([data-ground=blue],[data-ground=warm]){--ink-2:#26282b;--ink-3:#26282b}
+main>section:is([data-ground=blue],[data-ground=ice],[data-ground=silver]){--ink-2:#26282b;--ink-3:#26282b}
 main>section[data-ground=blue]{background:#1ac6fe!important}
-main>section[data-ground=warm]{background:#ffbd80!important}
+main>section[data-ground=ice]{background:#c8efff!important}
+main>section[data-ground=silver]{background:#dfe2e6!important}
 main>section:has(+section[data-arrive=sheet]){--under:44px}      /* what the next sheet will lie on: nothing of this chapter is covered */
 main>section[data-arrive=sheet]{--lap:44px;margin-top:-44px;border-top:44px solid transparent;border-radius:44px 44px 0 0}
 main>section:is(.wait,.opening:not(.by-line)){background:var(--was)!important}
