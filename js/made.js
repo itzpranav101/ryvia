@@ -49,12 +49,12 @@ function app() {
   function go(i, by = 1) {
     const from = clips[now], to = clips[i]; clearTimeout(wait); bar?.cancel(); bar = null; mark(now = i);
     if (from !== to) { from.pause(); if (!calm.matches) { const o = { duration: 760, easing: 'cubic-bezier(.3,0,.1,1)' }; from.style.zIndex = 0; to.style.zIndex = 1; from.animate([{ transform: 'none', visibility: 'visible' }, { transform: `translateX(${-28 * by}%)`, visibility: 'visible' }], o); to.animate([{ transform: `translateX(${100 * by}%)` }, { transform: 'none' }], o); } from.classList.remove('on'); }
-    to.classList.add('on'); if (calm.matches) return; load(i); load((i + 1) % 4); to.currentTime = 0;
+    to.classList.add('on'); if (calm.matches) return; load(i); load((i + 1) % clips.length); to.currentTime = 0;
     if (on) wait = setTimeout(() => { to.play().catch(() => { }); }, from === to ? 0 : 420);
   }
   clips.forEach((v, i) => {
     v.addEventListener('playing', () => { if (i !== now) return; const long = ((v.duration || 5) - v.currentTime) * 1000 + 700; bar?.cancel(); bar = names[i].animate([{ transform: `scaleX(${(v.currentTime / ((v.duration || 5) + .7)).toFixed(3)})` }, { transform: 'scaleX(1)' }], { duration: long, pseudoElement: '::after', fill: 'forwards' }); });
-    v.addEventListener('ended', () => { if (on && i === now) wait = setTimeout(() => go((i + 1) % 4), 700); });
+    v.addEventListener('ended', () => { if (on && i === now) wait = setTimeout(() => go((i + 1) % clips.length), 700); });
   });
   box.addEventListener('aside', () => bar?.pause());      // (kit/play.js holds the clip as well)
   names.forEach((b, i) => b.addEventListener('click', () => { if (i !== now) go(i, i > now ? 1 : -1); })); clips[0].classList.add('on');

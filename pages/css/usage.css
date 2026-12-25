@@ -167,18 +167,20 @@ html.calm .names button[aria-pressed=true] i{transform:none}
   #sip .title{font-size:var(--t-2);padding-top:clamp(6px,1.4svh,20px)}
 }
 /* the card of the app: it counts */
-.us-card{width:min(100%,28rem);margin-top:clamp(16px,4svh,40px);padding:clamp(12px,2.2svh,18px) 20px 12px;border-radius:26px;background:#fdfdfd;color:#0b0b0c;box-shadow:0 14px 44px rgb(11 60 70/.13),0 2px 8px rgb(11 60 70/.06);display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.us-card{width:min(100%,28rem);margin-top:clamp(16px,4svh,40px);padding:clamp(12px,2.2svh,18px) 20px 12px;border-radius:26px;background:#fdfdfd;color:#0b0b0c;box-shadow:0 14px 44px rgb(11 60 70/.13),0 2px 8px rgb(11 60 70/.06);display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center}
 .us-card p{font-size:15px;line-height:1.35;text-wrap:balance}.us-card b{font-weight:600}
 .us-count{display:grid;font-size:42px;line-height:1;font-weight:200!important;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .us-count span,.us-card p>span>span{grid-area:1/1;transition:opacity .35s,transform .6s var(--go)}
 .us-card p>span{display:grid}
-.us-count span:nth-child(2){opacity:0;transform:translateY(.45em)}
+.us-count span:not(:first-child){opacity:0;transform:translateY(.45em)}
 .us-card[data-done] .us-count span:nth-child(1){opacity:0;transform:translateY(-.45em)}
 .us-card[data-done] .us-count span:nth-child(2){opacity:1;transform:none}
+.us-card[data-more] .us-count span:nth-child(2){opacity:0;transform:translateY(-.45em)}.us-card[data-more] .us-count span:nth-child(3){opacity:1;transform:none}
+.us-more{align-self:start;padding:7px 13px;border-radius:99px;background:#0b0b0c;color:#fff;font:600 14px/1.25 var(--sys,system-ui);opacity:0;transition:opacity .3s,scale .15s}.us-card[data-done] .us-more{opacity:1}.us-card[data-tap] .us-more{scale:.9}
 /* under the number: the goal, what to do while it calls, what has happened */
 .us-card p>span>span{opacity:0}.us-card:not([data-call],[data-done]) p>span>span:nth-child(1),.us-card[data-call] p>span>span:nth-child(2),.us-card[data-done] p>span>span:nth-child(3){opacity:1}
 .us-card svg{grid-column:1/-1;width:100%;height:auto;overflow:visible;margin-top:4px}
-.us-new{opacity:0;transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(.2);transition:opacity .3s,transform .7s var(--go)}.us-card[data-done] .us-new{opacity:1;transform:none}
+.us-new{opacity:0;transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(.2);transition:opacity .3s,transform .7s var(--go)}.us-card[data-done] .us-new:not(.two),.us-card[data-more] .us-new{opacity:1;transform:none}
 .us-now{transition:opacity .3s}.us-card[data-done] .us-now{opacity:0}
 .us-card .us-hours{grid-column:1/-1;display:flex;position:relative;justify-content:space-between;font-size:14px;color:#4a4c50}
 .us-hours b{position:absolute;left:49%;translate:-50% 0;color:#0b0b0c}

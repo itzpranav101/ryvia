@@ -54,7 +54,7 @@ html:not(.live) #track .tr-end{opacity:1;visibility:visible}html:not(.live) #tra
 #track :is(.tr-disc,.tr-next) s{display:inline-block;width:.66em;text-align:center;text-decoration:none}
 #track .tr-disc span{display:block;font-size:1.220em;font-weight:450;line-height:1.24;letter-spacing:0;margin-top:.12em}
 #track .tr-disc b.long{font-size:3.700em;line-height:1.362}#track .tr-disc b.long s{width:auto;letter-spacing:-.01em}
-#track .tr-pane{top:70.300em;width:10.800em;height:7em;border-radius:2.400em;background:#fff;box-shadow:0 .9em 2em rgb(11 11 12/.06),0 0 .2em rgb(11 11 12/.07);text-align:center;line-height:1}
+#track .tr-pane{top:70.300em;width:7.900em;height:7em;border-radius:2.200em;background:#fff;box-shadow:0 .9em 2em rgb(11 11 12/.06),0 0 .2em rgb(11 11 12/.07);text-align:center;line-height:1}
 #track .tr-pane{display:grid;justify-items:center;align-content:center;gap:.7em}#track .tr-pane svg{width:2.300em}
 #track .tr-pane{font-weight:500}#track .tr-pane{font-size:1em}
 #track .tr-slot{left:2.8em;top:56.5em;width:34.6em;height:12.7em;border-radius:2.8em;background:#eceef1}

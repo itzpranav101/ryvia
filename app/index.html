@@ -62,13 +62,14 @@
 <nav id="where" aria-label="Chapters"></nav>
 
 <main>
-<!-- 1  six pages of the app; the coaster beside the phone answers. The last one is for the hand: five colours -->
+<!-- 1  seven pages of the app; the coaster beside the phone answers. The last one is for the hand: five colours -->
 <section id="pages" data-chapter="In the app" data-ground="white">
  <i class="lid" aria-hidden="true"></i>
  <div class="in">
   <div class="ap-head"><h1 class="title">The app</h1><p class="say">For iPhone and Mac.</p></div>
   <div class="ap-tell words" aria-live="polite">
    <div class="w" data-on><h2 class="title"><span class="line"><span>When is</span></span><span class="line"><span>the next sip?</span></span></h2><p class="say f">The app shows it. Lift, drink, put back: it counts by itself.</p></div>
+   <div class="w"><h2 class="title"><span class="line"><span>Took two sips?</span></span></h2><p class="say f">Had a coffee? Add any drink with a tap.</p></div>
    <div class="w"><h2 class="title"><span class="line"><span>Set a timer.</span></span></h2><p class="say f">Turn the ring in the app. The coaster shows the time left.</p></div>
    <div class="w"><h2 class="title"><span class="line"><span>Every sip,</span></span><span class="line"><span>one line.</span></span></h2><p class="say f">Look back at your day, or your week.</p></div>
    <div class="w"><h2 class="title"><span class="line"><span>Its own light</span></span><span class="line"><span>for every hour.</span></span></h2><p class="say f">Chirp and vibration too, each with its own switch.</p></div>
@@ -77,11 +78,34 @@
   </div>
   <div class="ap-ring" role="img" aria-label="The coaster from above. Its light follows the phone."><i class="wave" aria-hidden="true"></i><img src="../pages/pics/top/off.webp" width="1000" height="1000" alt="" decoding="async"><canvas class="ap-js" aria-hidden="true"></canvas></div>
   <div class="ap-phone phone"><div class="glass" role="img" aria-label="The app on a phone: the coaster, the sips of today and the next one."><div class="ap-page" data-on><picture><source media="(prefers-reduced-motion: reduce)" srcset="../pages/clips/page-coaster-still.webp"><img src="../pages/clips/page-coaster.webp" width="804" height="1748" alt="" fetchpriority="high"></picture></div></div></div>
-  <div class="ap-names names ap-js" role="group" aria-label="Pages of the app"><button type="button" aria-pressed="true">Coaster<i></i></button><button type="button" aria-pressed="false">Timer<i></i></button><button type="button" aria-pressed="false">History<i></i></button><button type="button" aria-pressed="false">Light<i></i></button><button type="button" aria-pressed="false">Hours<i></i></button><button type="button" aria-pressed="false">Lamp<i></i></button></div>
+  <div class="ap-names names ap-js" role="group" aria-label="Pages of the app"><button type="button" aria-pressed="true">Coaster<i></i></button><button type="button" aria-pressed="false">Drinks<i></i></button><button type="button" aria-pressed="false">Timer<i></i></button><button type="button" aria-pressed="false">History<i></i></button><button type="button" aria-pressed="false">Light<i></i></button><button type="button" aria-pressed="false">Hours<i></i></button><button type="button" aria-pressed="false">Lamp<i></i></button></div>
  </div>
 </section>
 
-<!-- 2  light or dark: one edge through the window -->
+<!-- 2  any drink: eight drinks on a line. A tap empties one, and its sips stand up as lines -->
+<section id="drinks" data-chapter="Any drink" data-ground="silver" data-arrive="sheet">
+ <i class="lid" aria-hidden="true"></i>
+ <div class="in">
+  <div class="dr-tell"><h2 class="title">Any drink<br> counts.</h2><p class="say">The coaster counts by itself. Add what it didn’t see<span>: a second sip, or a coffee elsewhere</span>.</p></div>
+  <div class="dr-day">
+   <div class="dr-top"><p class="dr-num" aria-hidden="true">10</p><p class="dr-of"><b>of 16 sips</b><span class="dr-note" aria-live="polite">Tap a drink</span></p><button type="button" class="dr-undo ap-js" disabled>Undo</button></div>
+   <div class="dr-lines" aria-hidden="true"></div>
+   <p class="dr-key small"><span>Counted by the coaster</span><span>Added by you</span></p>
+  </div>
+  <ul class="dr-row" aria-label="Drinks">
+   <li><button type="button" data-n="1" data-c="w" aria-label="Extra sip, 1 sip"><svg viewBox="0 0 40 40" aria-hidden="true"><clipPath id="d-sip"><path d="M20 4C23 10.5 31 17.5 31 24.5A11 11 0 0 1 9 24.5C9 17.5 17 10.5 20 4Z"/></clipPath><g transform="translate(0 0)"><g clip-path="url(#d-sip)"><path class="wet" style="--down:12.0px" d="M-24 24.8q8-2.400 16 0t16 0t16 0t16 0t16 0t16 0V60H-24Z"/></g><path d="M20 4C23 10.5 31 17.5 31 24.5A11 11 0 0 1 9 24.5C9 17.5 17 10.5 20 4Z"/></g></svg><b>Extra sip</b><small>+1 sip</small></button></li>
+   <li><button type="button" data-n="4" data-c="w" aria-label="Glass, 4 sips"><svg viewBox="0 0 40 40" aria-hidden="true"><clipPath id="d-glass"><path d="M9.5 6L30.5 6L27.85 32.02Q27.5 35.5 24 35.5L16 35.5Q12.5 35.5 12.15 32.02Z"/></clipPath><g transform="translate(0 1.5)"><g clip-path="url(#d-glass)"><path class="wet" style="--down:17.6px" d="M-24 18.4q8-2.400 16 0t16 0t16 0t16 0t16 0t16 0V60H-24Z"/></g><path d="M9.5 6L30.5 6L27.85 32.02Q27.5 35.5 24 35.5L16 35.5Q12.5 35.5 12.15 32.02Z"/></g></svg><b>Glass</b><small>4 sips</small></button></li>
+   <li><button type="button" data-n="15" data-c="w" aria-label="Bottle, 15 sips"><svg viewBox="0 0 40 40" aria-hidden="true"><clipPath id="d-bottle"><path d="M16 10H24V12.5C24 16 28.5 16.5 28.5 20V34Q28.5 37 25.5 37H14.5Q11.5 37 11.5 34V20C11.5 16.5 16 16 16 12.5Z"/></clipPath><g transform="translate(0 0)"><g clip-path="url(#d-bottle)"><path class="wet" style="--down:17.6px" d="M-24 20.0q8-2.400 16 0t16 0t16 0t16 0t16 0t16 0V60H-24Z"/></g><path d="M16 10H24V12.5C24 16 28.5 16.5 28.5 20V34Q28.5 37 25.5 37H14.5Q11.5 37 11.5 34V20C11.5 16.5 16 16 16 12.5Z"/><path d="M16.6 3.5H23.4A1.6 1.6 0 0 1 25 5.1V8.4A1.6 1.6 0 0 1 23.4 10H16.6A1.6 1.6 0 0 1 15 8.4V5.1A1.6 1.6 0 0 1 16.6 3.5Z"/></g></svg><b>Bottle</b><small>15 sips</small></button></li>
+   <li><button type="button" data-n="5" data-c="c" aria-label="Coffee, 5 sips"><svg viewBox="0 0 40 40" aria-hidden="true"><clipPath id="d-coffee"><path d="M8 14.5L27 14.5L26.33 27.51Q26 34 19.5 34L15.5 34Q9 34 8.67 27.51Z"/></clipPath><g transform="translate(0 3)"><g clip-path="url(#d-coffee)"><path class="wet" style="--down:14.4px" d="M-24 20.0q8-2.400 16 0t16 0t16 0t16 0t16 0t16 0V60H-24Z"/></g><path d="M8 14.5L27 14.5L26.33 27.51Q26 34 19.5 34L15.5 34Q9 34 8.67 27.51Z"/><path d="M27 18C35 17 35 28.5 26.2 28.5M14 10C11.6 8 16.4 6 14 4M21 10C18.6 8 23.4 6 21 4"/></g></svg><b>Coffee</b><small>5 sips</small></button></li>
+   <li><button type="button" data-n="5" data-c="t" aria-label="Tea, 5 sips"><svg viewBox="0 0 40 40" aria-hidden="true"><clipPath id="d-tea"><path d="M6.5 15.5H29.5C29.5 26 25 31 18 31C11 31 6.5 26 6.5 15.5Z"/></clipPath><g transform="translate(0 1)"><g clip-path="url(#d-tea)"><path class="wet" style="--down:11.6px" d="M-24 20.0q8-2.400 16 0t16 0t16 0t16 0t16 0t16 0V60H-24Z"/></g><path d="M6.5 15.5H29.5C29.5 26 25 31 18 31C11 31 6.5 26 6.5 15.5Z"/><path d="M29.2 18C35.5 17 35 25.5 26.4 26M9.5 36H26.5M18 10C15.6 8 20.4 6 18 4"/></g></svg><b>Tea</b><small>5 sips</small></button></li>
+   <li><button type="button" data-n="3" data-c="j" aria-label="Juice, 3 sips"><svg viewBox="0 0 40 40" aria-hidden="true"><clipPath id="d-juice"><path d="M11 10.5L29 10.5L27.23 33.01Q27 36 24 36L16 36Q13 36 12.77 33.01Z"/></clipPath><g transform="translate(0 1)"><g clip-path="url(#d-juice)"><path class="wet" style="--down:18.8px" d="M-24 17.6q8-2.400 16 0t16 0t16 0t16 0t16 0t16 0V60H-24Z"/></g><path d="M11 10.5L29 10.5L27.23 33.01Q27 36 24 36L16 36Q13 36 12.77 33.01Z"/><path d="M19 29L24 5.5L29 3.5"/></g></svg><b>Juice</b><small>3 sips</small></button></li>
+   <li><button type="button" data-n="4" data-c="m" aria-label="Milk, 4 sips"><svg viewBox="0 0 40 40" aria-hidden="true"><clipPath id="d-milk"><path d="M11 16.5H29V35Q29 37 27 37H13Q11 37 11 35Z"/></clipPath><g transform="translate(0 0)"><g clip-path="url(#d-milk)"><path class="wet" style="--down:15.2px" d="M-24 22.4q8-2.400 16 0t16 0t16 0t16 0t16 0t16 0V60H-24Z"/></g><path d="M11 16.5H29V35Q29 37 27 37H13Q11 37 11 35Z"/><path d="M11 16.5L14.5 9H25.5L29 16.5M14.5 9V4.5H25.5V9"/></g></svg><b>Milk</b><small>4 sips</small></button></li>
+   <li><button type="button" data-n="7" data-c="s" aria-label="Soft drink, 7 sips"><svg viewBox="0 0 40 40" aria-hidden="true"><clipPath id="d-soft"><path d="M14.5 4.5H25.5L28.5 9V32L25.5 36.5H14.5L11.5 32V9Z"/></clipPath><g transform="translate(0 0.5)"><g clip-path="url(#d-soft)"><path class="wet" style="--down:21.2px" d="M-24 16.0q8-2.400 16 0t16 0t16 0t16 0t16 0t16 0V60H-24Z"/></g><path d="M14.5 4.5H25.5L28.5 9V32L25.5 36.5H14.5L11.5 32V9Z"/><path d="M11.5 9H28.5M11.5 32H28.5"/></g></svg><b>Soft drink</b><small>7 sips</small></button></li>
+  </ul>
+ </div>
+</section>
+
+<!-- 3  light or dark: one edge through the window -->
 <section id="look" data-chapter="Light or dark" data-ground="black" data-arrive="circle">
  <i class="lid" aria-hidden="true"></i>
  <div class="in">
@@ -94,7 +118,7 @@
  </div>
 </section>
 
-<!-- 3  two coasters -->
+<!-- 4  two coasters -->
 <section id="two" data-chapter="Several coasters" data-ground="grey" data-arrive="line">
  <i class="lid" aria-hidden="true"></i>
  <div class="in">

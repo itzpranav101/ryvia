@@ -8,6 +8,7 @@ Status: not on sale yet, no price announced. The app works, and the first coaste
 
 - Reminds you with light. Every 15 minutes, 30 minutes, 1 hour or 2 hours. You choose. The light stays until your bottle is back.
 - Counts sips. A sensor in the middle notices when the bottle is lifted and put back. Every sip starts the countdown again.
+- Any drink. Extra sips, glasses, whole bottles, coffee, tea, juice, milk and other drinks can be added by hand in the app, and undone.
 - Timers and alarms. Set them in the app. The ring of light shows the time that is left.
 - Is a lamp. One colour, or moving light such as Northern lights, Fireplace or Ocean. Each part of the day can have its own.
 - Can be silent. No chirp, only light and a soft vibration.
@@ -20,6 +21,8 @@ A body with raised, rounded corners, designed in anodised aluminium. A black dis
 ## Questions
 
 **Does my bottle fit?** It is made for bottles with a base about 7.5 cm (3 in) wide. The bottle itself needs nothing special.
+
+**Can I add a drink by hand?** Yes. Took two sips, or drank away from your desk? Tap Drink in the app and add an extra sip, a glass, a whole bottle, coffee, tea, juice, milk or anything else. You can undo it.
 
 **Does it measure how much I drink?** No. It counts sips: lifted, put back, one sip. It does not weigh the water. You choose how many sips a day are your goal.
 

@@ -96,7 +96,7 @@ if (!live()) $('#sip .us-card').toggleAttribute('data-done', true);
 if (live()) {
   const box = $('#sip'), film = $('.us-sip', box), say = $$('.title span', box), card = $('.us-card', box), clips = new URL('../clips/', import.meta.url).href;
   const CALL = .95, AT = [CALL, 3.3, 5.8], BACK = 7.6;      // seconds: the light calls; lift, drink, put back; the light has gone down, now the sip counts
-  let v = null, stop = null, end = 0, shown = 0;
+  let v = null, stop = null, end = 0, shown = 0, done = 0;
   const load = () => { v = document.createElement('video'); v.muted = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true; v.preload = 'auto'; v.src = clips + 'u-sip.mp4'; v.addEventListener('playing', () => { v.classList.add('on'); film.classList.add('runs'); }); film.append(v); if (exact) v.requestVideoFrameCallback(frame); };
   const exact = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
   const paint = t => { shown = t; };
@@ -110,6 +110,7 @@ if (live()) {
     if (v.ended) { end += dt; if (end > 2.4) { v.classList.remove('on'); } if (end > 3.1) { end = shown = 0; v.currentTime = 0; v.play().catch(() => { }); } } else if (on && !exact) paint(t);
     say.forEach((s, k) => s.toggleAttribute('data-on', !on || v.ended || t < CALL || t >= AT[k]));
     card.toggleAttribute('data-done', v.ended ? end < 2.4 : on && t >= BACK); card.toggleAttribute('data-call', on && !v.ended && t >= CALL && t < BACK);
+    done = card.hasAttribute('data-done') ? done + dt : 0; card.toggleAttribute('data-tap', done > 1.05 && done < 1.3); card.toggleAttribute('data-more', done > 1.2);      // took two: one more with a tap
   };
   new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); atRest().then(() => { if (!v) load(); }); } }, { rootMargin: '100% 0px' }).observe(box);
   say.forEach(s => s.toggleAttribute('data-on', true));
