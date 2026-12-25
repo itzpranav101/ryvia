@@ -2,7 +2,7 @@
 
 > Ryvia is a smart coaster for your water bottle. It glows when it’s time to drink, counts each sip in its app, shows timers and alarms with light, and works as a lamp. Say RIV-ee-uh.
 
-Status: not on sale yet, no price announced. The app works, and the first coasters are being built. The pictures show the design, drawn by computer. There is a waitlist at https://ryvia.xyz/#join.
+Status: not on sale yet, no price announced. The app works, and the first coasters are being built. The pictures show the design, drawn by computer. There is a waitlist at https://ryvia.xyz/#join. Contact: hello@ryvia.xyz.
 
 ## What it does
 
@@ -33,6 +33,8 @@ A body with raised, rounded corners, designed in anodised aluminium. A black dis
 **Does the coaster have a screen?** No. The coaster has light. Numbers are in the app.
 
 **When can I buy it, and what does it cost?** Not yet. The app works, and the first coasters are being built. Prices will be unveiled soon.
+
+**How do I reach Ryvia?** Write to hello@ryvia.xyz, or use the form at https://ryvia.xyz/#write.
 
 ## Pages
 

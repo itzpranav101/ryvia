@@ -1,8 +1,8 @@
 // write.js : a question, suggestion or comment. "It's sent" appears only after the script has said that the message is kept.
 const SAY = {
   empty: 'Please write something first.', bare: 'Without an email we cannot answer you. Add it, or send it anyway.', anyway: 'Send anyway', email: 'Please check the email address, or leave it empty.',
-  offline: 'No connection. Your words are still here, so just try again.', slow: 'No answer yet. Your words are still here, so just try again.',
-  down: 'That did not work. Please try again in a minute.', file: 'This works when the page is online.',
+  offline: 'No connection. Your words are still here, so just try again.', slow: 'No answer yet. Your words are still here. Try again, or write to hello@ryvia.xyz.',
+  down: 'That did not work. Try again, or write to hello@ryvia.xyz.', file: 'This works when the page is online.',
 };
 for (const form of document.querySelectorAll('form[data-write]')) {
   const box = form.closest('.write'), sent = box.querySelector('.sent'), msg = form.querySelector('.msg'), button = form.querySelector('.btn');

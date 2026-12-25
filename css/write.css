@@ -33,3 +33,4 @@
 @keyframes sent{from{opacity:0;translate:0 18px}}
 @media(max-width:899px){.write{grid-template-columns:minmax(0,1fr);gap:34px;margin-top:12svh}.write form,.write .sent{grid-column:1;grid-row:2;max-width:none}.write .send{flex-wrap:wrap}}
 @media(max-width:520px){.write fieldset{gap:6px}.write fieldset span{padding:0 15px;font-size:15px}.write .btn{width:100%}}
+.write .mailto{margin-top:14px}.write .mailto a{position:relative;color:var(--ink);white-space:nowrap}.write .mailto a::after{content:"";position:absolute;inset:-13px -6px}

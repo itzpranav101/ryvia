@@ -234,6 +234,8 @@ footer{position:relative;background:#fff;color:var(--ink-2);padding:20px var(--m
 .pages-too a:first-child{margin-left:-6px}
 html[data-lay=phone] footer{display:block}
 html[data-lay=phone] footer p+p{margin-top:2px}
+@media(max-width:1399px){footer{flex-wrap:wrap}footer p:first-child{flex-basis:100%}}
+@media(max-width:374px){html[data-lay=phone] footer p.pages-too{white-space:normal}footer .pages-too a,footer .pages-too a:first-child{padding:6px 16px 6px 0;margin:0}}
 
 /* ---------- reduced motion, and no JavaScript: the same page, standing still ---------- */
 html:not(.live) #open .hint,html:not(.live):not(.calm) #hand{display:none}
