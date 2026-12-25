@@ -1,0 +1,137 @@
+/* several coasters: a phone in the middle, a home on the left, an office on the right, told by the light alone. The day turns into the evening while one looks.
+   1em of the phone (--e) is ten points of the app. --cw: width of a coaster; h, o, b: where home, office and bedroom stand */
+#places{padding:0;overflow:clip;height:calc(var(--full,100svh) + var(--lap,0px));min-height:0;--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;--c0:#ff8a1e;--c1:#10bccb;--c2:#c08bff;
+  --top:84px;--ph:min(100svh - var(--top) - clamp(16px,3.6svh,40px),800px);--e:calc(var(--ph)/89.4);--side:calc((100vw - 42.2*var(--e))/2 - var(--m) - 22px);
+  --cw:min(var(--side)*.72,40svh);--hx:calc(var(--m) + var(--side)*.5);--hy:66svh;--ox:calc(100vw - var(--hx));--oy:var(--hy);--bw:calc(var(--cw)*.5);--bx:calc(100vw - var(--m) - var(--side)*.44);--by:calc((var(--top) + var(--hy) - var(--cw)*.29)*.5 - var(--bw)*.2);--px:50vw;--py:var(--top)}
+#places .pl-stage{position:absolute;left:0;right:0;top:var(--air,0px);height:100svh;color:var(--ink)}
+#places .pl-stage>*{position:absolute}
+#places .pl-ground{inset:calc(var(--air,0px)*-1) 0;background:#eff0f2}
+#places .pl-warm{inset:calc(var(--air,0px)*-1) 0;background:linear-gradient(#ffb27c,#ffc39a 45%,#e8a0a4);mix-blend-mode:multiply;opacity:0;will-change:opacity}
+#places .pl-dusk{inset:calc(var(--air,0px)*-1) 0;background:#000;opacity:0;will-change:opacity}
+
+/* the places */
+#places .pl-room{width:calc(var(--cw)*3.185);aspect-ratio:760/720;translate:-50% -70%;pointer-events:none}
+#places :is(.pl-room,.pl-co)[data-n="0"]{left:var(--hx);top:var(--hy)}
+#places :is(.pl-room,.pl-co)[data-n="1"]{left:var(--ox);top:var(--oy)}
+#places :is(.pl-room,.pl-co)[data-n="2"]{left:var(--bx);top:var(--by);--cw:var(--bw)}
+#places .pl-room>i{position:absolute;inset:0;will-change:transform,opacity}
+#places .pl-shade{background:url(../a/places/shade.webp) 0 0/100% 100%}
+#places :is(.pl-sun,.pl-moon){background:#fff;-webkit-mask:url(../a/places/sun-home.webp) 0 0/100% 100%;mask:url(../a/places/sun-home.webp) 0 0/100% 100%}
+#places [data-n="1"]>:is(.pl-sun,.pl-moon){-webkit-mask-image:url(../a/places/sun-office.webp);mask-image:url(../a/places/sun-office.webp)}
+#places [data-n="1"]>.pl-sun.low{-webkit-mask-image:url(../a/places/sun-office.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);mask-image:url(../a/places/sun-office.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000)}
+#places .pl-sun.low{background:linear-gradient(#ffd59a 15%,#ffab62 55%,#ff8f45);opacity:0;-webkit-mask-image:url(../a/places/sun-home.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);mask-image:url(../a/places/sun-home.webp),radial-gradient(ellipse 15.6% 9.7% at 50% 70%,transparent 84%,#000);-webkit-mask-composite:source-in;mask-composite:intersect}
+#places .pl-moon{background:#7f9cd8;opacity:0}
+#places .pl-bounce{opacity:0;background:#ff7415;-webkit-mask:url(../a/places/bounce.webp) 0 0/100% 100%;mask:url(../a/places/bounce.webp) 0 0/100% 100%}
+#places [data-n="1"]>.pl-bounce{background:var(--c1)}#places [data-n="2"]>.pl-bounce{background:var(--c2)}
+
+/* the coasters: kit/ring.js draws each of them in turn, by day laid on the paper, in the evening added to the dark */
+#places .pl-co{width:calc(var(--cw)/.46);aspect-ratio:4/3;translate:-50% -50%;pointer-events:none;mix-blend-mode:multiply;will-change:transform}
+#places .pl-co.night{mix-blend-mode:screen;will-change:auto}
+#places .pl-co>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+#places.on .pl-still{display:none}
+#places .pl-gl{left:0;top:0;width:calc(var(--cw)/.46);aspect-ratio:4/3;visibility:hidden;pointer-events:none}#places .pl-gl+div{display:none!important}
+#places .pl-wire{pointer-events:none;left:0;top:0}
+
+/* the phone, drawn after the page "Your coasters" of the app */
+#places .pl-phone{left:var(--px);top:var(--py);width:42.2em;height:89.4em;margin-left:-21.1em;font-size:var(--e);font-family:var(--sys);font-stretch:100%;letter-spacing:-.012em;-webkit-user-select:none;user-select:none}
+#places .pl-body{position:absolute;inset:-1em}
+#places .pl-frame{position:absolute;inset:1em;border-radius:6.9em;background:#0b0b0c;box-shadow:0 0 0 .22em #c9ccd0,0 0 0 .3em #8f9398,0 3em 6em rgb(11 11 12/.16),0 .8em 2em rgb(11 11 12/.10)}
+#places .pl-glass{position:absolute;inset:1em;border-radius:5.9em;overflow:hidden;background:#000;isolation:isolate}
+#places .pl-glass>*{position:absolute}
+#places .pl-page{inset:0;background:linear-gradient(#dcdddf,#e3e4e5 45%,#e4e4e5)}
+#places .pl-page.night{background:linear-gradient(#0f1116,#07080b 55%,#0b0c10);opacity:0}
+#places :is(.pl-app,.pl-tags){inset:0}
+#places .pl-mini{position:absolute;left:0;top:0;width:35.8em;height:26.85em;margin:-13.425em 0 0 -17.9em;mix-blend-mode:multiply}
+#places .night>.pl-mini{mix-blend-mode:screen}
+#places .pl-mini canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#places .pl-tags b{position:absolute;left:0;top:0;width:12em;margin:-.55em 0 0 -6em;text-align:center;color:#fff;font:300 2.3em/1 "Mona Sans","Ryvia fallback",sans-serif;font-stretch:125%;letter-spacing:-.03em;opacity:0}
+#places .pl-bar{left:0;right:0;top:0;height:6.2em}
+#places .pl-bar b{position:absolute;left:3em;top:1.32em;width:4em;font-size:1.72em;line-height:1.2;font-weight:600}
+#places .pl-bar b span{position:absolute;left:0;top:0;transition:opacity .5s}#places .pl-bar b span+span{opacity:0}
+#places.eve .pl-bar b span{opacity:0}#places.eve .pl-bar b span+span{opacity:1}
+#places .pl-bar i{position:absolute;left:50%;top:1.4em;width:12.5em;height:3.7em;margin-left:-6.25em;border-radius:2em;background:#000}
+#places .pl-bar svg{position:absolute;right:2.9em;top:2.5em;width:7.8em;display:block;fill:currentColor}
+#places .pl-head{left:.82em;right:.82em;top:2.42em;font:300 3.4em/1.2 "Mona Sans","Ryvia fallback",sans-serif;font-stretch:125%;letter-spacing:-.045em;white-space:nowrap}
+#places .pl-head span{position:absolute;right:0;top:.55em;font:600 .5em/1.2 var(--sys);font-stretch:100%;letter-spacing:-.012em}
+#places .pl-sum{left:1.65em;top:7.3em;font-size:1.7em;line-height:1.3;height:1.3em}
+#places .pl-sum span{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;transition:opacity .35s}
+#places .pl-sum .is{opacity:.62;transition-delay:.12s}
+#places .pl-more{left:2.8em;right:2.8em;top:77em;display:flex;gap:1em}
+#places .pl-more span{flex:1;height:2.95em;display:grid;place-items:center;font-size:1.7em;font-weight:500;border-radius:2em;background:rgb(255 255 255/.42);box-shadow:0 .5em 1.4em rgb(11 11 12/.08),inset 0 0 0 .06em rgb(255 255 255/.75);white-space:nowrap}
+#places.eve .pl-more span{background:rgb(255 255 255/.13);box-shadow:inset 0 0 0 .06em rgb(255 255 255/.24)}
+#places .pl-grip{left:13em;right:13em;bottom:.85em;height:.5em;border-radius:1em;background:currentColor;opacity:.72}
+
+/* the rows: laid out twice as large, so that they stay sharp when one of them steps out */
+#places .pl-list{position:absolute;inset:0;pointer-events:none}
+#places .pl-row{position:absolute;left:21.1em;top:72.9em;width:0;height:0;opacity:0;will-change:transform,opacity;transform:scale(.5)}
+#places .pl-in{position:absolute;font-size:2em;left:-17.3em;top:-2.6em;width:34.6em;height:5.2em}
+#places .pl-in::before{content:"";position:absolute;inset:-1.1em -1.7em;border-radius:2.6em;background:rgb(255 255 255/.94);box-shadow:0 1.4em 3.6em rgb(11 11 12/.16),0 0 .3em rgb(11 11 12/.10);opacity:var(--plate,0)}
+#places.eve .pl-in::before{background:#25272c;box-shadow:inset 0 0 0 .07em rgb(255 255 255/.22),0 1.4em 3.6em rgb(0 0 0/.6)}
+#places .pl-in>*{position:absolute}
+#places .pl-tint{left:0;top:.6em;width:.4em;height:4em;border-radius:1em;background:currentColor;opacity:1}
+#places .pl-tint::after{content:"";position:absolute;inset:0;border-radius:1em;background:var(--c0);transition:opacity .4s}
+#places [data-n="1"] .pl-tint::after{background:var(--c1)}#places [data-n="2"] .pl-tint::after{background:var(--c2)}
+#places .pl-tint{background:color-mix(in srgb,currentColor 34%,transparent)}
+#places .pl-row.off .pl-tint::after{opacity:0}
+#places .pl-in b{left:.9em;top:.2em;font:400 2em/1.2 "Mona Sans","Ryvia fallback",sans-serif;font-stretch:125%;letter-spacing:-.03em;white-space:nowrap}
+#places .pl-say{left:1.2em;top:1.92em;font-size:1.5em;line-height:1.3}
+#places .pl-say span{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;transition:opacity .35s}
+#places .pl-say .is{opacity:.64;transition-delay:.12s}
+#places .pl-in button{all:unset;position:absolute;box-sizing:border-box;right:0;top:1em;width:5.4em;height:3.2em;border-radius:2em;background:color-mix(in srgb,var(--ink) 18%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:1em}
+#places .pl-in button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ink);opacity:0;transition:opacity .3s}
+#places .pl-in button::after{content:"";position:absolute;inset:-1.75em -1.6em}
+#places .pl-in button i{position:absolute;left:.3em;top:.3em;width:2.6em;height:2.6em;border-radius:50%;background:#8b8c8f;transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
+#places .pl-in button i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--paper,#fff);opacity:0;transition:opacity .3s}
+#places .pl-in button[aria-checked=true]::before,#places .pl-in button[aria-checked=true] i::after{opacity:1}
+#places .pl-in button[aria-checked=true] i{transform:translateX(2.2em)}
+#places .pl-in button:focus-visible{outline:.25em solid var(--ink);outline-offset:.35em;box-shadow:0 0 0 .9em var(--light)}
+#places.free .pl-in button{pointer-events:auto}
+#places .pl-finger{position:absolute;left:0;top:0;width:6em;height:6em;margin:-3em 0 0 -3em;border-radius:50%;opacity:0;z-index:3;pointer-events:none;background:rgb(150 158 174/.58);box-shadow:inset 0 0 0 .22em rgb(255 255 255/.9),0 .3em 1.4em rgb(0 0 0/.45);will-change:transform,opacity}
+
+/* the words */
+#places .pl-l{display:block;overflow:hidden;overflow:clip;padding:.1em .07em .2em;margin:-.1em -.07em -.2em}
+#places .pl-l>span{display:block}
+#places.on .pl-l>span{transform:translateY(calc(100% + .7em));transition:transform .35s cubic-bezier(.5,0,.8,.4)}
+#places.on .in .pl-l>span,#places.on .in.pl-l>span{transform:none;transition:transform 1s cubic-bezier(.16,1,.3,1)}
+#places.on .in .pl-l+.pl-l>span{transition-delay:.09s}
+#places .pl-words{left:var(--m);top:var(--tp);width:var(--side);pointer-events:none}
+#places :is(.pl-words,.pl-name,.pl-bar,.pl-head,.pl-sum,.pl-more,.pl-row,.pl-grip){color:var(--ink);transition:color .6s}
+#places .mo-t{line-height:1;margin-left:-.04em;white-space:nowrap}
+#places .pl-tell{position:relative;margin-top:min(2vw,2.6svh)}
+#places .mo-lead{position:absolute;left:0;top:0;width:100%;max-width:24em;margin:0;line-height:1.42;text-wrap:balance}
+#places.on .mo-lead{opacity:0;transform:translateY(.6em);transition:opacity .25s,transform 0s .25s}
+#places.on .mo-lead.in{opacity:1;transform:none;transition:opacity .6s .2s,transform .9s cubic-bezier(.16,1,.3,1) .2s}
+#places .pl-name{text-align:center;transition:opacity .8s,color .6s;width:calc(var(--cw)*1.4);margin-left:calc(var(--cw)*-.7);pointer-events:none}
+#places .pl-name b{font-weight:300;font-size:clamp(1.3rem,min(2.1vw,3.8svh),2.2rem);letter-spacing:-.04em;line-height:1.1}
+#places .pl-name p{font-size:clamp(.875rem,min(1.12vw,2.1svh),1.1rem);line-height:1.35;color:var(--ink-2);margin-top:.12em;transition:color .6s}
+#places .pl-name[data-n="0"]{left:var(--hx);top:calc(var(--hy) + var(--cw)*.42)}
+#places .pl-name[data-n="1"]{left:var(--ox);top:calc(var(--oy) + var(--cw)*.42)}
+#places .pl-name[data-n="2"]{left:var(--bx);top:calc(var(--by) + var(--bw)*.44)}
+#places:not(.on) :is(.mo-lead:not(:last-child),.pl-co.night,.pl-name[data-n="2"],.pl-row[data-n="2"],.pl-finger){display:none}
+#places:not(.on) :is(.pl-say span:first-child,.pl-sum span:nth-child(3)){opacity:.64}#places:not(.on) .pl-app:not(.night) .pl-mini{left:11.5em;top:27.7em;scale:.92;background:url(../a/places/home.webp) 0 0/100% 100%}#places:not(.on) .pl-app:not(.night) .pl-mini+.pl-mini{left:31.1em;top:38.4em;scale:.96;background-image:url(../a/places/office.webp)}
+#places:not(.on) .pl-tags b{opacity:.94;transform:translate(5em,12.04em) rotate(-2deg) scale(.92,.61)}#places:not(.on) .pl-tags b+b{transform:translate(13.52em,16.7em) rotate(-2deg) scale(.96,.63)}#places:not(.on) .pl-tags b+b+b{display:none}
+#places:not(.on) .pl-row{opacity:1}#places:not(.on) .pl-row[data-n="0"]{transform:translateY(-6.7em) scale(.5)}
+#places .pl-name.off{opacity:.74}
+
+/* the upright window: the phone rises from below and fades where its list ends; the coasters stand above it, as on the app's own page. .two: no room for a third, .bare: none for the two buttons (places.js sets them) */
+@media(max-width:899px) and (max-aspect-ratio:1/1),(max-aspect-ratio:100/115){
+#places{--faded:1;--fl:52;--down:0;--fs:var(--tt);--ts:var(--tl);--rows:2;--fit:.64;--top:var(--tp);--a:calc(var(--top) + 2*var(--fs) + 1.6svh + var(--rows)*1.42*var(--ts) + 8px);
+  --e:calc(min(100vw - 40px,470px)/42.2);--py:calc(100svh - 12px - 89.4*var(--e));--z:calc(var(--py) + (var(--fl) + var(--down))*var(--e));--cw:min(44vw,(var(--z) - var(--a))*var(--fit),340px);
+  --hx:calc(var(--m) + var(--cw)*.52);--hy:calc(var(--a) + var(--cw)*.34);--ox:calc(100vw - var(--m) - var(--cw)*.5);--oy:calc(var(--z) - var(--cw)*.27);--bw:calc(var(--cw)*.46);--bx:calc(100vw - var(--m) - var(--bw)*.7);--by:calc((var(--hy) + var(--oy))*.5 - var(--cw)*.05)}
+#places.two{--fl:58.7;--fit:1.05}#places.bare{--down:7.8}
+#places .pl-body{-webkit-mask:linear-gradient(transparent calc((var(--fl) + var(--down) - 1)*1em),rgb(0 0 0/.12) calc((var(--fl) + var(--down) + 2)*1em),rgb(0 0 0/.55) calc((var(--fl) + var(--down) + 6)*1em),#000 calc((var(--fl) + var(--down) + 12)*1em));mask:linear-gradient(transparent calc((var(--fl) + var(--down) - 1)*1em),rgb(0 0 0/.12) calc((var(--fl) + var(--down) + 2)*1em),rgb(0 0 0/.55) calc((var(--fl) + var(--down) + 6)*1em),#000 calc((var(--fl) + var(--down) + 12)*1em))}
+#places .pl-frame{box-shadow:0 0 0 .22em #c9ccd0,0 0 0 .3em #8f9398}
+/* the light of the office stays below the coaster at home */
+#places .pl-room[data-n="1"]{--from:calc(var(--cw)*2.44 - var(--oy) + var(--hy));-webkit-mask:linear-gradient(transparent var(--from),#000 calc(var(--from) + var(--cw)*.55));mask:linear-gradient(transparent var(--from),#000 calc(var(--from) + var(--cw)*.55))}
+#places .pl-words{right:var(--m);width:auto;top:var(--top)}
+#places .pl-tell{margin-top:1.6svh}#places .mo-lead{max-width:none}#places .pl-wide{display:none}
+#places .pl-in b{font-size:max(2em,34px)}#places .pl-say{font-size:max(1.62em,28px);top:1.76em}
+#places .pl-name{width:auto;margin:0;transform:translateY(-50%)}#places .pl-name b{font-size:clamp(1.25rem,5vw,2.2rem)}#places .pl-name p{font-size:clamp(.875rem,2.2vw,1.2rem);max-width:12.5em;text-wrap:balance}
+#places .pl-name[data-n="0"]{left:calc(var(--hx) + var(--cw)*.62);top:var(--hy);text-align:left}
+#places .pl-name[data-n="1"]{left:var(--m);top:var(--oy);text-align:left}
+#places .pl-name[data-n="2"]{left:auto;right:calc(var(--m) + var(--bw)*1.42);top:var(--by);text-align:right}
+#places.bare .pl-more{display:none}#places.two [data-n="2"]:is(.pl-co,.pl-room,.pl-row,.pl-name){display:none!important}
+}
+@media(max-width:350px){#places{--rows:3}#places :is(.pl-in b,.pl-say){margin-top:-8px}}
+
+html[data-lay=low] #places{--top:60px}

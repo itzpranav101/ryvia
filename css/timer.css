@@ -1,0 +1,110 @@
+/* the timer and the alarms: one coaster from above, its light is the hand of the clock. Lengths on the dial are millimetres of the coaster: --u is one of them (timer.js reads it from .tm-dial) */
+#timer{--g:cubic-bezier(.16,1,.3,1);--on:#0b0b0c;--off:#fff;--low:clamp(20px,5.4svh,60px);position:relative;padding:0;height:calc(var(--full,100lvh) + var(--lap,0px) + var(--under,0px));min-height:420px;overflow:clip;background:#fff;color:var(--on)}
+#timer.dark{--on:#fff;--off:#000}
+main>section#timer:not(.wait,.opening){background:#fff!important}      /* .tm-room makes it dark, as fast as the light in the canvas */
+#timer .tm-room{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#timer .tm-stage{position:absolute;left:0;right:0;top:var(--air,0px);height:100svh;min-height:420px}
+#timer .tm-live{position:absolute;left:0;top:0;opacity:0;max-width:none}
+#timer .tm-live.on{opacity:1}
+#timer .tm-live+div:not(.tm-box){display:none!important}          /* ring.js would put a still of its own there; this scene has one */
+#timer .tm-box{position:absolute;inset:72px 0 max(26px,42px - var(--air,0px));container-type:size;pointer-events:none}
+#timer .tm-dial,#timer .tm-digits{--u:min(100cqh/168,24.6cqw/78)}
+#timer .tm-dial{position:absolute;left:50%;top:50%;width:calc(100*var(--u));height:0}
+#timer .tm-dial>*{position:absolute;left:0;top:0}
+#timer .tm-still{position:absolute;left:calc(-115*var(--u));top:calc(-115*var(--u));width:calc(230*var(--u));height:auto;max-width:none;display:block}
+#timer .tm-live.on~.tm-box picture{visibility:hidden}
+
+/* light that runs out over the desk */
+#timer .tm-wave{width:calc(200*var(--u));height:calc(200*var(--u));margin:calc(-100*var(--u));border-radius:50%;opacity:0;will-change:transform,opacity;pointer-events:none;background:radial-gradient(closest-side,rgb(var(--c)/0) 54%,rgb(var(--c)/.04) 60%,rgb(var(--c)/.14) 67%,rgb(var(--c)/.28) 74%,rgb(var(--c)/.36) 80%,rgb(var(--c)/.28) 86%,rgb(var(--c)/.13) 92%,rgb(var(--c)/.03) 97%,rgb(var(--c)/0) 100%);--c:255 170 70}
+
+/* sixty fine lines: minutes for the timer, and every fifth an hour for the alarms */
+#timer .tm-ticks{width:0;height:0;color:var(--on)}
+#timer .tm-ticks>b{position:absolute;left:0;top:0;width:0;height:0;transform:rotate(var(--a)) translateY(calc(68*var(--u)))}
+#timer .tm-ticks i{position:absolute;left:-.75px;top:0;width:1.5px;height:calc(6*var(--u));background:currentColor;opacity:.22;transform-origin:50% 0;border-radius:1px}
+#timer .tm-ticks>b:nth-child(5n+1) i{height:calc(10*var(--u));width:2px;left:-1px}
+
+/* what the hand takes hold of */
+#timer .tm-hit{width:calc(196*var(--u));height:calc(196*var(--u));margin:calc(-98*var(--u));border-radius:50%;pointer-events:auto;touch-action:pan-y pinch-zoom;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#timer .tm-hit.held,#timer .tm-hit.held *{cursor:grabbing}
+#timer .tm-grip{position:absolute;inset:4%;border-radius:50%;outline:0;box-shadow:none}
+#timer .tm-grip:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+#timer :is(.tm-knob,.tm-mark){position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}
+#timer .tm-knob::before,#timer .tm-mark::before{content:"";position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;touch-action:none}
+#timer .tm-knob{touch-action:none}
+#timer .tm-mark{touch-action:none;outline:0!important;box-shadow:none!important;color:rgb(var(--c));opacity:0;visibility:hidden}
+#timer .tm-mark i{position:absolute;left:-1.5px;top:calc(-8*var(--u));width:3px;height:calc(16*var(--u));border-radius:3px;background:currentColor;transform:rotate(var(--a))}
+#timer .tm-mark span{position:absolute;top:0;color:#fff;font-size:clamp(15px,min(1.5vw,2.7svh),22px);line-height:1;letter-spacing:-.02em;font-weight:400;white-space:nowrap;transform:translate(var(--sx),-50%);font-variant-numeric:lining-nums}
+#timer .tm-mark:focus-visible::before{outline:2px solid #fff}
+#timer.dark .tm-mark{visibility:visible}
+#timer.dark :is(.tm-knob,.tm-grip){visibility:hidden}
+
+/* the digits: the coaster stands between them like the colon of a clock */
+#timer .tm-digits{position:absolute;left:0;right:0;top:50%;height:0;font-size:min((50cqw - 86*var(--u) - var(--m) - 4px)/1.5,34svh);font-weight:200;line-height:1;letter-spacing:0;color:var(--on)}
+#timer .tm-big,#timer .tm-fine{position:absolute;top:-.52em;display:flex}
+#timer .tm-big{right:calc(50% + 86*var(--u))}#timer .tm-fine{left:calc(50% + 86*var(--u))}
+#timer .tm-colon{display:none;font-weight:inherit}
+#timer .tm-w{width:.75em;height:1em;overflow:hidden;overflow:clip;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+#timer .tm-w u{position:absolute;left:-.16em;right:-.16em;top:0;text-decoration:none;text-align:center;will-change:transform}
+#timer .tm-w s{display:block;height:1em;text-decoration:none}
+
+/* words */
+#timer .tm-say{pointer-events:none}
+#timer .mo-t{position:absolute;left:var(--m);top:var(--tp);margin:0 0 0 -.04em;line-height:1;color:var(--on);white-space:nowrap}
+#timer .mo-lead{position:absolute;left:var(--m);bottom:var(--low);margin:0;width:min(28vw,20em);max-width:none;text-wrap:balance;font-size:var(--tl);line-height:1.42;color:var(--on)}
+@media(min-aspect-ratio:1/1){#timer [data-of=alarms] .mo-lead{width:min(21vw,16em)}}
+#timer .tm-l{display:block;overflow:hidden;overflow:clip;padding:.1em .07em .22em;margin:-.1em -.07em -.22em}
+#timer .tm-l>span{display:block;transform:translateY(1.32em)}
+#timer .tm-p{display:block;text-wrap:balance;opacity:0;transform:translateY(.6em)}
+#timer .tm-p+.tm-p{margin-top:.35em}
+#timer [data-is=in] .tm-l>span{transform:none;transition:transform 1s var(--g)}
+#timer [data-is=in] .tm-l+.tm-l>span{transition-delay:.09s}
+#timer .tm-p.in{transform:none;opacity:1;transition:transform 1s var(--g),opacity .7s}
+#timer [data-is=out] .tm-l>span{transform:translateY(-1.32em);transition:transform .34s cubic-bezier(.6,0,.9,.4)}
+#timer [data-is=out] .tm-p{opacity:0;transform:none;transition:opacity .22s}
+
+#timer .tm-foot{position:absolute;right:var(--m);bottom:var(--low);display:grid;justify-items:end;gap:clamp(10px,2.4svh,20px)}
+#timer .tm-hints{position:relative;height:1.4em;width:16em;font-size:var(--tl);line-height:1.4;color:var(--on)}
+#timer .tm-hints p{position:absolute;right:0;top:0;margin:0;opacity:0;transition:opacity .3s;white-space:nowrap}
+#timer .tm-hints p.in{opacity:1;transition:opacity .8s}
+#timer .tm-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;height:46px;padding:3px;border-radius:99px;color:var(--on);isolation:isolate}
+#timer .tm-switch::before{content:"";position:absolute;inset:0;border-radius:99px;border:1px solid currentColor;opacity:.28}
+#timer .tm-switch>i{position:absolute;z-index:-1;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:99px;background:var(--on);transition:transform .55s var(--g),background-color .25s}
+#timer .tm-switch button{all:unset;box-sizing:border-box;position:relative;text-align:center;padding:0 22px;line-height:40px;font-size:16px;font-weight:500;letter-spacing:-.01em;cursor:pointer;color:var(--on);border-radius:99px;transition:color .25s;-webkit-tap-highlight-color:transparent}
+#timer .tm-switch button::after{content:"";position:absolute;inset:-4px 0}
+#timer .tm-switch button[aria-pressed=true]{color:var(--off)}
+#timer .tm-switch button:focus-visible{outline:2px solid var(--on);outline-offset:5px}
+#timer.alarms .tm-switch>i{transform:translateX(100%)}
+#timer :is(.tm-digits,.tm-ticks,.mo-t,.mo-lead,.tm-hints){transition:color .25s}
+
+/* upright windows: one under the other */
+@media(max-aspect-ratio:1/1){
+ #timer .tm-stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:var(--tp) 0 clamp(14px,3svh,44px);min-height:480px}
+ #timer .tm-say{grid-area:1/1;padding:0 var(--m);position:relative;z-index:1}
+ #timer :is(.mo-t,.mo-lead){position:static;width:auto}
+ #timer .tm-l{display:inline-block}
+ #timer .mo-t{white-space:normal}
+ #timer .mo-lead{margin-top:clamp(6px,1.4svh,20px);line-height:1.36;max-width:30em;text-wrap:pretty}
+ #timer .tm-p{text-wrap:pretty}#timer .tm-p+.tm-p{margin-top:0}
+ #timer .tm-box{position:relative;inset:auto;grid-area:2/1}
+ #timer .tm-dial,#timer .tm-digits{--fd:min(23cqw,17cqh,10rem);--u:min((100cqw - 24px)/162,(100cqh - var(--fd) - 14px)/170);--mid:min((100cqh - var(--fd)*.92)*.53,100cqh - var(--fd) - 85*var(--u) - 8px)}
+ #timer .tm-dial{top:calc(var(--mid))}
+ #timer .tm-digits{top:calc(var(--mid) + 85*var(--u) + 2px);height:var(--fd);font-size:var(--fd);display:flex;justify-content:center}
+ #timer :is(.tm-big,.tm-fine){position:static}
+ #timer .tm-colon{display:block;width:.3em;text-align:center;margin-top:-.04em}
+ #timer .tm-foot{grid-area:3/1;position:static;justify-items:center;gap:clamp(6px,1.5svh,16px);padding-top:4px}
+ #timer .tm-hints{width:auto;font-size:clamp(1.0625rem,2.2vw,1.25rem)}
+ #timer .tm-hints p{right:auto;left:0;transform:translateX(-50%)}
+}
+@media(max-height:460px) and (min-aspect-ratio:1/1){
+ #timer .tm-stage{min-height:0}#timer{min-height:0}#timer .tm-box{inset:46px 0 10px}#timer .mo-t{top:50px;font-size:min(9svh,3.6vw)}#timer .tm-switch{height:46px}
+ #timer .mo-lead{font-size:15px;line-height:1.35;bottom:14px}#timer .tm-foot{bottom:14px;gap:6px}
+}
+/* a Safari that does not know the measures of a box yet */
+@supports not (width:1cqw){
+ #timer .tm-dial,#timer .tm-digits{--u:min((100vh - 98px)/168,24.6vw/78)}#timer .tm-digits{font-size:min((50vw - 86*var(--u) - var(--m) - 4px)/1.5,34vh)}
+ @media(max-aspect-ratio:1/1){#timer .tm-dial,#timer .tm-digits{--fd:min(23vw,9vh);--u:min((100vw - 24px)/162,(100vh - 460px)/170)}#timer .tm-dial{top:calc(85*var(--u))}#timer .tm-digits{top:calc(170*var(--u) + 2px);font-size:var(--fd)}}
+}
+/* the finished picture, no play */
+html:not(.live) #timer :is(.tm-l>span,.tm-p){transition:none!important}
+html:not(.live):not([data-on]) #timer .tm-say[data-of=timer] :is(.tm-l>span,.tm-p){transform:none;opacity:1}
+html:not(.live):not([data-on]) #timer :is(.tm-foot,.tm-digits){display:none}

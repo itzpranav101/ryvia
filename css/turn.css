@@ -1,0 +1,39 @@
+/* (section#turn and not #turn: the hand of the first scene has had that id before) */
+/* the timeless piece: the coaster large on white paper, its words under it like the card beside a thing in a gallery */
+section#turn{--o:var(--air,0px);--w:min(1500px,112vw,calc((100svh - 190px)*2.25));position:relative;height:calc(var(--full) + var(--lap,0px) + var(--under,0px));min-height:360px;padding:0 var(--m);overflow:hidden;overflow:clip;background:#fff;left:auto;top:auto;width:auto;border-radius:0;cursor:auto;touch-action:auto;-webkit-user-select:auto;user-select:auto}
+section#turn .tn-box{position:absolute;left:50%;top:calc(var(--o) + (100svh - 74px)*.462);width:var(--w);aspect-ratio:2;transform:translate(-50%,-50%)}
+section#turn .tn-still,section#turn .tn-live{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}
+section#turn .tn-still{mix-blend-mode:multiply}
+section#turn .tn-live{opacity:0}
+section#turn .tn-live.on{opacity:1}
+section#turn[data-ready] picture{visibility:hidden}
+section#turn .tn-hand{position:absolute;inset:14% 12%;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;border-radius:40px;outline-offset:0}
+section#turn .tn-hand.held{cursor:grabbing}
+section#turn .tn-hand:focus-visible{outline:2px solid var(--ink);box-shadow:none}
+section#turn .tn-note{position:absolute;left:0;top:0;margin:0;width:0;height:0;opacity:0;pointer-events:none;will-change:transform,opacity;font-size:clamp(.8125rem,min(1.15vw,2.3vh),1.0625rem);line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+section#turn .tn-note i{position:absolute;left:-.5px;width:1px;height:var(--l);background:var(--ink)}
+section#turn .tn-note span{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap}
+section#turn .tn-note{--l:clamp(26px,6vh,64px)}
+section#turn .down i{top:0;transform-origin:0 0}section#turn .down span{top:calc(var(--l) + 9px)}
+section#turn .up i{bottom:0;transform-origin:0 100%}section#turn .up span{bottom:calc(var(--l) + 9px)}
+section#turn .tn-say{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--o) + var(--under,0px) + clamp(22px,5.4svh,60px));display:flex;justify-content:space-between;align-items:flex-end;gap:clamp(24px,4vw,70px);pointer-events:none}
+section#turn .mo-t{line-height:1;white-space:nowrap;margin-bottom:-.1em}
+section#turn .mo-lead{line-height:1.42;margin:0;max-width:27em;color:var(--ink)}
+section#turn .tn-line{display:inline-block;overflow:hidden;overflow:clip;vertical-align:bottom;padding:.1em .06em .2em;margin:-.1em -.06em -.2em}
+section#turn .mo-lead .tn-line{display:block}
+section#turn .tn-line>span{display:block}
+section#turn.tn .tn-line>span{transform:translateY(125%);transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
+section#turn.tn .tn-line.on>span{transform:none}
+section#turn .tn-hint{position:absolute;right:var(--m);bottom:calc(var(--o) + clamp(22px,5.4svh,60px) + var(--tt) + 8.5svh);margin:0;font-size:clamp(.8125rem,min(1.15vw,2.3vh),1.0625rem);line-height:1.3;letter-spacing:-.01em;color:var(--ink-2);opacity:0;transition:opacity .6s;pointer-events:none}
+section#turn .tn-hint.on{opacity:1}
+@media(max-width:899px) and (orientation:portrait){
+ section#turn{--from:calc(var(--tp) + 2*var(--tt) + 2.4svh + 4.4*var(--tl));--mid:calc(var(--o) + var(--from) + (100svh - var(--from))*.45);--w:min(127vw,calc((100svh - var(--from) - 90px)*1.9))}
+ section#turn .tn-box{top:var(--mid)}
+ section#turn .tn-say{display:block;top:calc(var(--o) + var(--tp));bottom:auto}
+ section#turn .mo-t{white-space:normal}section#turn .mo-t .tn-line{white-space:nowrap}
+ section#turn .mo-lead{margin-top:clamp(12px,2svh,24px);max-width:none;text-wrap:balance}
+ section#turn .mo-lead .tn-line{width:fit-content;max-width:100%}
+ section#turn .tn-hint{left:0;right:0;bottom:auto;top:calc(var(--mid) + var(--w)*.235);font-size:.9375rem;text-align:center}
+ section#turn .tn-note{font-size:clamp(.875rem,2vw,1.0625rem)}
+}
+@media(prefers-reduced-motion:reduce){section#turn .tn-hint{transition:none}}

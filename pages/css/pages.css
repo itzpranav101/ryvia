@@ -1,0 +1,244 @@
+/* pages.css : what Aluminium, Inside, App and Usage have in common. The only colour is the light of the coaster.
+   Letters and measures / header and menu / where am I / chapters / parts to use in a scene / the end of every page / the form / no motion */
+
+/* until Mona Sans is there: Arial, stretched until no line breaks differently (measured: 1.03 to 1.08 for the thin titles, 1.12 for text) */
+@font-face{font-family:"Ryvia fallback";font-weight:200 300;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");size-adjust:104%;ascent-override:105%;descent-override:31%;line-gap-override:0%}
+@font-face{font-family:"Ryvia fallback";font-weight:400 600;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");size-adjust:112%;ascent-override:97%;descent-override:29%;line-gap-override:0%}
+
+
+:root{
+  --m:max(clamp(20px,3.4vw,64px),(100vw - 1792px)/2,env(safe-area-inset-left),env(safe-area-inset-right));
+  --t-1:min(5.6vw,9.6svh,6rem);--t-2:min(4.6vw,8.2svh,4.9rem);--t-say:clamp(1.0625rem,min(1.5vw,2.6svh),1.4rem);--t-small:clamp(.875rem,1vw,1rem);
+  --ink:#0b0b0c;--ink-2:#4a4c50;--paper:#fff;--light:#1ac6fe;--light-soft:#c4effe;--go:cubic-bezier(.16,1,.3,1);--head:64px;
+  --top:env(safe-area-inset-top,0px);
+  --full:calc(100lvh + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));      /* a ground reaches under the bars of a phone */
+  --see:max(100svh,480px);                                                                     /* what lies on it stays between them */
+  --air:max(0px,calc((var(--full) - 100svh)/2));
+}
+@media(max-width:899px){:root{--head:56px}}
+@media(orientation:portrait){:root{--t-1:min(11.4vw,7svh,6rem);--t-2:min(9.4vw,5.6svh,5rem);--t-say:clamp(1.0625rem,2.4vw,1.4rem)}}
+.is-night,main>section[data-ground=black]{--ink:#fff;--ink-2:#a3a5aa;--paper:#000}
+main>section:is([data-ground=blue],[data-ground=warm],[data-ground=aqua]){--ink-2:#22262a}
+*,*::before,*::after{box-sizing:border-box}
+html{font-family:"Mona Sans","Ryvia fallback",Arial,sans-serif;font-stretch:125%;font-weight:400;letter-spacing:-.01em;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:none;overflow-x:clip}
+html.live{scroll-behavior:smooth}
+body{margin:0;overflow-x:clip}
+h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0;font-weight:inherit}
+ul,ol{list-style:none}
+button,input{font:inherit;font-stretch:inherit;letter-spacing:inherit;color:inherit}
+button,a,[role=slider]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+input{caret-color:var(--light)}
+img,video,canvas,svg{display:block;max-width:none}
+img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+::selection{background:var(--light-soft);color:#0b0b0c}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 8px var(--light);border-radius:6px}
+section:focus{outline:0;box-shadow:none}
+.title{font-weight:200;letter-spacing:-.045em;line-height:1;color:var(--ink);font-size:var(--t-2);margin-left:-.03em}
+h1.title{font-size:var(--t-1)}
+.say{font-size:var(--t-say);line-height:1.42;color:var(--ink);text-wrap:pretty}
+.small{font-size:var(--t-small);line-height:1.45;color:var(--ink-2)}
+.nb{white-space:nowrap}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;left:var(--m);top:14px;z-index:30;background:var(--ink);color:var(--paper);padding:11px 22px;border-radius:22px;text-decoration:none}
+.btn{appearance:none;border:0;border-radius:99px;height:56px;padding:0 28px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:500;white-space:nowrap;text-decoration:none;display:inline-grid;place-items:center;cursor:pointer;transition:box-shadow .2s,scale .2s}
+.btn:hover{box-shadow:0 0 0 6px color-mix(in srgb,var(--light) 35%,transparent)}
+.btn:focus-visible{border-radius:99px;box-shadow:0 0 0 8px var(--light)}.btn:active{scale:.98}
+main{display:block}
+
+/* ---------- header: lies free over the chapter, it has no ground of its own ---------- */
+#top{position:fixed;inset:var(--top) 0 auto;height:var(--head);padding:0 var(--m);z-index:20;display:flex;align-items:center;color:var(--ink);pointer-events:none;view-transition-name:top}
+#top :is(a,button){pointer-events:auto;text-decoration:none}
+#top .name{font-size:24px;font-weight:300;letter-spacing:-.045em;margin-right:auto;padding:8px 0}
+#top nav{display:flex;gap:clamp(16px,1.9vw,28px);margin-right:28px;font-size:15px}
+#top nav a{position:relative;height:44px;display:grid;align-items:center}
+#top nav a::after,.next b::after,#menu a::after{content:"";position:absolute;left:0;right:0;height:2px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s var(--go)}
+#top nav a::after{bottom:9px}
+:is(#top nav,#menu) a[aria-current]::after{transform:none}
+@media(hover:hover){#top nav a:hover::after,.next:hover b::after,#menu a:hover::after{transform:none}}
+#top .btn{height:40px;padding:0 20px;font-size:15px;position:relative}
+#top .btn::after{content:"";position:absolute;inset:-4px}
+html[data-joined] #top .btn{background:none;color:var(--ink);padding:0;box-shadow:none}
+#top .menu,#menu .close{appearance:none;border:0;background:none;color:var(--ink);font-size:17px;min-width:44px;height:44px;padding:0;cursor:pointer;text-align:right}
+#top .menu{display:none;margin-left:20px}
+@media(max-width:899px){html:is(.live,.calm) #top nav{display:none}html:is(.live,.calm) #top .menu{display:block}html:not(.live):not(.calm) #top .go{display:none}html:not(.live):not(.calm) #top nav{gap:14px;margin:0;font-size:14px}}
+@media(max-width:379px){#top .btn{padding:0 14px;font-size:14px}#top .menu{margin-left:14px}}
+/* the last chapter has the form itself */
+html[data-last] #top .go{opacity:0;visibility:hidden;pointer-events:none}
+#top .go{transition:opacity .25s,visibility 0s,box-shadow .2s,scale .2s}
+/* over a chapter that is half white and half black every letter takes the other side */
+#top[data-mix],#where[data-mix]{mix-blend-mode:difference;--ink:#fff;--paper:#000}
+#menu{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0 var(--m);border:0;background:#fff;color:#0b0b0c;--ink:#0b0b0c;overflow:hidden;overscroll-behavior:contain}
+#menu::backdrop{background:none}
+.live #menu[open]{animation:sheet .45s var(--go) both}
+.live #menu.out{animation:unsheet .28s ease-in both}
+@keyframes sheet{from{transform:translateY(-100%)}}@keyframes unsheet{to{transform:translateY(-100%)}}
+#menu .close{position:absolute;right:var(--m);top:calc(var(--top) + (var(--head) - 44px)/2)}
+#menu ul{padding-top:calc(var(--top) + var(--head) + 2svh);font-size:min(12vw,9svh);font-weight:200;letter-spacing:-.045em;line-height:1.28;width:max-content}
+#menu a{position:relative;display:block;width:max-content;text-decoration:none}
+#menu a::after{bottom:.1em}
+html.menu-open{overflow:hidden}
+
+/* ---------- where am I: ticks at the side, on small screens a line of pieces under the header ---------- */
+#where{position:fixed;z-index:19;right:0;top:50%;translate:0 -50%;width:var(--m);display:grid;color:var(--ink)}
+#where a{display:grid;place-items:center;height:26px;position:relative;text-decoration:none}
+#where a::after{content:"";width:18px;height:2px;border-radius:2px;background:currentColor;opacity:.3;transform:scaleX(.5);transition:transform .4s var(--go),opacity .4s}
+#where a:is(:hover,:focus-visible)::after,#where a[aria-current]::after{opacity:1;transform:none}
+#where span{position:absolute;right:calc(100% - 4px);padding:5px 12px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:14px;white-space:nowrap;opacity:0;visibility:hidden;transform:translateX(6px);transition:opacity .2s,transform .3s var(--go);pointer-events:none}
+#where a:is(:hover,:focus-visible) span{opacity:1;visibility:visible;transform:none}
+html:not(.live):not(.calm) #where{display:none}
+@media(max-width:899px){
+  #where{top:calc(var(--head) - 3px + var(--top));right:var(--m);left:var(--m);width:auto;translate:none;display:flex;gap:4px;pointer-events:none}
+  #where a{flex:1;height:2px}#where a::before,#where a::after{content:"";position:absolute;inset:0;width:auto;height:2px;border-radius:2px;background:currentColor}
+  #where a::before{opacity:.18}#where a::after{opacity:1!important;transform:scaleX(0)!important;transform-origin:0 50%;transition:transform .6s var(--go)}#where a.past::after{transform:none!important}#where span{display:none}
+}
+
+/* ---------- chapters: every one on its own ground. js/page.js opens them ----------
+   <section id data-chapter="Name" data-ground="white|grey|black|blue|warm" data-arrive="sheet|circle|line"><div class="in"> what stands in the window </div></section> */
+main>section{position:relative;isolation:isolate;color:var(--ink);min-height:calc(var(--full) + var(--lap,0px) + var(--under,0px));scroll-margin-top:calc(var(--lap,0px)*-1);background:#fff}
+main>section[data-ground=grey]{background:#eff0f2;--paper:#eff0f2}
+main>section[data-ground=black]{background:#000}
+main>section[data-ground=blue]{background:#1ac6fe;--paper:#1ac6fe}
+main>section[data-ground=warm]{background:#ffbd80;--paper:#ffbd80}
+main>section[data-ground=aqua]{background:#9afaff;--paper:#9afaff}
+main>section>.in{position:relative;height:var(--see);margin-top:var(--air);padding:var(--head) var(--m) 0}      /* exactly one window, header taken off */
+main>section>.in.long{height:auto;min-height:var(--see);padding-bottom:clamp(48px,9svh,110px)}                   /* as long as it needs */
+.bleed{position:absolute;inset:0;overflow:clip;z-index:-1}                                                     /* a picture that reaches to every edge of the ground */
+main>section[data-arrive=sheet]>.bleed{top:-44px;border-radius:44px 44px 0 0}
+main>section:has(+section[data-arrive=sheet]){--under:44px}
+main>section[data-arrive=sheet]{--lap:44px;margin-top:-44px;border-top:44px solid transparent;border-radius:44px 44px 0 0}
+main>section[data-arrive=sheet]>.lid{border-radius:44px 44px 0 0}
+main>section:is(.wait,.opening){background:var(--was)!important}
+main>section.wait{background-clip:padding-box!important}
+main>section:is(.wait,.opening)>:not(.ground){opacity:0!important}
+.ground{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.ground.sheet{top:-44px;border-radius:44px 44px 0 0}
+.ground.circle{inset:auto;left:calc(50% - 50px);top:calc(24svh - 50px);width:100px;height:100px;border-radius:50%;box-shadow:0 0 3px 1.2px #fff,0 0 7px 3px var(--light)}
+.ground.line{transform-origin:0 0}
+.ground.cover{z-index:4}
+.ground.silver{bottom:auto;height:3px;z-index:0;background:linear-gradient(90deg,#9a9da2,#f4f5f6 30%,#b4b7bb 55%,#fff 80%,#85888d);transform-origin:0 0}
+.lid{position:sticky;z-index:3;top:0;display:block;height:calc(var(--head) + var(--top));margin-bottom:calc((var(--head) + var(--top))*-1);background:linear-gradient(var(--paper) 78%,transparent);pointer-events:none}      /* what runs away under the header fades out: for long chapters */
+
+/* ---------- to use in a scene ---------- */
+/* words that rise out of their own line, .words > .w, one of them has data-on */
+.words{position:relative;display:grid}
+.words>.w{grid-area:1/1;align-self:start}
+.line{display:block;overflow:hidden;overflow:clip;padding:.12em .08em .24em;margin:-.12em -.08em -.24em}
+.line>span{display:block}
+.live .w .line>span{transform:translateY(1.4em);transition:transform .3s ease-in}
+.live .w[data-on] .line>span{transform:none;transition:transform .9s var(--go) .2s}
+.live .w[data-on] .line:nth-child(2)>span{transition-delay:.29s}
+.live .w[data-on] .line:nth-child(3)>span{transition-delay:.38s}
+.live .w[data-gone] .line>span{transform:translateY(-1.4em)}
+.live .w .f{opacity:0;transition:opacity .2s}
+.live .w[data-on] .f{opacity:1;transition:opacity .6s .45s}
+.live .w:not([data-on]){visibility:hidden;transition:visibility 0s .3s}
+/* a row of names to choose from. --k 0...1 on a button fills its line of light */
+.names{display:flex;flex-wrap:wrap;gap:0 26px;font-size:clamp(17px,1.2vw,19px)}
+.names button{all:unset;box-sizing:border-box;position:relative;min-height:44px;display:grid;align-items:center;cursor:pointer;color:var(--ink-2);white-space:nowrap;transition:color .25s;-webkit-tap-highlight-color:transparent}
+.names button::before{content:"";position:absolute;inset:0 -8px}
+.names button i{position:absolute;left:0;right:0;bottom:6px;height:2px;border-radius:2px;background:var(--now,var(--light));transform:scaleX(0);transform-origin:0 50%}
+.names button::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;border-radius:2px;background:currentColor;opacity:0;transition:opacity .25s}
+.names button[aria-pressed=true]{color:var(--ink)}
+.names button[aria-pressed=true]::after{opacity:.16}
+@media(hover:hover){.names button:hover{color:var(--ink)}}
+.names button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 8px var(--light);border-radius:6px}
+/* a film: the picture lies under it and is seen until the film really runs */
+.film{position:relative;overflow:hidden}
+.film :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film video{opacity:0}.film video.on{opacity:1}
+/* the phone, --pw wide */
+.phone{position:relative;width:var(--pw);height:calc(var(--pw)*2.1741);border-radius:calc(var(--pw)*.145);background:#f3f3f4;
+  box-shadow:0 0 0 calc(var(--pw)*.021) #0b0b0c,0 0 0 calc(var(--pw)*.0275) #8d9096,0 0 0 calc(var(--pw)*.031) #d9dbdf,0 calc(var(--pw)*.09) calc(var(--pw)*.2) rgb(11 11 12/.16),0 calc(var(--pw)*.02) calc(var(--pw)*.05) rgb(11 11 12/.12)}
+.glass{position:absolute;inset:0;border-radius:inherit;overflow:hidden;isolation:isolate}
+.glass :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.is-night .phone{background:#0d0f12;box-shadow:0 0 0 calc(var(--pw)*.021) #050506,0 0 0 calc(var(--pw)*.0275) #55585e,0 0 0 calc(var(--pw)*.031) #2a2c30}
+
+/* ---------- the end of every page: the waitlist, where to next, the footer: one window ---------- */
+#join>.in{display:flex;flex-direction:column;height:auto;min-height:calc(var(--see) - var(--foot,64px))}
+#join .title{font-size:min(8.4vw,13.5svh,9rem);margin-top:clamp(16px,5svh,64px);white-space:nowrap}
+#join form{margin-top:min(3.4svh,40px)}
+#join .under{display:flex;justify-content:space-between;gap:20px 40px;margin-top:18px}
+#join .prices{font-size:clamp(17px,2.2svh,20px);line-height:1.42}
+#join .prices span{display:block}
+#join #privacy{max-width:31em}
+.leave{appearance:none;border:0;background:none;padding:12px 0;margin:-12px 0;color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;cursor:pointer;white-space:nowrap}
+.leave:hover{color:var(--ink)}
+html:not(.live):not(.calm) .leave{display:none}
+#join .ring{position:absolute;left:50%;top:50%;width:100vmax;aspect-ratio:1;margin:-50vmax 0 0 -50vmax;border-radius:50%;opacity:0;pointer-events:none;z-index:-1;background:radial-gradient(closest-side,transparent 72%,var(--light) 95%,transparent)}
+.live #join .ring.go{animation:ring 1.9s linear}
+@keyframes ring{0%{transform:scale(.1);opacity:.75}20%{transform:scale(1.02);opacity:.42}50%{transform:scale(1.68);opacity:.18}100%{transform:scale(2);opacity:0}}
+.next{position:relative;display:flex;align-items:flex-end;gap:clamp(18px,2.4vw,40px);width:max-content;max-width:100%;margin-top:auto;padding:24px 0 clamp(10px,2.6svh,28px);text-decoration:none}
+.next>span{display:block}
+.next small{display:block;font-size:var(--t-small);color:var(--ink-2)}
+.next b{position:relative;display:block;font-size:var(--t-2);font-weight:200;letter-spacing:-.045em;line-height:1.2}
+.next b::after{bottom:0}
+.next img{width:auto;height:clamp(96px,22svh,230px);mix-blend-mode:multiply}
+@media(orientation:portrait){.next>span{flex:none}.next img{flex:0 1 auto;min-width:0;object-fit:contain;object-position:0 100%}}
+@media(orientation:portrait){#join .title{font-size:min(13.6vw,8.4svh,6.4rem)}#join form{margin-top:min(26px,2.6svh)}#join .under{display:block;margin-top:14px}#join .prices{font-size:17px}#join .prices span{display:inline}#privacy{margin-top:8px}.next img{height:clamp(84px,17svh,260px)}}
+footer{position:relative;background:#fff;color:var(--ink-2);padding:16px var(--m) calc(20px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 40px;font-size:var(--t-small);line-height:1.45}
+footer a{position:relative;display:inline-block;margin-right:20px}footer a::after{content:"";position:absolute;inset:-12px -6px}
+@keyframes up{from{transform:translateY(1.32em)}}@keyframes out{to{transform:translateY(-1.32em)}}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+
+/* ---------- the form ---------- */
+.join[data-form]{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:end;margin:0;--h:56px;--b:56px}
+.join[data-form].big{--h:88px;--b:64px;column-gap:28px}
+.join[data-form]>.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.join[data-form]>label{grid-area:1/1;align-self:start;height:var(--h);display:flex;align-items:center;font-size:18px;color:var(--ink-2);pointer-events:none;transform-origin:0 0;transition:transform .2s var(--go);z-index:1;margin:0}
+.join[data-form]>input[type=email]{grid-area:1/1;box-sizing:border-box;width:100%;min-width:0;height:var(--h);margin:0;padding:16px 0 0;border:0;border-radius:0;appearance:none;outline:0;font:inherit;font-stretch:inherit;font-size:18px;letter-spacing:-.01em;color:var(--ink);
+  background:linear-gradient(var(--light),var(--light)) 0 calc(100% - 1.5px)/0 3px no-repeat;box-shadow:inset 0 -1.5px 0 var(--ink);transition:background-size .5s var(--go),box-shadow .2s}
+.join[data-form]>input[type=email]:focus{background-size:100% 3px;box-shadow:inset 0 -1.5px 0 var(--ink)}
+.join[data-form]>input[type=email]:-webkit-autofill{-webkit-text-fill-color:var(--ink);transition:background-color 99999s}
+.join[data-form]>label:has(~input:focus),.join[data-form]>label:has(~input:not(:placeholder-shown)),.join[data-form]>label:has(~input:-webkit-autofill){transform:translateY(-16px) scale(.7778)}
+.join[data-form][data-state=error]>input[aria-invalid=true]{box-shadow:inset 0 -3px 0 var(--ink);background-size:0 3px}
+.join.big[data-form]>input[type=email],.join.big[data-form]>label{font-size:clamp(1.5rem,2.6vw,2.6rem);font-weight:300;letter-spacing:-.025em}
+.join.big[data-form]>input[type=email]{padding-top:22px;box-shadow:inset 0 -2px 0 var(--ink);background-position:0 calc(100% - 2px);background-size:0 4px}
+.join.big[data-form]>input[type=email]:focus{background-size:100% 4px}
+.join.big[data-form][data-state=error]>input[aria-invalid=true]{background-size:0 4px}
+.join.big[data-form]>label:has(~input:focus),.join.big[data-form]>label:has(~input:not(:placeholder-shown)),.join.big[data-form]>label:has(~input:-webkit-autofill){transform:translateY(-6px) scale(.5)}
+.join[data-form]>.btn{grid-area:1/2;height:var(--b);align-self:end;display:grid;place-items:center;overflow:clip}
+.join.big[data-form]>.btn{align-self:center}
+.join[data-form]>.btn .w{grid-area:1/1;visibility:hidden;transform:translateY(130%)}
+.join[data-form]>.btn .w[data-out]{animation:out .26s ease-in;visibility:hidden}
+.join[data-form]>.btn .w[data-on]{visibility:visible;transform:none;transition:transform .5s var(--go)}
+.join[data-state=sending]>.btn{cursor:progress}
+.join[data-form]>.msg{position:absolute;left:0;top:calc(100% + 11px);margin:0;font-size:var(--t-small);line-height:1.4;color:var(--ink)}
+.join.big[data-form]>.msg{top:calc(100% + 18px);font-size:20px;line-height:1.42}
+/* the sentence takes the place of the line under the form, so that nothing moves */
+.join[data-form]:has(>.msg:not(:empty))+:not(.under),.join[data-form]:has(>.msg:not(:empty))+.under>.prices{visibility:hidden}
+.join[data-form]:is([data-state=joined],[data-state=left])>.msg{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.join[data-form]:is([data-state=joined],[data-state=left])+*,.join[data-form]:is([data-state=joined],[data-state=left])+.under>.prices{visibility:visible}
+.join[data-form]:is([data-state=joined],[data-state=left])>:is(input,label,.btn,.btn .w){visibility:hidden}
+.join[data-form]:is([data-state=joined],[data-state=left])>.btn .w{visibility:hidden}
+.join[data-form]>.done{grid-area:1/1/2/3;align-self:center;outline:0;letter-spacing:-.01em}
+.join[data-form]>.done[hidden]{display:none}
+.join[data-form][data-state=joined]+.under>.prices span{visibility:hidden}      /* the answer above says it already */
+.join[data-form]>.done:focus-visible{outline:0;box-shadow:none}
+.join[data-form]>.done strong{display:block;font-size:26px;font-weight:300;letter-spacing:-.035em;line-height:1.15}
+.join[data-form]>.done p{margin:3px 0 0;font-size:16px;line-height:1.4}
+.join.big[data-form]>.done strong{font-size:clamp(1.75rem,3.4vw,3.4rem);font-weight:200;letter-spacing:-.045em;line-height:1.05}
+.join.big[data-form]>.done p{margin-top:8px;font-size:18px}
+.join[data-form] .off{all:unset;cursor:pointer;color:var(--ink-2);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;position:relative;white-space:nowrap}
+.join[data-form] .off::before{content:"";position:absolute;inset:-12px -8px}
+.join[data-form] .off:hover{color:var(--ink)}
+.join[data-form] .off:focus-visible{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 8px var(--light);border-radius:4px}
+.live .join[data-state=joined]>.done strong{animation:up .6s var(--go) both}
+.live .join[data-form]>.done{overflow:clip;overflow-clip-margin:12px}
+@media(max-width:899px){
+  .join[data-form]{grid-template-columns:minmax(0,1fr);row-gap:10px}
+  .join[data-form]>.btn{grid-area:2/1;width:100%;box-sizing:border-box}
+  .join[data-form]>.done{grid-area:1/1/3/2}
+  .join.big[data-form]{--h:64px;--b:60px}
+  .join.big[data-form]>input[type=email]{padding-top:18px}
+  .join.big[data-form]>label:has(~input:focus),.join.big[data-form]>label:has(~input:not(:placeholder-shown)){transform:translateY(-6px) scale(.6)}
+  .join[data-form]>.msg{top:calc(100% + 3px);line-height:1.28}
+  .join.big[data-form]>.msg{font-size:17px;line-height:1.42}
+}
+@media(min-width:900px){.join.big[data-form]>.msg{max-width:calc(100vw - 2*var(--m) - 31*var(--t-small) - 32px)}}
+
+
+/* ---------- less motion, or no JavaScript: finished pictures, nothing moves ---------- */
+.live .calm-only,html:not(.live) .live-only{display:none!important}
+html:not(.live) .words{display:block}html:not(.live) .words>.w+.w{margin-top:20px}
+html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

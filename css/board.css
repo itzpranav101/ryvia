@@ -1,0 +1,27 @@
+/* the circuit board: its parts land, the ring of light comes on, it turns by itself, and by hand */
+section#board{--o:var(--air,0px);--w:min(1240px,104vw,calc((100svh - 190px)*1.62));position:relative;height:calc(var(--full) + var(--lap,0px) + var(--under,0px));min-height:360px;padding:0 var(--m);overflow:hidden;overflow:clip;background:#fff}
+section#board::before{content:"";position:absolute;top:var(--o);width:0;height:0}      /* where the visible part begins, for board.js */
+section#board .bd-box{position:absolute;left:50%;top:calc(var(--o) + (100svh - 60px)*.47);width:var(--w);aspect-ratio:4/3;transform:translate(-50%,-50%)}
+section#board :is(.bd-still,.bd-land,.bd-turn,.bd-drag){position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;object-fit:cover;-webkit-mask:radial-gradient(farthest-side,#000 88%,transparent);mask:radial-gradient(farthest-side,#000 88%,transparent)}
+section#board :is(.bd-land,.bd-turn,.bd-drag){opacity:0}
+section#board .on{opacity:1}
+section#board.ready .bd-still{opacity:0}
+section#board .bd-hand{position:absolute;inset:16% 12%;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;border-radius:40px}
+section#board .bd-hand.held{cursor:grabbing}
+section#board .bd-hand:focus-visible{outline:2px solid var(--ink);box-shadow:none}
+section#board .bd-note{--l:60px;--in:0px;--x:0px;position:absolute;left:0;top:0;width:0;height:0;margin:0;opacity:0;pointer-events:none;color:var(--ink);font-size:clamp(.9375rem,min(1.3vw,2.4vh),1.1875rem);line-height:1.2;letter-spacing:-.01em;transition:opacity .35s;will-change:transform}
+section#board .bd-note.on{opacity:1}
+section#board .bd-note i{position:absolute;left:-.75px;bottom:0;width:1.5px;height:var(--l);background:linear-gradient(to top,#fff var(--in),var(--ink) var(--in))}
+section#board .bd-note i::after{content:"";position:absolute;left:-3.25px;bottom:-4px;width:8px;height:8px;border-radius:50%;background:#fff}
+section#board .bd-note span{position:absolute;left:0;bottom:calc(var(--l) + 7px);transform:translateX(calc(-50% + var(--x)));white-space:nowrap;font-weight:500}
+section#board .bd-say{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--o) + var(--under,0px) + clamp(22px,5.4svh,60px));display:flex;justify-content:space-between;align-items:flex-end;gap:clamp(24px,4vw,70px);pointer-events:none}
+section#board .mo-t{line-height:1;margin-bottom:-.1em}section#board .bd-line{display:block;white-space:nowrap}
+section#board .mo-lead{line-height:1.42;margin:0;max-width:25em;color:var(--ink)}
+section#board .bd-hint{color:var(--ink-2)}
+@media(max-width:899px) and (max-aspect-ratio:1/1){
+ section#board{--from:calc(var(--tp) + 2*var(--tt) + 2.4svh + 4.4*var(--tl));--mid:calc(var(--o) + var(--from) + (100svh - var(--from))*.43);--w:min(134vw,calc((100svh - var(--from) - 60px)*1.62))}
+ section#board .bd-box{top:var(--mid)}
+ section#board .bd-say{display:block;top:calc(var(--o) + var(--tp));bottom:auto}
+ section#board .mo-lead{margin-top:clamp(12px,2svh,24px);max-width:none;text-wrap:balance}
+}
+@media(prefers-reduced-motion:reduce){section#board :is(.bd-hand,.bd-hint,.bd-note){display:none}}

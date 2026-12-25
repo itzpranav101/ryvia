@@ -1,0 +1,115 @@
+/* any light, any mood, any hour: the coaster in the dark, and one arc round its front that carries the moods, then the day */
+#moods{--bot:max(3.6svh,30px);--cw:min(46vw,66svh,880px);--cy:48.8svh;--ay:75.5svh;--dy:80svh;--nf:min(4.5vw,8svh,4.8rem);--tf:var(--tt);--small:clamp(.875rem,min(1.1vw,2.2svh),1.0625rem);
+  height:calc(var(--full) + var(--lap,0px) + var(--under,0px));padding:0;overflow:hidden;overflow:clip}
+#moods>.md-live{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}
+#moods>.md-live.on{opacity:1}
+#moods .md-still{position:absolute;inset:0;overflow:hidden}
+#moods .md-still img{position:absolute;left:50%;top:calc(var(--air) + var(--cy));width:calc(var(--cw)/.457);height:auto;max-width:none;transform:translate(-50%,-49.6%)}
+#moods.md-live-on .md-still{visibility:hidden}
+#moods .md-stage{position:absolute;left:0;right:0;top:var(--air);height:100svh}
+#moods .md-stage>*{position:absolute}
+#moods .md-spot{left:50%;top:var(--cy);width:var(--cw);height:1px;transform:translateX(-50%);pointer-events:none}
+
+/* the title: three words, each brings its own part of the light */
+#moods .md-t{left:var(--m);right:var(--m);top:var(--tp);font-size:var(--tf);line-height:1.06;margin:0;display:flex;justify-content:space-between;white-space:nowrap}
+#moods .md-t button{all:unset;cursor:pointer;position:relative;margin-left:-.05em;-webkit-tap-highlight-color:transparent;transition:color .25s}
+#moods .md-t button>span{display:block;opacity:.42;transition:opacity .5s}
+#moods .md-t button:hover>span{opacity:.75}
+#moods .md-t button[aria-pressed=true]>span{opacity:1}
+#moods .md-t button>i{position:absolute;left:.05em;right:.02em;bottom:0;height:1.5px;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;opacity:0;transition:opacity .4s}
+#moods .md-t button.runs>i{opacity:1}
+#moods .md-lead{left:var(--m);top:calc(var(--tp) + var(--tf)*1.06 + 3.4svh);width:min(23vw,22em);margin:0;font-size:var(--tl);line-height:1.42;color:var(--ink);transition:color .25s;pointer-events:none;text-wrap:balance}
+#moods .md-lamp{left:var(--m);right:var(--m);bottom:4.6svh;margin:0;max-width:none;text-align:center;font-size:var(--tl);line-height:1.42;color:var(--ink);pointer-events:none}
+
+/* the moods, on an arc round the front of the coaster */
+#moods .md-wheel{left:0;right:0;top:calc(var(--ay) - var(--nf)*1.6);height:calc(var(--nf)*2.8);overflow:hidden;overflow:clip;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 1%,#000 16%,#000 84%,transparent 99%);mask-image:linear-gradient(90deg,transparent 1%,#000 16%,#000 84%,transparent 99%)}
+#moods .md-wheel.held{cursor:grabbing}
+#moods .md-wheel button{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:0;top:0;color:var(--ink);font-size:var(--nf);font-weight:200;letter-spacing:-.045em;line-height:1.1;min-height:44px;padding:.14em .2em .2em;white-space:nowrap;-webkit-tap-highlight-color:transparent;will-change:transform,opacity;opacity:0}
+
+/* three fine controls */
+#moods .md-hands{left:50%;transform:translateX(-50%);width:min(100% - 2*var(--m),62rem);bottom:var(--bot);display:grid;grid-template-columns:2.2fr 1fr 1fr;gap:0 clamp(24px,4.4vw,64px)}
+#moods .md-hand>span{display:block;font-size:var(--small);line-height:1.3;color:var(--ink)}
+#moods .md-hand>div{position:relative;height:44px;margin-top:-4px;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;--r:13px}
+#moods .md-hand>div>i{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:4px}
+#moods .md-hand[data-of=bright]>div>i{background:linear-gradient(90deg,#242427,#fff)}
+#moods .md-hand[data-of=speed]>div>i{background:#5b5d62}
+#moods .md-hand b,#moods .md-mark{position:absolute;left:0;top:50%;width:26px;height:26px;margin:-13px 0 0;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #fff,0 0 0 .5px rgb(11 11 12/.22);pointer-events:none;will-change:transform}
+#moods :is(.md-hand>div,.md-drag):focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:12px;box-shadow:none}
+#moods :is(.md-t,.md-wheel) button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:10px;box-shadow:none}
+
+/* the day, on the same arc */
+#moods .md-day{inset:0;pointer-events:none}
+#moods .md-day>*{position:absolute}
+#moods .md-day svg{left:0;top:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:4;stroke-linecap:round}
+#moods .md-day svg path{opacity:.45;transition:opacity .4s}
+#moods .md-day svg path.is{opacity:1}
+#moods .md-day svg line{stroke:var(--ink);stroke-width:1.5;opacity:.5}
+#moods .md-names span{position:absolute;left:0;top:0;white-space:nowrap;font-size:var(--small);line-height:1.3;color:var(--ink);opacity:.62;transition:opacity .4s}
+#moods .md-names span.is{opacity:1}
+#moods .md-names span.md-h{opacity:.62}
+#moods .md-clock{left:0;top:0;display:flex;align-items:center;gap:.9em;white-space:nowrap;color:var(--ink);will-change:transform;font-size:var(--small);line-height:1.3}
+#moods .md-time{display:flex;font-size:var(--nf);font-weight:200;letter-spacing:-.045em;line-height:1}
+#moods .md-roll{display:block;height:1em;width:1.44em;overflow:hidden;overflow:clip}
+#moods .md-roll>span{display:block;will-change:transform}
+#moods .md-roll i{display:block;font-style:normal;height:1em;text-align:right}
+#moods .md-colon+.md-roll i{text-align:left}
+#moods .md-colon{margin:-.07em .05em 0 .06em;letter-spacing:0}
+#moods .md-note{position:relative;width:9.6em;height:2.6em}
+#moods .md-note span{position:absolute;left:0;top:0;opacity:0;transition:opacity .25s}
+#moods .md-note span.is{opacity:1;transition:opacity .4s .1s}
+#moods .md-note b{font-weight:500;display:block}
+#moods .md-drag{left:var(--m);right:var(--m);height:64px;pointer-events:auto;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#moods .md-mark{top:0;margin:-13px 0 0 -13px}
+#moods[data-ground=white] :is(.md-mark){background:#0b0b0c}
+
+/* which of the two parts is there */
+#moods [data-for]{transition:opacity .45s,visibility 0s .45s,color .25s;opacity:0;visibility:hidden}
+#moods:not([data-beat=hour]) [data-for=a],#moods[data-beat=hour] [data-for=b]{opacity:1;visibility:visible;transition:opacity .6s .15s,visibility 0s .15s,color .25s}
+/* two sentences on one place: the first is gone before the second comes */
+#moods .md-lead[data-for]{transition:opacity .25s,visibility 0s .25s,color .25s}
+#moods:not([data-beat=hour]) .md-lead[data-for=a],#moods[data-beat=hour] .md-lead[data-for=b]{transition:opacity .6s .3s,visibility 0s .3s,color .25s}
+#moods .md-lamp{transition:opacity .45s,visibility 0s .45s,color .25s}
+#moods[data-beat=hour]:not(.md-dark) .md-lamp{opacity:0}
+
+/* the words come when the evening does */
+.live #moods.md-on .md-t button{overflow:hidden;overflow:clip;padding:.02em .06em .16em 0;margin-bottom:-.16em}
+.live #moods.md-on .md-t button>span{transition:opacity .5s,transform 1.1s var(--go) var(--d,0s)}
+.live #moods.md-on .md-t button:nth-child(2){--d:.12s}.live #moods.md-on .md-t button:nth-child(3){--d:.24s}
+.live #moods.md-on:not(.go) .md-t button>span{transform:translateY(118%)}
+.live #moods.md-on:not(.go) [data-for]{opacity:0;visibility:hidden}
+
+/* tall windows: phones and an upright iPad */
+@media(max-aspect-ratio:115/100){
+  #moods{--cw:min(72vw,46svh);--cy:47svh;--ay:71.5svh;--dy:77svh;--nf:min(8.4vw,5.6svh);--tf:min(5.6vw,9.2svh);--small:clamp(.9375rem,2vw,1.125rem)}
+  #moods>.md-live{left:-28vw;width:156vw}      /* the glow runs off the glass instead of ending in front of it */
+  #moods .md-lead{right:var(--m);width:auto;max-width:27em;top:calc(var(--tp) + var(--tf)*1.06 + 2svh);text-wrap:wrap}
+  #moods .md-lamp{bottom:5svh;text-wrap:balance}
+  #moods .md-hands{grid-template-columns:1fr 1fr;gap:.6svh 28px}
+  #moods .md-hand[data-of=colour]{grid-column:1/3}
+  #moods .md-wheel button{padding:.2em .24em .26em}
+}
+@media(max-width:699px) and (max-aspect-ratio:115/100){
+  /* from above: header, title, sentence; from below: the controls. The coaster and its names have what is between */
+  #moods{--tf:var(--tt);--from:calc(var(--tp) + 1.8svh + var(--tf)*3.39 + 48px);--room:calc(100svh - var(--from) - var(--bot) - 118px - var(--nf)*1.5);
+    --cw:min(82vw,var(--room)*1.64);--cy:calc(var(--from) + var(--room)*.485);--ay:min(100svh - var(--bot) - 118px - var(--nf)*.86,var(--cy) + var(--cw)*.29 + var(--nf)*1.6);--dy:min(100svh - var(--bot) - 92px,var(--ay) + var(--nf)*1.6)}
+  #moods .md-lamp{bottom:calc(var(--bot)*.8)}
+  #moods .md-lead{max-width:none}
+  #moods .md-t{display:block;line-height:1.13}
+  #moods .md-t button{display:block;width:max-content}
+  #moods .md-lead{top:calc(var(--tp) + var(--tf)*3.39 + 1.8svh);line-height:1.38}
+  #moods .md-names .md-h{display:none}
+}
+
+html[data-lay=low] #moods{--bot:14px;--cw:min(46vw,66svh);--cy:46svh;--ay:calc(100svh - 74px - var(--nf)*.75);--dy:calc(100svh - 100px);--nf:7.6svh}
+html[data-lay=low] #moods .md-lamp{bottom:14px}
+
+/* without the script, or without the light: names in two rows under a still picture */
+#moods:not(.md-on) .md-wheel{-webkit-mask-image:none;mask-image:none;height:auto;left:var(--m);right:var(--m);text-align:center;cursor:auto;top:calc(var(--ay) - 2svh);font-size:clamp(1.0625rem,2vw,1.4rem)}
+#moods:not(.md-on) .md-wheel button{position:static;opacity:1;font-size:inherit;font-weight:400;letter-spacing:-.01em;padding:0 .5em;min-height:0;cursor:auto}
+#moods:not(.md-on) :is(.md-hands,.md-day,.md-lamp){display:none}
+#moods:not(.md-on) .md-t button{cursor:auto}#moods:not(.md-on) .md-t button>span{opacity:1}
+@media(prefers-reduced-motion:reduce){#moods *{transition:none!important}}
+@media(max-width:359px) and (max-aspect-ratio:115/100){#moods{--from:calc(var(--tp) + 1.8svh + var(--tf)*3.39 + 71px)}}
+#moods[data-ground=white] .md-hand b{box-shadow:inset 0 0 0 3px #fff,0 0 0 .5px rgb(11 11 12/.2),0 1px 5px rgb(11 11 12/.28)}
+@media(max-width:350px){#moods .md-names span{font-size:13px}}

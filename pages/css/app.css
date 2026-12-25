@@ -1,0 +1,75 @@
+/* app.css. --pw: width of a phone, --rd: width of a coaster, --cx: middle of the phone, --rx: middle of the coaster, --mid: their height in the window */
+#pages,#look,#two{overflow:clip;--foot-:clamp(18px,3.4svh,34px);--pw:calc((var(--see) - var(--head) - 2*var(--foot-))/2.1741);--gap:clamp(24px,3vw,56px);
+  --cx:50vw;--mid:calc(var(--head) + (var(--see) - var(--head))/2);--col:calc(var(--cx) - var(--pw)/2 - var(--m) - var(--gap));
+  --rd:min(var(--pw)*1.02,(50vw - var(--pw)/2 - var(--m) - var(--gap))*.86);--rx:calc(var(--cx) + var(--pw)/2 + (100vw - var(--cx) - var(--pw)/2)/2)}
+html:not(.live):not(.calm) .ap-js{display:none}
+.ap-phone{position:absolute;left:var(--cx);top:var(--mid);translate:-50% -50%}
+.ap-tell{position:absolute!important;left:var(--m);width:var(--col);top:var(--mid);translate:0 -62%}
+.ap-tell .title,.ap-look .title{font-size:min(3.5vw,7.4svh,4.6rem);line-height:1.04}
+.ap-tell .title{white-space:nowrap}
+.ap-tell .say,.ap-look .say{margin-top:.75em;max-width:22em}
+.ap-tell .small{margin-top:1em;max-width:27em;text-wrap:pretty}
+.ap-page{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.ap-page[data-on]{visibility:visible}
+.ap-page video{opacity:0}.ap-page video.on{opacity:1}
+.ap-names{position:absolute;left:var(--m);width:var(--col);bottom:clamp(14px,5svh,52px);gap:0 24px}
+.ap-ring{position:absolute;left:var(--rx);top:var(--mid);width:calc(var(--rd)/.52);height:calc(var(--rd)/.52);translate:-50% -50%}
+.ap-ring :is(img,canvas){position:absolute;inset:0;width:100%;height:100%}
+.ap-ring img{inset:-1.95%;width:103.9%;height:103.9%}
+.ap-ring canvas{opacity:0;transition:opacity .5s}.ap-ring canvas.on{opacity:1}
+.ap-ring .wave{position:absolute;z-index:1;inset:23%;border-radius:32%;border:2px solid var(--light);opacity:0}
+.ap-ring .wave.go{animation:wave 1.7s cubic-bezier(.2,.6,.3,1)}
+@keyframes wave{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.75);opacity:0}}
+
+/* light or dark: the night lies over the day; its window moves, what is in it stays where it is */
+.ap-both{position:absolute;left:0;top:calc(var(--air)*-1);width:100%;height:var(--full);overflow:hidden;background:#fff}
+.ap-night,.ap-night>div{position:absolute;inset:0;overflow:hidden}
+.ap-night>div{background:#000}
+#look{--cx:66vw}
+#look>.lid{background:linear-gradient(90deg,#fff var(--edge,0px),#000 var(--edge,0px));-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.ap-both .phone{position:absolute;left:var(--cx);top:calc(var(--mid) + var(--air));translate:-50% -50%}
+.ap-look{position:absolute;left:var(--m);top:var(--mid);translate:0 -62%;width:min(38vw,34em);color:#fff;mix-blend-mode:difference;pointer-events:none}
+.ap-look :is(.title,.say){color:#fff}
+.ap-look .title{font-size:var(--t-1)}
+.ap-edge{position:absolute;left:0;top:calc(var(--air)*-1);width:44px;margin-left:-22px;height:var(--full);cursor:ew-resize;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.ap-edge::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:linear-gradient(#85888d,#fff 30%,#b4b7bb 55%,#fff 80%,#9a9da2)}
+.ap-edge i{position:absolute;left:0;top:calc(var(--mid) + var(--air) + var(--pw)*.62);width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#d5d8dc 45%,#a3a6ab);box-shadow:0 3px 12px rgb(0 0 0/.35),inset 0 0 0 1px rgb(255 255 255/.6)}
+.ap-edge i::before,.ap-edge i::after{content:"";position:absolute;top:16px;width:2px;height:12px;border-radius:2px;background:#4a4c50}.ap-edge i::before{left:18px}.ap-edge i::after{right:18px}
+.ap-edge:focus-visible{outline:0;box-shadow:none}.ap-edge:focus-visible i{box-shadow:0 0 0 2px #0b0b0c,0 0 0 8px var(--light)}
+
+/* two coasters */
+#two{--rd:min(var(--pw)*.92,(100vw - var(--cx) - var(--pw)/2 - var(--m) - var(--gap))*.66,(var(--see) - var(--head))*.32)}
+.ap-one{position:absolute;width:calc(var(--rd)/.5475);height:calc(var(--rd)/.5475);translate:-50% -50%;margin:0;mix-blend-mode:multiply}
+.ap-one img{position:absolute;inset:0;width:100%;height:100%}
+.ap-one .lit{transition:opacity .5s}
+.ap-one figcaption{position:absolute;left:0;right:0;top:calc(50% + var(--rd)*.5 + 6px);text-align:center;font-size:var(--t-small);color:var(--ink)}
+.ap-one.a{left:calc(var(--rx) - var(--rd)*.18);top:calc(var(--mid) - var(--rd)*.72)}
+.ap-one.b{left:calc(var(--rx) + var(--rd)*.18);top:calc(var(--mid) + var(--rd)*.66)}
+
+@media(orientation:portrait){
+  #pages,#two,#look{--up:clamp(8px,2.2svh,28px);--gap:clamp(14px,4vw,40px);--words:calc(2.08*var(--t-2) + .6em + 2.9*var(--t-say));--names:0px;
+    --pw:min(55vw,calc((var(--see) - var(--head) - var(--up) - var(--words) - var(--names) - 2*var(--gap) - 12px)/2.1741));
+    --rim:calc(var(--pw)*.031);--free:calc(100vw - 2*var(--m) - var(--pw) - var(--rim) - var(--gap));--rd:min(var(--pw),var(--free));
+    --row:calc(var(--rim) + var(--pw) + var(--gap) + var(--rd));--cx:calc((100vw - var(--row))/2 + var(--rim) + var(--pw)/2);--rx:calc((100vw + var(--row))/2 - var(--rd)/2);
+    --mid:calc(var(--head) + var(--up) + var(--words) + (var(--see) - var(--head) - var(--up) - var(--words) - var(--names))/2)}
+  #pages{--names:calc(48px + clamp(4px,1.4svh,24px))}
+  .ap-tell,.ap-look{top:calc(var(--head) + var(--up));translate:none;width:auto;right:var(--m)}
+  .ap-tell .title,.ap-look .title{font-size:var(--t-2)}
+  .ap-tell .say,.ap-look .say{margin-top:.5em;max-width:30em}
+  .ap-names{left:0;width:100%;bottom:calc(clamp(4px,1.4svh,24px) - 12px);padding-block:12px!important;flex-wrap:nowrap;justify-content:flex-start;gap:0 20px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:0 var(--m);scroll-padding:0 var(--m)}
+  .ap-names::-webkit-scrollbar{display:none}
+  .ap-names{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--m),#000 calc(100% - var(--m)*2),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--m),#000 calc(100% - var(--m)*2),transparent)}.ap-names button:last-child{margin-right:var(--m)}
+  #look{--cx:50vw;--words:calc(1.1*var(--t-2) + .6em + 2.9*var(--t-say));--pw:min(66vw,calc((var(--see) - var(--head) - var(--up) - var(--words) - 2*var(--gap) - 12px)/2.1741))}
+  #two{--words:calc(2.08*var(--t-2) + 1.4em + 2.9*var(--t-say) + 4.4*var(--t-small));--rd:min(var(--pw)*.9,var(--free),(var(--see) - var(--head) - var(--up) - var(--words) - 60px)*.36)}
+  .ap-one.a{left:var(--rx);top:calc(var(--mid) - var(--rd)*.72)}.ap-one.b{left:var(--rx);top:calc(var(--mid) + var(--rd)*.72)}
+  .ap-tell .small{margin-top:.7em;max-width:none}
+}
+@media(orientation:portrait) and (min-width:700px){.ap-names{justify-content:center;gap:0 40px;-webkit-mask-image:none;mask-image:none}}
+
+/* without motion or without scripts */
+html:not(.live):not(.calm) .ap-tell>.w{grid-area:auto;margin:0 0 1em}
+html:not(.live):not(.calm) #pages .ap-tell{translate:none;position:relative!important;top:auto;left:0;margin-top:20px}
+html:not(.live):not(.calm) #pages>.in{height:auto;min-height:var(--see);padding-bottom:40px}
+html:not(.live):not(.calm) #look{background:#000}
+@media(orientation:portrait){html:not(.live):not(.calm) #pages .ap-phone{position:relative;left:auto;top:auto;translate:none;margin:30px auto}html:not(.live):not(.calm) .ap-ring{display:none}}
+.calm #pages .ap-tell{display:grid}.calm #pages .ap-tell>.w{margin:0}.calm .ap-tell>.w:not([data-on]){visibility:hidden}

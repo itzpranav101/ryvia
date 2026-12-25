@@ -31,3 +31,7 @@ Status: prototype on its way to production. Not on sale yet, no price announced.
 
 - https://ryvia.xyz/
 - https://ryvia.xyz/about/
+- https://ryvia.xyz/aluminium/
+- https://ryvia.xyz/app/
+- https://ryvia.xyz/inside/
+- https://ryvia.xyz/usage/

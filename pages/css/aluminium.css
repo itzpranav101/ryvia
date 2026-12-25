@@ -1,0 +1,62 @@
+/* aluminium.css. --peak: how far from the top of the window the silver begins; the words end above it. The picture runs over both sides of the window */
+#silver,#made{--w:100vw;--peak:max(25svh,186px,calc(96svh - 45.4vw))}
+.al-pic{position:absolute;left:calc((100% - var(--w))/2);width:var(--w);aspect-ratio:10/7;top:calc(var(--peak) - .1589*var(--w))}
+.al-pic :is(img,canvas){position:absolute;inset:0;width:100%;height:100%}
+#silver>.in,#made>.in{overflow:clip;overflow-clip-margin:0;height:max(var(--see),calc(var(--full) - var(--air)))}
+#silver :is(h1,.say,.small),#made .words,#night .in>*{position:relative}
+#silver h1{margin-top:clamp(8px,2.4svh,28px)}
+#silver .say{margin-top:.5em}
+.al-hint{margin-top:.5em}.al-hint .finger{display:none}
+@media(hover:none){.al-hint .mouse{display:none}.al-hint .finger{display:inline}}
+.al-hand{position:absolute;inset:var(--peak) 0 0;touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.al-hand:focus-visible{outline-offset:-12px;box-shadow:inset 0 0 0 6px var(--light)}
+
+.al-steps{mix-blend-mode:multiply}
+.al-steps .lay,.al-steps .lay>div{position:absolute;inset:0;overflow:clip}
+.live .al-steps .lay:not([data-on]){visibility:hidden}
+.al-steps .lit{opacity:0;transition:opacity .35s}
+.live .al-steps .lit[data-on]{opacity:1;transition:opacity 1.6s ease-in-out}
+.al-line{position:absolute;left:-1px;top:calc(var(--peak) - 4px);bottom:0;width:2px;background:linear-gradient(#fff0,#8d9096 40px,#8d9096);opacity:0;pointer-events:none}
+.al-pull{position:absolute;inset:calc(var(--peak) - 10px) 0 0;touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.al-knob{position:absolute;left:-26px;top:min(calc(var(--peak) + 41vw),calc(var(--see) - 84px));width:52px;height:52px;border-radius:50%;background:#0b0b0c;cursor:ew-resize;touch-action:pan-y;opacity:0;transition:opacity .4s;pointer-events:none}
+.al-knob.on{opacity:1;pointer-events:auto}
+.al-knob i{position:absolute;inset:0}
+.al-knob i::before,.al-knob i::after{content:"";position:absolute;top:50%;width:8px;height:8px;border:solid #fff;border-width:2px 0 0 2px;left:15px;transform:translateY(-50%) rotate(-45deg)}
+.al-knob i::after{left:auto;right:15px;transform:translateY(-50%) rotate(135deg)}
+.al-knob:focus-visible{border-radius:50%}
+/* lying: the four names are the title */
+.al-big{display:none}
+.al-row{position:relative;margin-top:clamp(8px,2.4svh,28px);gap:0 .5em;flex-wrap:nowrap;font-size:min(4.9vw,8.6svh,5.2rem);font-weight:200;letter-spacing:-.045em;line-height:1.1;margin-left:-.03em}
+.al-row button{color:#83858a}
+.al-row button i,.al-row button::after{bottom:-.06em;height:3px;left:.06em}
+.al-tell{margin-top:clamp(12px,2.6svh,26px)}
+html:not(.live) .al-steps{position:relative;top:0;left:0;aspect-ratio:auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;order:2}
+html:not(.live) .al-steps .lay{position:relative;inset:auto;aspect-ratio:10/7}html:not(.live) .al-steps .lit{display:none}
+html:not(.live) #made .in{height:auto;padding-bottom:40px;padding-top:calc(var(--head) + 24px)}
+html:not(.live) .al-tell{margin-bottom:28px}html:not(.live) .al-tell .w+.w{margin-top:4px}
+html:not(.live) .al-row{pointer-events:none}html:not(.live) .al-row button{color:var(--ink)}
+.al-dark picture{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease-in-out}
+.al-dark picture[data-on]{opacity:1}
+.al-dark img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+#night h2{margin-top:clamp(8px,2.4svh,28px)}
+#night .say{margin-top:.6em}
+#night br.up{display:none}
+.al-dots{display:flex;margin:clamp(6px,1.4svh,16px) 0 0 -11px}
+.al-dots button{all:unset;box-sizing:border-box;width:48px;height:48px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%}
+.al-dots button::after{content:"";width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #000,0 0 0 5px transparent;transition:box-shadow .3s,scale .3s var(--go)}
+.al-dots button[aria-pressed=true]::after{box-shadow:0 0 0 3px #000,0 0 0 5px #fff}
+.al-dots button:active::after{scale:.86}
+.al-dots button:focus-visible{outline:2px solid #fff;outline-offset:-3px;box-shadow:none;border-radius:50%}
+@media(orientation:portrait){
+  #silver,#made{--w:max(100vw,min(132vw,62svh));--peak:max(36svh,232px)}
+  .al-pic{aspect-ratio:1640/2012;top:calc(var(--peak) - .1534*var(--w))}
+  .al-steps{aspect-ratio:1640/2012}
+  .al-big{display:grid;margin-top:clamp(8px,2.4svh,28px)}
+  .al-big .title{font-size:var(--t-1);margin-left:-.03em}
+  .al-row{margin:clamp(6px,1.6svh,20px) 0 0;justify-content:space-between;font-size:min(4.3vw,1.5rem);font-weight:400;letter-spacing:-.01em;max-width:30em}
+  .al-row button{color:var(--ink-2)}.al-row button i,.al-row button::after{bottom:6px;height:2px;left:0}
+  .al-tell{margin-top:clamp(4px,1.2svh,14px)}
+  .al-knob{top:calc(var(--peak) + .7*var(--w))}
+  html:not(.live) .al-steps .lay{aspect-ratio:1640/2012}
+  #night br.up{display:inline}
+}

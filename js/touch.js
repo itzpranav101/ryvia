@@ -20,7 +20,3 @@ export function put(el, name, value) {
   else if (name === 'text') el.textContent = value;
   else el.setAttribute(name, value);
 }
-
-// A video's picture is named in data-poster and fetched only when its scene comes near the window.
-export function poster(v) { if (v?.dataset.poster && !v.poster) v.poster = v.dataset.poster; }
-export function near(el, f) { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); f(); } }, { rootMargin: '120% 0px' }); o.observe(el); }

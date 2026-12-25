@@ -4,8 +4,8 @@
 // Where the addresses go stands once in the page: <meta name="waitlist" content="...">
 //   "/"                       the page's own host, Netlify, with its forms "waitlist" and "leave" (see HOSTING.md)
 //   "https://.../exec"        the Google Sheet with the small script (the second way in HOSTING.md); it answers in JSON
-import {hand, say, on, wake} from './hand.js';
-import {calm} from './motion.js';
+import {hand} from './hand.js';
+import {calm} from '../kit/play.js';
 import {$, $$} from './touch.js';
 
 const SAY = {
@@ -123,11 +123,10 @@ async function submit(f) {
   const here = f.el.contains(document.activeElement) || document.activeElement === document.body;
   if (todo === 'join') {
     joined = hand.joined = true; memory.set(true); typed = email; clear(); show();
-    // the coaster answers: first its light runs round the ring, then it leaves over the page. Only where the coaster stands on a stage.
-    const stage = !calm.matches && $('#stage') && document.documentElement.classList.contains('drawn');
-    (stage ? import('./answer.js').then(m => m.answer(f.place)).catch(() => { }) : Promise.resolve()).then(() => { say('joined', { place: f.place }); wake(); });
+    // the coaster answers: its light runs round the ring, then it leaves over the page. Only where the coaster stands on a canvas.
+    if (!calm.matches) import(f.place === 'end' ? './end.js' : './open.js').then(m => m.reply()).catch(() => { });
   } else {
-    joined = hand.joined = false; memory.set(false); typed = ''; round = null; gone = f; clear(); show(); say('left'); wake();
+    joined = hand.joined = false; memory.set(false); typed = ''; round = null; gone = f; clear(); show();
   }
   if (here) f.done.focus({ preventScroll: true }); else f.msg.textContent = f.head.textContent;      // read aloud either way
 }
@@ -167,6 +166,6 @@ export function init() {
   joined = hand.joined = memory.get();
   const last = forms.at(-1);
   for (const b of $$('.leave')) b.addEventListener('click', () => { if (busy) return; round ? back() : turn(last); });
-  addEventListener('storage', e => { if (e.key === 'joined' && !busy) { joined = hand.joined = memory.get(); show(); wake(); } });      // joined in another window
+  addEventListener('storage', e => { if (e.key === 'joined' && !busy) { joined = hand.joined = memory.get(); show(); } });      // joined in another window
   show();
 }
