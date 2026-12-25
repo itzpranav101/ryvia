@@ -9,7 +9,7 @@ import {calm} from './motion.js';
 import {$, $$} from './touch.js';
 
 const SAY = {
-  on: 'You’re on the list.', then: 'We write to you when prices are out.', off: 'Take me off again',
+  on: 'You’re on the list.', then: 'We write to you when it is ready.', off: 'Take me off again',
   empty: 'Please type your email first.',
   look: 'It should look like name@example.com.',
   offline: 'No connection. Your address is still here, so just try again.',

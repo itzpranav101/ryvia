@@ -212,14 +212,13 @@ footer a{position:relative;display:inline-block;margin-right:20px}footer p:has(a
 .join[data-form]>.msg{position:absolute;left:0;top:calc(100% + 11px);margin:0;font-size:var(--t-small);line-height:1.4;color:var(--ink)}
 .join.big[data-form]>.msg{top:calc(100% + 18px);font-size:20px;line-height:1.42}
 /* the sentence takes the place of the line under the form, so that nothing moves */
-.join[data-form]:has(>.msg:not(:empty))+:not(.under),.join[data-form]:has(>.msg:not(:empty))+.under>.prices{visibility:hidden}
+.join[data-form]:has(>.msg:not(:empty))+:not(.under),.join[data-form]:has(>.msg:not(:empty))+.under>#privacy{visibility:hidden}
 .join[data-form]:is([data-state=joined],[data-state=left])>.msg{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.join[data-form]:is([data-state=joined],[data-state=left])+*,.join[data-form]:is([data-state=joined],[data-state=left])+.under>.prices{visibility:visible}
+.join[data-form]:is([data-state=joined],[data-state=left])+*,.join[data-form]:is([data-state=joined],[data-state=left])+.under>#privacy{visibility:visible}
 .join[data-form]:is([data-state=joined],[data-state=left])>:is(input,label,.btn,.btn .w){visibility:hidden}
 .join[data-form]:is([data-state=joined],[data-state=left])>.btn .w{visibility:hidden}
 .join[data-form]>.done{grid-area:1/1/2/3;align-self:center;outline:0;letter-spacing:-.01em}
 .join[data-form]>.done[hidden]{display:none}
-.join[data-form][data-state=joined]+.under>.prices span{visibility:hidden}      /* the answer above says it already */
 .join[data-form]>.done:focus-visible{outline:0;box-shadow:none}
 .join[data-form]>.done strong{display:block;font-size:26px;font-weight:300;letter-spacing:-.035em;line-height:1.15}
 .join[data-form]>.done p{margin:3px 0 0;font-size:16px;line-height:1.4}
